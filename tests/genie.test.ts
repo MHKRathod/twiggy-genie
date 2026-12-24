@@ -22,6 +22,23 @@ async function chat(baseUrl: string, token: string, message: string, conversatio
 }
 
 describe("Genie authenticated chat", () => {
+  it("fails closed instead of silently using the mock provider when Gemini mode is configured without a key", () => {
+    const previous = { provider: process.env.LLM_PROVIDER, key: process.env.LLM_API_KEY, model: process.env.LLM_MODEL };
+    process.env.LLM_PROVIDER = "gemini";
+    process.env.LLM_API_KEY = "PASTE_GEMINI_API_KEY_HERE";
+    process.env.LLM_MODEL = "gemini-3.5-flash-lite";
+    try {
+      expect(() => createApp(new MemoryStore(loadDataset()))).toThrow("LLM_PROVIDER_NOT_CONFIGURED");
+    } finally {
+      if (previous.provider === undefined) delete process.env.LLM_PROVIDER;
+      else process.env.LLM_PROVIDER = previous.provider;
+      if (previous.key === undefined) delete process.env.LLM_API_KEY;
+      else process.env.LLM_API_KEY = previous.key;
+      if (previous.model === undefined) delete process.env.LLM_MODEL;
+      else process.env.LLM_MODEL = previous.model;
+    }
+  });
+
   it("uses the real MCP client for search, cart, preview, and explicit placement", async () => {
     const store = new MemoryStore(loadDataset());
     const app = createApp(store);

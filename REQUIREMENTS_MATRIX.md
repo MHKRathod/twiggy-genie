@@ -30,6 +30,12 @@ Statuses below reflect the latest audit evidence; external verification remains 
 | ENG4 | Walkthrough | Explainable architecture and evidence | Owner walkthrough rehearsal | Submission walkthrough | Planned |
 | ENG5 | Continuity | Milestone records remain synchronized; handoff contains evidence, blockers, Git/deployment status, and next task without secrets | Milestone checklist and handoff accuracy review | New-session continuity review | In progress |
 
+## Phase 4.1 provider status addendum
+
+- M4 provider integration is implemented locally for native Gemini function calling, with explicit configuration failure, bounded retries, sanitized context, and usage accounting. Real Gemini tool-calling and multi-turn ordering remain **unverified** until the owner supplies a key and free quota is observed.
+- M6 remains planned; the 40-intent run is intentionally blocked until the real-provider smoke gate passes.
+- ENG2 remains satisfied: `.env` is ignored and no API key is stored in tracked files.
+
 ## Required evidence inventory
 
 The implementation phase must retain: seed output, test reports, MCP client transcript, 40-intent evaluation output, threat-test results, live URL health output, evaluator-token isolation evidence, deployment version, and rollback result. Phase 1 has not generated implementation evidence.

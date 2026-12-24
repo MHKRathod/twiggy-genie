@@ -80,3 +80,11 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added functional React signup/login and chat UI with readable tool trace and explicit confirmation action.
 - Added 2 Genie integration tests; full suite now passes 10 tests.
 - Real-model evaluation, six-record injection matrix, preference memory, live tracking stream, public deployment, and 40-intent metrics remain pending.
+
+## 2026-12-25 - Phase 4.1 free Gemini integration
+
+- Added native Google Gemini function-calling provider support using the existing Genie provider abstraction.
+- Selected `gemini-3.5-flash-lite` for the free-tier path; no paid billing or credits were enabled.
+- Added bounded transient retries, rate-limit errors, token usage accounting, redacted/bounded external context, and fail-closed real-provider configuration.
+- Added safe model-discovery script and configured the ignored local `.env` with a private key placeholder while preserving MongoDB/JWT settings.
+- Verified typecheck, lint, formatting, 11 tests, production build, and diff whitespace. Real Gemini smoke and 40-intent evaluation remain blocked on private key/quota verification.

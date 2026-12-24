@@ -55,6 +55,14 @@ Interview questions: Why is `/mcp` stateless? How is authentication reapplied to
 Interview questions: How was the bypass reproduced? Why is a boolean not an approval capability? Which state is atomically consumed in Mongo? Which checks remain unverified without a real database?
 ## Phase 4 Genie modules
 
+## Phase 4.1 Gemini provider module
+
+- `GeminiProvider` in `apps/server/src/genie.ts` sends a minimal native Gemini `generateContent` request with exact tool declarations, then converts a returned function call into the existing agent plan.
+- The provider retries bounded transient failures, reports rate limits truthfully, forwards returned token counts as usage events, and refuses to start when `LLM_PROVIDER=gemini` has no real key.
+- The ignored `.env` line `LLM_API_KEY=PASTE_GEMINI_API_KEY_HERE` is the only place the owner should paste the key. Never put it in chat, source, or documentation.
+
+Interview questions: Why use native Gemini REST instead of assuming OpenAI compatibility? What does free tier mean if quotas are account-specific? How do you prove the mock was not used? What information is redacted before transmission? Why does Gemini never decide whether a dish is safe or whether an order is authorized?
+
 - `apps/server/src/genie.ts` is the agent loop. It converts a user turn into a bounded plan, creates an official MCP client, calls one of the eight tools, interprets only the authoritative result, and emits a safe response.
 - `POST /api/chat` in `apps/server/src/app.ts` authenticates the user and streams readable SSE events. It does not expose hidden reasoning or credentials.
 - `apps/server/src/store.ts` keeps user-bound conversation state for the local/runtime process. The conversation ID alone is not sufficient to access another user’s state.

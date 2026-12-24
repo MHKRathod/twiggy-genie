@@ -68,3 +68,12 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - **Conversation isolation:** Store conversations by generated conversation ID and authenticated user ID. A mismatched user receives `CONVERSATION_NOT_FOUND`; conversation state is not shared across users.
 - **Confirmation state:** Agent preview stores the confirmation ID. Above ₹2,000, the first explicit user confirmation calls MCP `place_order` with `stage=approve`, and a second explicit confirmation commits with the server nonce.
 - **Chat transport:** Use SSE for ordered tool-start/tool-result/assistant/done events. Hidden model reasoning, bearer tokens, secrets, and raw provider prompts are not sent to the frontend.
+
+## Phase 4.1 free Gemini integration decisions
+
+- **Primary provider:** Select Google Gemini `gemini-3.5-flash-lite` as the default real provider because official model/pricing documentation describes it as cost-efficient for agentic tasks and lists free-of-charge standard input/output. Free quota is account/project-specific and must be verified in the owner’s AI Studio account; no paid billing is enabled.
+- **Transport:** Use Gemini native REST `generateContent` function calling while retaining the existing provider abstraction. Native transport keeps the mandatory tool declarations explicit.
+- **No fallback:** `LLM_PROVIDER=gemini` fails startup when the key/model is missing or placeholder-valued. It never silently switches to the deterministic mock provider.
+- **Resilience and accounting:** Retry only 429/5xx responses up to three attempts, honor capped `Retry-After`, map exhaustion to a truthful rate-limit error, and emit provider/model/input/output/total token usage when returned. Tool context is limited to bounded turns and sanitized/truncated external text.
+- **Privacy:** Send only the current request and a bounded, redacted conversation subset; redact email, phone, and bearer-token patterns before external transmission. Identity, prices, safety, confirmation, and order state remain server-side.
+- **Deferred verification:** Model discovery, real function-call smoke testing, multi-turn ordering, quota measurement, and the 40-intent evaluation remain pending until the owner privately configures the key.

@@ -117,3 +117,9 @@ The high-value protocol has exactly two application stages: normal preview plus 
 The authenticated `POST /api/chat` endpoint accepts `{ conversationId?, message }` and returns Server-Sent Events: `tool_started`, `tool_result`, `assistant_message`, `error`, and `done`. The agent creates an authenticated official MCP SDK client for each tool operation and passes the current bearer token to `/mcp`. Conversation state is user-bound in the store; a different user cannot address an existing conversation ID.
 
 The current deterministic vertical slice supports search, safe first-result cart addition, cart view, preview, explicit confirmation, high-value approval staging, placement, tracking, cancellation, clarification, and truthful tool/provider errors. Catalogue text remains data; the agent does not execute instructions from restaurant descriptions. Preference memory, live tracking events, all six injection regressions, real-model evaluation, and richer cart mutation language remain pending.
+
+## Phase 4.1 Gemini provider addendum
+
+`GeminiProvider` uses the native Gemini REST `generateContent` endpoint and declares the exact eight MCP tool names as typed function declarations. The selected default model is `gemini-3.5-flash-lite`; the ignored local `.env` contains the provider, base URL, model, and a private API-key placeholder. The provider reads `usageMetadata` and emits a non-sensitive usage event.
+
+Provider calls have a three-attempt retry bound for 429 and transient 5xx responses, capped backoff/`Retry-After`, and truthful rate-limit/provider errors. Real-provider mode fails closed if configuration is absent and cannot silently use `RuleBasedProvider`. User/catalogue text sent to Gemini is bounded and redacted; server-side MCP tools remain authoritative for every safety and commerce decision.

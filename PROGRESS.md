@@ -85,3 +85,12 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Verified with 10 tests across REST/MCP/Genie, typecheck, lint, formatting, and production backend/frontend build.
 - Verified flow: authenticated user → search → safe cart addition → preview → explicit confirmation → order placement; cross-user conversation IDs are rejected.
 - Pending: real provider key and 40-intent run, six injection records through agent, full security matrix, preference memory, live tracking stream, premium frontend, deployment/public smoke, and submission checklist.
+
+## Phase 4.1 - Free Gemini real-provider preparation
+
+- **Status:** Local implementation complete; real-provider smoke gate pending private key and quota verification.
+- Added native Gemini `generateContent` function calling with the exact eight tool declarations, usage metadata events, bounded retries for rate limits/transient failures, redacted/bounded context, and fail-closed provider selection.
+- Selected `gemini-3.5-flash-lite` for the no-budget path. Official documentation supports function calling and lists free-of-charge standard input/output; exact active quota must be checked in the owner’s AI Studio account.
+- Configured ignored `.env` for `LLM_PROVIDER=gemini`, the Gemini base URL, selected model, and a private API-key placeholder. Existing MongoDB/JWT settings were preserved; `.env` remains untracked/ignored.
+- Verified: typecheck, lint, format check, 11 tests, production build, and diff whitespace. `npm run gemini:models` safely returned `GEMINI_MODEL_DISCOVERY=NOT_CONFIGURED` without making a request.
+- Pending: owner key confirmation, model discovery, real tool-calling/multi-turn checkout smoke, observed free quota, six injection harness, 40-intent evaluation, and deployment.
