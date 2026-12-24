@@ -8,6 +8,7 @@ export type PersistentStoreHooks = {
   persistConfirmation?: (confirmation: Confirmation) => Promise<void>;
   persistApproval?: (approval: Approval) => Promise<void>;
   persistOrder?: (order: Order) => Promise<void>;
+  persistConversation?: (conversation: ConversationState) => Promise<void>;
   checkoutAtomic?: (input: {
     userId: string;
     confirmationId: string;
@@ -50,6 +51,10 @@ export class MemoryStore {
     const conversation: ConversationState = { id, userId, messages: [], updatedAt: new Date().toISOString() };
     this.conversations.set(id, conversation);
     return conversation;
+  }
+  saveConversation(conversation: ConversationState) {
+    this.conversations.set(conversation.id, conversation);
+    void this.persistence?.persistConversation?.(conversation);
   }
   updateUser(id: string, changes: Partial<User>) {
     const user = this.users.get(id);
@@ -98,6 +103,9 @@ export class MemoryStore {
   getOrderForUser(userId: string, orderId: string) {
     const order = this.orders.get(orderId);
     return order?.userId === userId ? order : undefined;
+  }
+  getOrdersForUser(userId: string) {
+    return [...this.orders.values()].filter((order) => order.userId === userId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
   createOrder(order: Order) {
     this.orders.set(order.id, order);

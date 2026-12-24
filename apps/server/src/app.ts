@@ -127,6 +127,32 @@ export function cartView(store: MemoryStore, user: User, cart: Cart) {
     updatedAt: cart.updatedAt,
   };
 }
+function recommendationView(store: MemoryStore, user: User) {
+  const orders = store.getOrdersForUser(user.id);
+  const cuisineCounts = new Map<string, number>();
+  for (const order of orders) {
+    const restaurant = store.dataset.restaurantsById.get(order.restaurantId);
+    if (restaurant) cuisineCounts.set(restaurant.cuisine, (cuisineCounts.get(restaurant.cuisine) ?? 0) + 1);
+  }
+  const favoriteCuisine = [...cuisineCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const results = store.dataset.dishes
+    .filter((dish) => checkDish(user, dish).ok)
+    .map((dish) => ({ dish, restaurant: store.dataset.restaurantsById.get(dish.restaurant_id)! }))
+    .filter(
+      ({ restaurant }) =>
+        restaurant.is_open && restaurant.city === user.city && (!favoriteCuisine || restaurant.cuisine === favoriteCuisine),
+    )
+    .sort((a, b) => b.dish.rating - a.dish.rating)
+    .slice(0, 6);
+  return {
+    reason: favoriteCuisine
+      ? `Based on your ${favoriteCuisine} order history and current safety profile.`
+      : "Based on your current city and safety profile.",
+    historyCount: orders.length,
+    favoriteCuisine,
+    results,
+  };
+}
 async function persistCart(store: MemoryStore, cart: Cart) {
   await store.persistence?.persistCart?.(cart);
 }
@@ -224,6 +250,8 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       const send = (event: GenieEvent) => res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
       try {
         const result = await genie.handle(user.id, input.conversationId, input.message, mcpUrl, token, send);
+        const conversation = store.getConversation(user.id, result.conversationId);
+        if (conversation) await store.persistence?.persistConversation?.(conversation);
         send({ type: "done", conversationId: result.conversationId });
       } catch (error) {
         const code =
@@ -315,6 +343,13 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         })
         .filter((result) => result.matchingDishes.length > 0);
       return res.json({ results });
+    }),
+  );
+  app.get(
+    "/api/recommendations",
+    catchRoute((req, res) => {
+      const user = requireUser(store, req, res);
+      if (user) res.json(recommendationView(store, user));
     }),
   );
   app.get(
@@ -580,6 +615,38 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         await persistCart(store, cart);
       }
       return res.status(201).json({ order });
+    }),
+  );
+  app.get(
+    "/api/orders",
+    catchRoute((req, res) => {
+      const user = requireUser(store, req, res);
+      if (user) res.json({ orders: store.getOrdersForUser(user.id) });
+    }),
+  );
+  app.get(
+    "/api/orders/:orderId/stream",
+    catchRoute((req, res) => {
+      const user = requireUser(store, req, res);
+      if (!user) return;
+      const orderId = String(req.params.orderId);
+      if (!store.getOrderForUser(user.id, orderId)) return errorResponse(res, 404, "ORDER_NOT_FOUND", "Order not found.");
+      res.status(200).set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
+      res.flushHeaders();
+      let elapsed = 0;
+      const send = () => {
+        const order = store.getOrderForUser(user.id, orderId);
+        if (!order) return;
+        res.write(`event: order\ndata: ${JSON.stringify({ order })}\n\n`);
+        if (order.status === "DELIVERED" || order.cancelledAt || elapsed >= 30000) {
+          clearInterval(timer);
+          res.end();
+        }
+        elapsed += 1000;
+      };
+      const timer = setInterval(send, 1000);
+      req.on("close", () => clearInterval(timer));
+      send();
     }),
   );
   app.get(

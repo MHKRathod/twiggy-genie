@@ -63,6 +63,7 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Fixed two Atlas-discovered defects: concurrent background user upserts and post-transaction cart version conflicts. User/cart creation writes are awaited; Mongo is authoritative for checkout state.
 - MCP Inspector v1 verified authenticated `tools/list` and `tools/call view_cart` against the Mongo-mode server.
 - Remaining: complete injection/adversarial matrix, 40-intent agent evaluation, deployment/public smoke, and Genie.
+
 ## MongoDB Atlas local configuration - prepared
 
 - Created ignored local `.env` from `.env.example` without printing secrets.
@@ -78,6 +79,7 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Direct Atlas check passed for database `twiggy_genie`; `ping` and index setup both passed.
 - Mongo-mode server startup passed; dataset seed/hydration completed and `GET /health` returned HTTP 200 with the expected 3,000-dish dataset.
 - Temporary connectivity script and server logs were removed. No URI or generated secret was printed or committed.
+
 ## Phase 4 - Genie AI agent vertical slice
 
 - **Status:** Conditional pass for local implementation; real-model and public evidence pending.
@@ -95,3 +97,13 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Verified: typecheck, lint, format check, 11 tests, production build, and diff whitespace. `npm run gemini:models` safely returned `GEMINI_MODEL_DISCOVERY=NOT_CONFIGURED` without making a request.
 - Verified: the configured key is accepted; discovery found 50 `generateContent` models, and the real Gemini smoke passed search → cart → preview → explicit placement with four usage events. Server-side normalization fixed Gemini’s `vegetarian` enum and low-value approval-stage mismatch.
 - Pending: record the observed free quota, add the six-record injection harness and 40-intent evaluator, then deployment.
+
+## Phase 5 - Premium frontend and product experience
+
+- **Status:** Conditional local pass; Atlas re-verification blocked by external TLS/primary selection errors.
+- Replaced the basic React shell with a warm orange/cream responsive Twiggy Genie workspace: auth/profile, discovery cards, real dataset menu dishes, cart quantity/removal, exact preview, explicit placement, order history, cancellation, tracking timeline, mobile navigation, loading/error/empty states, and readable tool trace.
+- Added authenticated `/api/orders`, `/api/recommendations`, and `/api/orders/:orderId/stream` endpoints. Recommendations derive from persisted order history plus the current profile safety policy; conversation snapshots are persisted through Mongo when enabled.
+- Browser evidence: desktop and 390px mobile layout, signup, discovery, cart add, budget conflict handling, preview, placement, order history, tracking stream, and clean reload console check passed.
+- Automated evidence: 13 tests across four files, typecheck, lint, format, and production build passed.
+- Atlas verification was attempted twice after persistence changes and failed before assertions with TLS `internal error` / `ReplicaSetNoPrimary`; prior 19-assertion Atlas evidence remains valid for the previous code, but this milestone’s conversation-persistence change is not Atlas-verified yet.
+- Pending: restore Atlas connectivity and rerun affected verification, improve natural-language cart mutations/recommendation breadth, run six injection harness and 40-intent evaluation, then deployment/public smoke.

@@ -45,6 +45,7 @@ Interview questions: Why is `MemoryStore` used locally? How does a cart version 
 - `tests/mcp.test.ts` uses the official SDK client against a real local HTTP listener to verify initialization, exact tool discovery, bearer isolation, and allergen rejection.
 
 Interview questions: Why is `/mcp` stateless? How is authentication reapplied to each MCP request? Why is there no `approve_order` tool? How does `place_order` preserve the above-₹2,000 confirmation requirement with only eight mandatory tools? What evidence is still missing for Atlas transactions and MCP Inspector?
+
 ## Phase 3.1 audit corrections
 
 - The audit found that MCP accepted a client-provided high-value confirmation boolean. This was unsafe because a tool caller could self-assert the extra approval stage.
@@ -53,6 +54,7 @@ Interview questions: Why is `/mcp` stateless? How is authentication reapplied to
 - Mongo production mode now hydrates domain state and uses a transaction-backed checkout path. Local tests still use `MemoryStore`; real Atlas transaction and concurrency evidence is not claimed.
 
 Interview questions: How was the bypass reproduced? Why is a boolean not an approval capability? Which state is atomically consumed in Mongo? Which checks remain unverified without a real database?
+
 ## Phase 4 Genie modules
 
 ## Phase 4.1 Gemini provider module
@@ -62,6 +64,15 @@ Interview questions: How was the bypass reproduced? Why is a boolean not an appr
 - The ignored `.env` line `LLM_API_KEY=PASTE_GEMINI_API_KEY_HERE` is the only place the owner should paste the key. Never put it in chat, source, or documentation.
 
 Interview questions: Why use native Gemini REST instead of assuming OpenAI compatibility? What does free tier mean if quotas are account-specific? How do you prove the mock was not used? What information is redacted before transmission? Why does Gemini never decide whether a dish is safe or whether an order is authorized?
+
+## Phase 5 product experience
+
+- `apps/web/src/main.tsx` is a real authenticated product workspace, not a mock dashboard. Each screen reads or mutates the existing Commerce API; restaurant cards and prices come from the supplied dataset.
+- `GET /api/recommendations` ranks safe open dishes using persisted order history and the current profile. Current allergen/diet rules run first, so memory cannot make an unsafe dish eligible.
+- `GET /api/orders/:orderId/stream` emits the current backend order state to the authenticated owner. The timeline deliberately shows lifecycle states only and never invents driver GPS.
+- `MongoPersistenceAdapter` now stores and hydrates conversation snapshots. Memory mode remains the deterministic test adapter.
+
+Interview questions: Why use a separate Discover screen if Genie exists? How do cart controls invalidate confirmation? How is order SSE authorized? What does the UI do when the API returns a 409 budget conflict? What is persisted in Mongo, and what remains local in memory mode? Why is a complete assistant SSE message not the same as token streaming?
 
 - `apps/server/src/genie.ts` is the agent loop. It converts a user turn into a bounded plan, creates an official MCP client, calls one of the eight tools, interprets only the authoritative result, and emits a safe response.
 - `POST /api/chat` in `apps/server/src/app.ts` authenticates the user and streams readable SSE events. It does not expose hidden reasoning or credentials.

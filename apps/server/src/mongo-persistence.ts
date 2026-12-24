@@ -1,7 +1,7 @@
 import { MongoClient, type Db } from "mongodb";
 import type { Dataset } from "./data.js";
 import type { PersistentStoreHooks, MemoryStore } from "./store.js";
-import type { Approval, Cart, Confirmation, Order, User } from "./types.js";
+import type { Approval, Cart, Confirmation, ConversationState, Order, User } from "./types.js";
 
 /** Production dataset adapter. Domain tests intentionally use MemoryStore when no Atlas URI is available. */
 export class MongoPersistenceAdapter implements PersistentStoreHooks {
@@ -31,6 +31,8 @@ export class MongoPersistenceAdapter implements PersistentStoreHooks {
       this.db.collection("approvals").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       this.db.collection("orders").createIndex({ userId: 1, createdAt: -1 }),
       this.db.collection("orders").createIndex({ idempotencyKey: 1 }, { unique: true }),
+      this.db.collection("conversations").createIndex({ id: 1, userId: 1 }, { unique: true }),
+      this.db.collection("conversations").createIndex({ userId: 1, updatedAt: -1 }),
     ]);
   }
 
@@ -79,9 +81,12 @@ export class MongoPersistenceAdapter implements PersistentStoreHooks {
   async persistOrder(order: Order) {
     await this.replace("orders", "id", order as unknown as Record<string, unknown>);
   }
+  async persistConversation(conversation: ConversationState) {
+    await this.replace("conversations", "id", conversation as unknown as Record<string, unknown>);
+  }
 
   async hydrate(store: MemoryStore) {
-    const [users, carts, confirmations, approvals, orders] = await Promise.all([
+    const [users, carts, confirmations, approvals, orders, conversations] = await Promise.all([
       this.db
         .collection<User>("users")
         .find({}, { projection: { _id: 0 } })
@@ -102,6 +107,10 @@ export class MongoPersistenceAdapter implements PersistentStoreHooks {
         .collection<Order>("orders")
         .find({}, { projection: { _id: 0 } })
         .toArray(),
+      this.db
+        .collection<ConversationState>("conversations")
+        .find({}, { projection: { _id: 0 } })
+        .toArray(),
     ]);
     for (const user of users) {
       store.users.set(user.id, user);
@@ -111,6 +120,7 @@ export class MongoPersistenceAdapter implements PersistentStoreHooks {
     for (const confirmation of confirmations) store.confirmations.set(confirmation.id, confirmation);
     for (const approval of approvals) store.approvals.set(approval.nonce, approval);
     for (const order of orders) store.orders.set(order.id, order);
+    for (const conversation of conversations) store.conversations.set(conversation.id, conversation);
   }
 
   async checkoutAtomic(input: {

@@ -52,6 +52,7 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added fail-closed production persistence mode checks so production does not silently use `MemoryStore`.
 - Verified 7 tests, typecheck, lint, formatting, build, seed validation, and zero production dependency vulnerabilities.
 - Mongo-backed commerce runtime, Atlas transaction verification, MCP Inspector evidence, Genie, and deployment remain pending.
+
 ## 2026-12-24 - MongoDB Atlas environment prepared
 
 - Created the ignored local `.env` from the existing template.
@@ -72,6 +73,7 @@ All entries are chronological and describe verified workspace changes. No creden
 - Fixed concurrent user upsert and post-transaction cart-version defects discovered by actual Atlas execution.
 - Added MCP-only high-value approval stages through the existing `place_order` tool (`approve`, then `commit`) without reintroducing the boolean bypass.
 - MCP Inspector verified authenticated HTTP discovery and `view_cart` invocation.
+
 ## 2026-12-25 - Phase 4 Genie vertical slice
 
 - Added `GenieAgent` with a provider abstraction, deterministic offline provider, and optional OpenAI-compatible provider configuration.
@@ -90,3 +92,11 @@ All entries are chronological and describe verified workspace changes. No creden
 - Verified typecheck, lint, formatting, 11 tests, production build, and diff whitespace. The 40-intent evaluation remains pending quota observation and evaluator implementation.
 - After private key configuration, model discovery found 50 callable models and the real multi-turn smoke passed search, safe cart addition, preview, and explicit placement with four usage events.
 - Corrected provider interoperability by canonicalizing Gemini diet values and normalizing unnecessary low-value approval stages server-side.
+
+## 2026-12-25 - Phase 5 premium product experience
+
+- Replaced the basic React shell with a responsive Twiggy Genie workspace for profile, discovery, chat, cart, checkout, orders, and tracking.
+- Added real order history, profile-safe order-history recommendations, authenticated order lifecycle SSE, and Mongo conversation persistence hooks.
+- Added product-experience tests for recommendations and owner-isolated tracking SSE; the suite now passes 13 tests.
+- Browser-verified desktop/mobile journeys, cart budget errors, exact preview, explicit placement, tracking, and clean reload console behavior using deterministic mode.
+- Targeted Atlas verification was attempted twice but blocked before assertions by TLS/ReplicaSetNoPrimary errors; no deployment or paid infrastructure was created.

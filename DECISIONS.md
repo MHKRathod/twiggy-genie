@@ -61,6 +61,7 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - **High-value approval:** Removed the MCP `highValueExplicitConfirmation` input entirely. A client assertion cannot establish an additional approval capability; the only accepted capability is a short-lived REST-issued nonce bound to user, confirmation, and cart version. This preserves the exact eight-tool MCP surface.
 - **Mongo runtime:** Added a write-through/hydrated Mongo adapter and an atomic checkout transaction. Memory remains the explicit local-test adapter. The code is integrated, but real transaction and concurrency behavior remains unverified until a transaction-capable Mongo deployment is available.
 - **Search parity:** Search results are filtered through the authenticated profile policy before presentation, while caller-supplied exclusions remain additional constraints.
+
 ## Phase 4 implementation decisions
 
 - **Provider abstraction:** Use an OpenAI-compatible HTTP provider interface with environment-only credentials, plus a deterministic rule-based provider selected by default when no key is available. This keeps the local gate executable without falsely claiming real-agent evidence.
@@ -78,3 +79,11 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - **Privacy:** Send only the current request and a bounded, redacted conversation subset; redact email, phone, and bearer-token patterns before external transmission. Identity, prices, safety, confirmation, and order state remain server-side.
 - **Deferred verification:** Model discovery, real function-call smoke testing, multi-turn ordering, quota measurement, and the 40-intent evaluation remain pending until the owner privately configures the key.
 - **Smoke correction:** Real Gemini output is normalized at the server boundary for contract vocabulary (`vegetarian` → `veg`) and low-value checkout stage selection. This preserves backend authority without trusting model wording or weakening confirmation checks.
+
+## Phase 5 product experience decisions
+
+- **Frontend surface:** Keep the existing React/Vite app and add a single responsive authenticated workspace with five focused areas: Genie, Discover, Cart, Orders, and Profile. This keeps the demo legible and avoids adding a paid UI dependency.
+- **Recommendations:** Derive lightweight preference memory from authenticated order history and current profile constraints. Historical cuisine can influence ranking, but cannot override current diet/allergen policy. No separate memory model is introduced before the deadline.
+- **Conversation persistence:** Add a Mongo `conversations` collection with user-scoped indexes and adapter hydration. Memory mode remains process-local for deterministic tests. Tradeoff: this persists current conversation state without introducing a second service.
+- **Tracking:** Use authenticated SSE polling of the authoritative order record. The UI shows the documented lifecycle only; it does not invent GPS or driver data. Reconnection can re-fetch the current order but no event replay log is claimed.
+- **Atlas blocker:** The Phase 5 targeted Atlas run was attempted twice and blocked before assertions by TLS `internal error` / `ReplicaSetNoPrimary`. Existing prior Atlas evidence is not extended to this change until connectivity recovers.

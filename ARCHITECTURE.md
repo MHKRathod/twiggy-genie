@@ -110,6 +110,7 @@ MCP reuses the REST safety primitives for diet, allergens, budget, cart snapshot
 `PERSISTENCE=mongodb` now connects `MongoPersistenceAdapter`, seeds the immutable dataset, hydrates users/carts/confirmations/approvals/orders, installs uniqueness/expiry indexes, and attaches write-through persistence hooks. Checkout invokes `checkoutAtomic`, which re-reads the confirmation and cart inside a Mongo session transaction, atomically consumes the high-value approval and confirmation, inserts the immutable order, and clears/increments the cart. The runtime fails closed if Mongo configuration is absent. Local tests continue to use explicit `MemoryStore`.
 
 The high-value protocol has exactly two application stages: normal preview plus explicit place confirmation, and (only when total exceeds INR 2,000) a separate REST approval action that returns a single-use nonce. MCP `place_order` accepts the nonce but no self-asserted high-value boolean. This is an authorization capability, not evidence of human consent.
+
 ## Phase 4 Genie implementation addendum
 
 `apps/server/src/genie.ts` contains a provider abstraction and the `GenieAgent`. The default `mock` provider is deterministic and exists for executable local tests; it is never represented as real-model evidence. The optional `openai-compatible` provider uses `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` from the environment and returns a bounded structured plan. No provider key is committed or required for local development.
@@ -125,3 +126,9 @@ The current deterministic vertical slice supports search, safe first-result cart
 Provider calls have a three-attempt retry bound for 429 and transient 5xx responses, capped backoff/`Retry-After`, and truthful rate-limit/provider errors. Real-provider mode fails closed if configuration is absent and cannot silently use `RuleBasedProvider`. User/catalogue text sent to Gemini is bounded and redacted; server-side MCP tools remain authoritative for every safety and commerce decision.
 
 Real smoke testing exposed and fixed two interoperability edges in the shared backend boundary: Gemini's natural-language `vegetarian` value is canonicalized to the contract's `veg` enum, and an unnecessary `approve` stage is normalized to `commit` when the server says high-value approval is not required. Unknown safety values are not accepted as authoritative model decisions.
+
+## Phase 5 product experience addendum
+
+The React/Vite client now uses a responsive shell with authenticated profile, discovery, cart, checkout, orders, and tracking views. It calls existing REST contracts for prices, cart mutations, preview, placement, cancellation, and profile state. New server endpoints provide owner-scoped order history, profile-safe recommendations, and an owner-authenticated SSE order stream.
+
+Conversation snapshots are persisted via a `conversations` Mongo collection when Mongo mode is active and hydrated on startup. Recommendation memory is deliberately derived from order history rather than a separate personalization service. Browser verification passed in mock mode; Atlas verification for the persistence change remains blocked by an external TLS/primary-selection failure.

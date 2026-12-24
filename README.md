@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 4 Genie vertical slice is implemented locally with a conditional release verdict. The deterministic Commerce API, authenticated official-SDK MCP endpoint, safety engine, auth, carts, confirmations, order lifecycle, Mongo runtime wiring, seed validation, Atlas transaction/concurrency/restart checks, MCP Inspector verification, authenticated SSE chat API, real MCP-client tool calls, and basic React chat UI pass. Real-model evaluation, full adversarial matrix, public deployment, and premium/product features remain pending.
+Phase 5 premium product experience is implemented locally with a conditional release verdict. The deterministic Commerce API, authenticated official-SDK MCP endpoint, safety engine, auth, carts, confirmations, order lifecycle, Mongo runtime wiring, prior Atlas transaction/concurrency/restart checks, MCP Inspector verification, authenticated SSE chat API, real Gemini MCP-client smoke flow, responsive React workspace, order history, profile-safe recommendations, and authenticated order tracking SSE pass locally. The new Atlas persistence verification is temporarily blocked by external TLS/primary-selection errors; 40-intent evaluation, full adversarial matrix, and public deployment remain pending.
 
 ## Dataset evidence
 
@@ -23,5 +23,4 @@ The supplied dataset is in `twiggy_genie_v1/`: 120 restaurants, 3,000 dishes, an
 
 ## Next milestone
 
-Configure a real provider key, run the 40-intent evaluation and six-record injection matrix, then complete public deployment smoke checks. See `PENDING_TASKS.md` for the authoritative tracker.
-
+Restore Atlas connectivity and rerun the affected verification, then run the 40-intent evaluation and six-record injection matrix before public deployment smoke checks. See `PENDING_TASKS.md` for the authoritative tracker.
