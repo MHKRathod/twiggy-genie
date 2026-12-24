@@ -85,7 +85,7 @@
 
 ## Git and deployment
 
-- Git: local `master`; latest committed checkpoint is `e49fd87 Record Phase 5 browser evidence`. Phase 6 source/tests/docs/results are uncommitted; `.env` remains ignored and the pre-existing `.vscode/settings.json` is unrelated.
+- Git: local `master`; Phase 6 evaluation, hardening, tests, results and documentation are committed in the latest local Phase 6 checkpoint. `.env` remains ignored and the pre-existing `.vscode/settings.json` is unrelated.
 - Deployment: not deployed; no public URL, publication, or paid resource created.
 
 ## External dependencies and blockers
