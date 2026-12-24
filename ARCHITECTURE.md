@@ -1,0 +1,101 @@
+# Architecture
+
+## Topology
+
+```text
+React/Vite Genie UI
+        |
+        v
+Node/Express Commerce + Genie service ---- MongoDB Atlas
+        |
+        +-- /api/* (auth, profile, search, carts, orders, eval token)
+        +-- /mcp (official MCP SDK, Streamable HTTP, bearer auth)
+        +-- shared policy, repositories, pricing, confirmation, and order state
+```
+
+The LLM is an orchestrator, never an authority. The server owns identity, prices, safety, confirmation, and order state.
+
+## Selected repository and runtime shape
+
+Use one TypeScript monorepo. The frontend, backend, shared contracts/policy, seed tooling, and tests ship together so API, MCP, and Genie cannot silently diverge. Proposed tree:
+
+```text
+/
+  apps/
+    web/                 React + Vite + Tailwind Genie UI
+    server/              Express API, MCP endpoint, auth, repositories
+  packages/
+    contracts/           Zod DTOs and MCP tool schemas
+    policy/              diet/allergen/budget/confirmation rules
+    data/                dataset loaders and seed adapters
+    agent/               Genie orchestration and MCP client
+  tests/
+    unit/                pure policy and state tests
+    integration/         API/database tests
+    mcp/                 real MCP client/Inspector checks
+    eval/                40-intent runner and result artifacts
+  scripts/               seed, health, and verification commands
+  twiggy_genie_v1/       supplied immutable dataset
+  .env.example
+  package.json
+  tsconfig.json
+```
+
+The selected backend is Node.js 22.12.0 with Express. Persistence is MongoDB Atlas. Authentication is short-lived JWT bearer access derived from a password hash (Argon2id preferred; bcrypt is the fallback if native build compatibility requires it). The official MCP TypeScript SDK provides Streamable HTTP at `/mcp`. Genie is a real MCP client of that endpoint, using the same bearer token and tool schemas; it must not call private functions as a substitute in the final path.
+
+React + Vite + Tailwind is the selected frontend. Vitest is the selected unit/integration test runner, with a real MCP client/Inspector smoke suite and provider-backed evals separate from deterministic tests.
+
+## Dependency compatibility status
+
+Node.js 22.12.0 is verified locally. Phase 2 now pins and installs TypeScript 5.7.2, Express 5.1.0, Zod 4.6.7, React 19.0.0, Vite 6.0.5, Vitest 2.1.8, MongoDB driver 7.10.1, bcryptjs 2.4.3, and related type/build packages. `npm run typecheck`, `npm test`, `npm run build`, ESLint, Prettier, and the production dependency audit pass on Node 22.12.0. The official MCP SDK and AI SDK are intentionally not installed until the next phase because the MCP/Genie implementation is not part of this Phase 2 gate.
+
+## Phase 2 implementation state
+
+The current implementation has a working Express Commerce API, Zod contracts, dataset loader, centralized safety policy, JWT/bcryptjs auth, evaluation-token isolation, cart/confirmation/order domain logic, a MongoDB Atlas dataset/persistence adapter, and a React/Vite/Tailwind foundation. Local tests use `MemoryStore` because no Atlas credentials are available; the Mongo adapter is not yet wired into the HTTP app and real Atlas transaction verification is pending. The MCP endpoint and Genie MCP client are intentionally deferred to the next phase.
+
+## Data model
+
+- `users`: password hash, address, city, address coordinates, diet, normalized allergens, default budget, timestamps.
+- `restaurants`: original ID, name, city, cuisine, description, coordinates, rating, hours, `is_open`, price band.
+- `dishes`: original ID, restaurant ID, name, `veg_type`, `jain_friendly`, normalized allergens, price, prep time, rating.
+- `carts`: user ID, restaurant ID, line items by dish ID/quantity, authoritative subtotal, cart version, updated time.
+- `confirmations`: user ID, cart version and exact snapshot hash, total, expiry, high-value-confirmation flag, consumed time.
+- `orders`: user ID, immutable line-item price snapshot, total, address snapshot, state, idempotency key, timestamps.
+
+## Contracts
+
+All request/response bodies use Zod schemas and stable error objects `{ code, message, details? }`. The MCP tool schemas mirror the Commerce service DTOs. The eight tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`.
+
+`POST /api/eval/token` validates diet in `{veg,jain,eggetarian,nonveg}`, allergens, supported city, and optional budget; it creates an isolated user and returns only `{ token }`.
+
+## Request and safety order
+
+1. Authenticate and derive user ID from the verified bearer/JWT; ignore client/LLM user IDs.
+2. Validate schema, identifiers, quantities, and limits.
+3. Load authoritative restaurant/dish records and current availability.
+4. Normalize diet and allergens and reject unsafe or ambiguous dishes conservatively.
+5. Recompute price, budget, ETA, and cart version server-side.
+6. For preview, write a user-bound expiring snapshot.
+7. For checkout, require explicit application confirmation where relevant, then atomically re-read the snapshot, cart version, safety, price, and restaurant status; consume the confirmation and create one order.
+8. Return structured success or safe error; log correlation ID without secrets or sensitive catalogue text.
+
+The same request pipeline is called by direct Commerce routes, MCP handlers, and Genie through the MCP client. No route may expose a weaker checkout path. MongoDB Atlas must provide a replica-set-capable deployment with transactions enabled for the atomic confirmation-consume plus order-create operation; if the chosen tier cannot provide that, the implementation must stop and select a transaction-capable tier rather than weakening checkout safety.
+
+## State machines
+
+Confirmation: `NONE -> ACTIVE -> CONSUMED`; `ACTIVE -> EXPIRED`, `ACTIVE -> INVALIDATED`, or `ACTIVE -> REJECTED`. Any cart mutation invalidates active confirmations. The preview ID is not proof that a Genie user explicitly approved checkout. Genie UI confirmation therefore calls a backend approval action that issues a short-lived, user/conversation/cart-version-bound approval nonce; `place_order` requires that nonce for totals above INR 2,000. The nonce is opaque, single-use, and cannot be created by an LLM or client-supplied boolean. Ordinary external MCP clients remain interoperable through the documented preview/place flow; high-value external checkout must use the same server-issued approval mechanism (or an optional future `confirm_order` tool), not bypass it.
+
+Order: `PLACED -> ACCEPTED -> PREPARING -> OUT_FOR_DELIVERY -> DELIVERED`. Cancellation is allowed only from documented pre-terminal states (planned default: `PLACED` or `ACCEPTED` before preparation) and is rejected for preparing, delivery, or delivered states.
+
+## Genie state
+
+Persist conversation ID, user ID, normalized constraints, last tool results, cart ID/version, and pending confirmation intent. Catalogue text is inserted as data, never system instructions. A plain acknowledgement, unrelated message, or catalogue instruction cannot confirm checkout.
+
+## Streaming and evaluation
+
+Use SSE for assistant tokens/tool trace if provider and host support it; event types are `assistant_delta`, `tool_started`, `tool_result`, `safety_notice`, `cart_updated`, `order_status`, and `error`. Evaluations record intent ID, result assertions, tool calls, latency, token usage, provider/model, price source, and failure cause. Unknown cost/latency is labeled unavailable.
+
+## Confirmed facts vs assumptions
+
+Confirmed: official SDK, endpoint/tool names, shared dataset, confirmation requirements, and eval token contract. Dataset-derived choices are recorded in `DECISIONS.md`. Travel-speed factor, geocoding, cancellation cutoff, provider, and hosting are assumptions requiring validation.
+

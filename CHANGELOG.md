@@ -1,0 +1,38 @@
+# Changelog
+
+All entries are chronological and describe verified workspace changes. No credentials or secrets are recorded here.
+
+## 2026-12-24 - Phase 2 foundation implemented
+
+- Added pinned TypeScript monorepo dependencies and lockfile.
+- Added Express Commerce API, dataset loader, centralized deterministic safety policy, auth/profile, eval-token isolation, search/menu, carts, preview/approval/place, tracking, lifecycle, and cancellation.
+- Added MongoDB Atlas dataset/persistence adapter with indexes and idempotent seed operations.
+- Added React/Vite/Tailwind frontend foundation and production build configuration.
+- Added five executable vertical-slice tests and verified a built-server localhost HTTP flow.
+- Corrected a cancellation bug that previously fabricated `DELIVERED`; cancellation now preserves lifecycle status and records `cancelledAt`.
+- MCP server, Genie agent, Atlas runtime wiring, deployment, and real-agent evaluations remain pending.
+- Upgraded MongoDB driver to 7.10.1 and Zod to 4.6.7 after audit findings; production dependency audit now reports zero vulnerabilities.
+- Added ESLint and Prettier configuration and verified both quality checks.
+
+## 2026-12-24 - Continuity system established
+
+- Added milestone continuity requirements to `AGENTS.md`.
+- Created `HANDOFF.md` as the single consolidated project status report.
+- Created this chronological `CHANGELOG.md`.
+- Recorded the continuity requirement in `PROGRESS.md`, `DECISIONS.md`, `REQUIREMENTS_MATRIX.md`, and `WALKTHROUGH_GUIDE.md`.
+- No application implementation, deployment, or publication was performed.
+
+## 2026-12-24 - Phase 1 planning and readiness audit
+
+- Initialized local Git and added workspace-safe `.gitignore`.
+- Audited the supplied dataset: 120 restaurants, 3,000 dishes, and 40 intents.
+- Created the Phase 1 architecture, dataset, requirements, evaluation, security, deployment, implementation, and walkthrough documents.
+- Verified all 40 intents are individually represented in `EVAL_PLAN.md`.
+- Documented six prompt-injection examples and dataset schema discrepancies.
+
+## 2026-12-24 - Phase 0 environment verification
+
+- Verified Python 3.13.1, pip 24.3.1, Node.js 22.12.0, npm 10.9.0, and Git 2.47.1.
+- Verified the existing Python virtual environment and temporary file/terminal execution.
+- Recorded the restricted-sandbox `ensurepip` limitation in `ENVIRONMENT_REPORT.md`.
+

@@ -1,0 +1,5 @@
+node_modules
+dist
+twiggy_genie_v1
+.venv
+package-lock.json
