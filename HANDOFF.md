@@ -89,7 +89,7 @@
 
 ## Git and deployment
 
-- Git: local `master`; Phase 6.1 changes are pending the next local checkpoint. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Git: local `master`; Phase 6.1 changes are committed in the latest local checkpoint; verify the exact hash with `git log -1`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
 - Deployment: not deployed; no public URL, publication, or paid resource created.
 
 ## External dependencies and blockers
