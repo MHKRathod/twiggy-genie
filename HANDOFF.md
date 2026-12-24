@@ -16,6 +16,7 @@
 - `npm test -- --reporter=verbose`: **4 files, 13 tests passed**. New tests cover recommendation allergen isolation and owner-only order SSE.
 - Real Gemini model discovery found 50 `generateContent` models; the real smoke passed search → cart → preview → explicit placement with four usage events.
 - Browser verification in deterministic mode passed signup, discovery, real dataset cards, cart add/quantity/budget error handling, exact preview, placement, order history, tracking SSE, mobile width 390px with no horizontal overflow, and clean reload console behavior.
+- Separate real-provider browser smoke passed with a fresh signup and one Gemini-backed Jain search response; no 40-intent run was made.
 - Prior Atlas evidence remains valid: 19 assertions, zero duplicate orders, MCP Inspector discovery/invocation.
 
 ## Atlas verification status
@@ -69,7 +70,7 @@
 
 ## Git and deployment
 
-- Git: local `master`; latest committed checkpoint before this milestone is `481d3c0 Verify Gemini ordering smoke path`. The Phase 5 checkpoint is pending. `.env` is ignored; no credentials are tracked.
+- Git: local `master`; latest committed checkpoint is `61c6e1a Build premium product experience`. `.env` is ignored; only the pre-existing `.vscode/settings.json` and this handoff hash refresh are visible as working-tree changes.
 - Deployment: not deployed; no public URL, publication, or paid resource created.
 
 ## External dependencies and blockers

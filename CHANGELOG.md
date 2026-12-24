@@ -100,3 +100,4 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added product-experience tests for recommendations and owner-isolated tracking SSE; the suite now passes 13 tests.
 - Browser-verified desktop/mobile journeys, cart budget errors, exact preview, explicit placement, tracking, and clean reload console behavior using deterministic mode.
 - Targeted Atlas verification was attempted twice but blocked before assertions by TLS/ReplicaSetNoPrimary errors; no deployment or paid infrastructure was created.
+- A separate real-provider browser smoke passed for signup and one Gemini-backed search request; the 40-intent evaluation remains deferred.
