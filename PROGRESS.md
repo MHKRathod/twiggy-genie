@@ -93,4 +93,5 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Selected `gemini-3.5-flash-lite` for the no-budget path. Official documentation supports function calling and lists free-of-charge standard input/output; exact active quota must be checked in the owner’s AI Studio account.
 - Configured ignored `.env` for `LLM_PROVIDER=gemini`, the Gemini base URL, selected model, and a private API-key placeholder. Existing MongoDB/JWT settings were preserved; `.env` remains untracked/ignored.
 - Verified: typecheck, lint, format check, 11 tests, production build, and diff whitespace. `npm run gemini:models` safely returned `GEMINI_MODEL_DISCOVERY=NOT_CONFIGURED` without making a request.
-- Pending: owner key confirmation, model discovery, real tool-calling/multi-turn checkout smoke, observed free quota, six injection harness, 40-intent evaluation, and deployment.
+- Verified: the configured key is accepted; discovery found 50 `generateContent` models, and the real Gemini smoke passed search → cart → preview → explicit placement with four usage events. Server-side normalization fixed Gemini’s `vegetarian` enum and low-value approval-stage mismatch.
+- Pending: record the observed free quota, add the six-record injection harness and 40-intent evaluator, then deployment.

@@ -436,10 +436,34 @@ export class GenieAgent {
   }
 
   private authorizeArguments(tool: ToolName, input: Record<string, unknown>, conversation: ConversationState) {
+    if (tool === "search_restaurants") {
+      const normalized = { ...input };
+      const diet = typeof normalized.diet === "string" ? normalized.diet.toLowerCase() : undefined;
+      const dietMap: Record<string, string> = {
+        vegetarian: "veg",
+        veg: "veg",
+        jain: "jain",
+        eggetarian: "eggetarian",
+        nonveg: "nonveg",
+        "non-veg": "nonveg",
+      };
+      if (diet) {
+        if (dietMap[diet]) normalized.diet = dietMap[diet];
+        else delete normalized.diet;
+      }
+      if (Array.isArray(normalized.excludeAllergens)) {
+        normalized.excludeAllergens = normalized.excludeAllergens.filter(
+          (value): value is string => typeof value === "string" && allergens.includes(value as (typeof allergens)[number]),
+        );
+      }
+      return normalized;
+    }
     if (tool === "add_to_cart") return { ...input, ...(conversation.lastSearch?.dishId ? { dishId: conversation.lastSearch.dishId } : {}) };
     if (tool === "place_order")
       return {
         ...input,
+        ...(input.stage === "approve" && !conversation.pendingRequiresHighValueApproval ? { stage: "commit" } : {}),
+        ...(conversation.pendingConfirmationId ? { explicitConfirmation: true } : {}),
         ...(conversation.pendingConfirmationId ? { confirmationId: conversation.pendingConfirmationId } : {}),
         ...(conversation.approvalNonce ? { approvalNonce: conversation.approvalNonce } : {}),
       };

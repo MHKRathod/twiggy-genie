@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 00:35 +05:30
-**Current phase:** Phase 4.1 free Gemini integration; local implementation pass, real-provider gate pending.
+**Last updated:** 2026-12-25 00:58 +05:30
+**Current phase:** Phase 4.1 free Gemini integration; real-provider smoke passed, 40-intent evaluation pending.
 
 ## Completed functionality
 
@@ -10,6 +10,7 @@
 - Authenticated `POST /api/chat` SSE endpoint with conversation IDs, tool-start/result events, assistant messages, errors, and done events.
 - React signup/login and chat UI with readable tool activity and explicit confirmation action.
 - Native Gemini REST function-calling provider, bounded retries, rate-limit handling, token usage events, redacted/bounded context, and fail-closed real-provider configuration.
+- Real Gemini smoke path: search → add to cart → preview → explicit placement through the authenticated MCP client, with four usage events.
 - `PENDING_TASKS.md` is the authoritative unresolved-work tracker.
 
 ## Verified by actual testing
@@ -78,10 +79,10 @@
 - Selected `gemini-3.5-flash-lite` for the free-tier path using official Gemini model, function-calling, pricing, and rate-limit documentation. Exact free quotas remain account-specific and unverified.
 - Implemented native Gemini `generateContent` function calling for the eight mandatory tools, while Genie continues to execute tools only through the authenticated official MCP client.
 - Local quality gate passed: typecheck, lint, format check, 11 Vitest tests, production build, and `git diff --check`.
-- Real Gemini execution was **not run**. The owner must paste the key privately into the ignored `.env` line `LLM_API_KEY=PASTE_GEMINI_API_KEY_HERE`, then confirm. The 40-intent evaluation waits for successful smoke tests and quota observation.
+- Real Gemini execution is verified for the smoke path. Model discovery returned 50 `generateContent` models, and the smoke passed with `gemini-3.5-flash-lite`; exact free quota remains account-specific and was not measured by the discovery endpoint. The 40-intent evaluation remains gated on quota observation and evaluator readiness.
 - No deployment, publication, paid resource, or secret exposure occurred.
 
-- Git: local `master`; latest committed checkpoint is `1727c5c Prepare free Gemini provider integration`. `.env` is ignored; only the pre-existing `.vscode/settings.json` remains unrelated and uncommitted.
+- Git: local `master`; latest committed checkpoint is `c49974e Prepare free Gemini provider integration`. `.env` is ignored; only the pre-existing `.vscode/settings.json` and this post-commit hash refresh are visible as working-tree changes.
 - Deployment: not deployed; no public URL; no publication or paid resource created.
 
 ## External dependencies and blockers
@@ -90,4 +91,4 @@ The owner must privately paste the Gemini API key into the `LLM_API_KEY=PASTE_GE
 
 ## Recommended next task
 
-Configure Gemini privately, run model discovery and real tool-calling/multi-turn smoke tests, record the observed free quota, then add the 40-intent evaluator and six-record injection harness. Do not deploy until those local gates pass.
+Record the observed free quota in AI Studio, then add the 40-intent evaluator and six-record injection harness. Do not deploy until those local gates pass.

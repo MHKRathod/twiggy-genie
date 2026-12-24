@@ -87,4 +87,6 @@ All entries are chronological and describe verified workspace changes. No creden
 - Selected `gemini-3.5-flash-lite` for the free-tier path; no paid billing or credits were enabled.
 - Added bounded transient retries, rate-limit errors, token usage accounting, redacted/bounded external context, and fail-closed real-provider configuration.
 - Added safe model-discovery script and configured the ignored local `.env` with a private key placeholder while preserving MongoDB/JWT settings.
-- Verified typecheck, lint, formatting, 11 tests, production build, and diff whitespace. Real Gemini smoke and 40-intent evaluation remain blocked on private key/quota verification.
+- Verified typecheck, lint, formatting, 11 tests, production build, and diff whitespace. The 40-intent evaluation remains pending quota observation and evaluator implementation.
+- After private key configuration, model discovery found 50 callable models and the real multi-turn smoke passed search, safe cart addition, preview, and explicit placement with four usage events.
+- Corrected provider interoperability by canonicalizing Gemini diet values and normalizing unnecessary low-value approval stages server-side.

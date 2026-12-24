@@ -33,6 +33,7 @@ Statuses below reflect the latest audit evidence; external verification remains 
 ## Phase 4.1 provider status addendum
 
 - M4 provider integration is implemented locally for native Gemini function calling, with explicit configuration failure, bounded retries, sanitized context, and usage accounting. Real Gemini tool-calling and multi-turn ordering remain **unverified** until the owner supplies a key and free quota is observed.
+- M4 real-provider smoke is now verified: model discovery succeeded and the authenticated search → cart → preview → placement flow passed through MCP with four usage events. Broad intent coverage remains unverified.
 - M6 remains planned; the 40-intent run is intentionally blocked until the real-provider smoke gate passes.
 - ENG2 remains satisfied: `.env` is ignored and no API key is stored in tracked files.
 
