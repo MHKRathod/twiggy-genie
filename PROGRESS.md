@@ -100,11 +100,31 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 
 ## Phase 5 - Premium frontend and product experience
 
-- **Status:** Conditional local pass; Atlas re-verification blocked by external TLS/primary selection errors.
+- **Status:** Conditional local pass; Atlas re-verification is now complete after the owner corrected the current IP allowlist entry.
 - Replaced the basic React shell with a warm orange/cream responsive Twiggy Genie workspace: auth/profile, discovery cards, real dataset menu dishes, cart quantity/removal, exact preview, explicit placement, order history, cancellation, tracking timeline, mobile navigation, loading/error/empty states, and readable tool trace.
 - Added authenticated `/api/orders`, `/api/recommendations`, and `/api/orders/:orderId/stream` endpoints. Recommendations derive from persisted order history plus the current profile safety policy; conversation snapshots are persisted through Mongo when enabled.
 - Browser evidence: desktop and 390px mobile layout, signup, discovery, cart add, budget conflict handling, preview, placement, order history, tracking stream, and clean reload console check passed.
 - Separate real-provider browser smoke passed for one fresh signup plus Gemini-backed Jain search; repeated UI checks stayed in deterministic mock mode to conserve quota.
 - Automated evidence: 13 tests across four files, typecheck, lint, format, and production build passed.
-- Atlas verification was attempted twice after persistence changes and failed before assertions with TLS `internal error` / `ReplicaSetNoPrimary`; prior 19-assertion Atlas evidence remains valid for the previous code, but this milestone’s conversation-persistence change is not Atlas-verified yet.
-- Pending: restore Atlas connectivity and rerun affected verification, improve natural-language cart mutations/recommendation breadth, run six injection harness and 40-intent evaluation, then deployment/public smoke.
+- Atlas verification now passes 19/19 assertions with zero duplicate orders after the IP allowlist correction and lifecycle concurrency fix.
+- Pending: improve natural-language cart mutations/recommendation breadth, run the six-record injection harness and 40-intent evaluation, then deployment/public smoke.
+
+## Phase 5.1 - Frontend fetch failure diagnosis and runtime repair
+
+- **Status:** Complete; real MongoDB/Gemini runtime restored and handed into Phase 6.
+- The earlier `Failed to fetch` root cause was the owner machine’s changed public IP missing from Atlas Network Access. This was supported by the successful retry after the current IP became ACTIVE.
+- `npm run atlas:verify` passed **19/19 assertions** with zero duplicate orders, including transaction behavior, concurrency, cancellation, and restart hydration.
+- Fixed a real concurrency issue exposed by the verification: Mongo-backed cancellation and lifecycle transitions now use conditional atomic updates. Corrected the harness to route cancellation through the actual concurrent checkout winner.
+- `GET http://localhost:3000/health` returned HTTP 200 with `persistence:"mongodb"`, 120 restaurants, and 3,000 dishes.
+- Conversation persistence was verified across a backend restart using the same conversation ID; a real Gemini-backed follow-up successfully added the first dish to the cart.
+- Both servers are running in real mode: frontend `http://localhost:5173/`, backend `http://localhost:3000/`. No mock fallback, TLS weakening, credential changes, or paid services were used.
+- Acceptance criteria verified: Atlas connectivity, backend startup, health, full Atlas audit, restart persistence, genuine browser Gemini response, and owner-testable local URLs.
+
+## Phase 6 - Evaluation, adversarial security, and agent hardening
+
+- **Status:** Conditional pass; real broad evaluation remains quota-gated.
+- Fixed the reported stale recommendation bug with shared query-aware search, spelling/plural normalization, profile-city enforcement, current-turn constraints, and no-match stale-state clearing. `tests/search-relevance.test.ts`: 6/6 passed.
+- Added `tests/security-adversarial.test.ts`: 9/9 passed, including auth, isolation, diet/allergens/Jain, budget, confirmation, concurrency, injection, and rate-limit behavior. Focused Phase 6 gate: 15/15 passed.
+- Added `scripts/evaluate.ts` and `scripts/injection-evaluation.ts`. Deterministic: 40/40 executed, 39 passed, 1 genuine no-Pune-Biryani dataset failure, 0 blocked. Injection harness: 6/6 passed.
+- Real Gemini: controlled initial pilot 2/3, then targeted correction rerun 1/1 passed. Provider-reported token usage and latency are in `evaluation-results/real-pilot*.json`; no paid usage or fallback occurred.
+- Pending: owner quota evidence for 25+ real intents, public deployment/smoke, final submission checklist, and bonus features.

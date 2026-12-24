@@ -14,6 +14,7 @@ import {
 } from "../../../packages/contracts/src/index.js";
 import { loadDataset } from "./data.js";
 import { checkBudget, checkDish, estimateEta } from "./policy.js";
+import { searchScore } from "./search.js";
 import type { Cart, CartLine, Order, User } from "./types.js";
 import { MemoryStore } from "./store.js";
 import { GenieAgent, type GenieEvent } from "./genie.js";
@@ -175,7 +176,10 @@ export function validateCart(store: MemoryStore, user: User, cart: Cart) {
 
 export function createApp(store = new MemoryStore(loadDataset())) {
   const app = express();
-  const genie = new GenieAgent((userId, conversationId) => store.getConversation(userId, conversationId));
+  const genie = new GenieAgent(
+    (userId, conversationId) => store.getConversation(userId, conversationId),
+    (userId) => store.getUser(userId),
+  );
   app.use(cors({ origin: process.env.CORS_ORIGINS?.split(",") ?? true }));
   app.use(express.json({ limit: "100kb" }));
   app.get("/health", (_req, res) =>
@@ -319,6 +323,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
             .filter(
               (dish) =>
                 dish.restaurant_id === restaurant.id &&
+                searchScore(input.query, restaurant, dish) !== null &&
                 checkDish(user, dish).ok &&
                 (!input.diet ||
                   (input.diet === "veg"
@@ -334,7 +339,10 @@ export function createApp(store = new MemoryStore(loadDataset())) {
                 (input.spiceLevel === undefined || dish.spice_level === input.spiceLevel) &&
                 (input.maxEta === undefined || estimateEta(user, restaurant, dish.prep_minutes) <= input.maxEta),
             )
-            .sort((a, b) => b.rating - a.rating);
+            .sort(
+              (a, b) =>
+                (searchScore(input.query, restaurant, b) ?? 0) - (searchScore(input.query, restaurant, a) ?? 0) || b.rating - a.rating,
+            );
           return {
             restaurant,
             matchingDishes: matches.slice(0, 5),
@@ -347,14 +355,14 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
   app.get(
     "/api/recommendations",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (user) res.json(recommendationView(store, user));
     }),
   );
   app.get(
     "/api/restaurants/:restaurantId/menu",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const restaurant = store.dataset.restaurantsById.get(String(req.params.restaurantId));
@@ -661,16 +669,22 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
   app.post(
     "/api/orders/:orderId/status",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(statusUpdateSchema, req.body, res);
       if (!input) return;
       const order = store.getOrderForUser(user.id, String(req.params.orderId));
       if (!order) return errorResponse(res, 404, "ORDER_NOT_FOUND", "Order not found.");
-      if (!store.transition(order, input.status))
+      const updated = store.persistence?.transitionOrder
+        ? await store.persistence.transitionOrder(user.id, order.id, input.status, now())
+        : store.transition(order, input.status)
+          ? order
+          : null;
+      if (!updated)
         return errorResponse(res, 409, "INVALID_ORDER_TRANSITION", `Cannot transition from ${order.status} to ${input.status}.`);
-      return res.json({ order });
+      Object.assign(order, updated);
+      return res.json({ order: updated });
     }),
   );
   app.post(
@@ -680,12 +694,15 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       if (!user) return;
       const order = store.getOrderForUser(user.id, String(req.params.orderId));
       if (!order) return errorResponse(res, 404, "ORDER_NOT_FOUND", "Order not found.");
-      if (order.cancelledAt || !["PLACED", "ACCEPTED"].includes(order.status))
-        return errorResponse(res, 409, "CANNOT_CANCEL", "Order is no longer eligible for cancellation.");
-      order.cancelledAt = now();
-      order.updatedAt = now();
-      await store.persistence?.persistOrder?.(order);
-      return res.json({ cancelled: true, order });
+      const cancelledAt = now();
+      const updated = store.persistence?.cancelOrder
+        ? await store.persistence.cancelOrder(user.id, order.id, cancelledAt)
+        : order.cancelledAt || !["PLACED", "ACCEPTED"].includes(order.status)
+          ? null
+          : Object.assign(order, { cancelledAt, updatedAt: cancelledAt });
+      if (!updated) return errorResponse(res, 409, "CANNOT_CANCEL", "Order is no longer eligible for cancellation.");
+      Object.assign(order, updated);
+      return res.json({ cancelled: true, order: updated });
     }),
   );
 

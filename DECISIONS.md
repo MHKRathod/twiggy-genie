@@ -86,4 +86,11 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - **Recommendations:** Derive lightweight preference memory from authenticated order history and current profile constraints. Historical cuisine can influence ranking, but cannot override current diet/allergen policy. No separate memory model is introduced before the deadline.
 - **Conversation persistence:** Add a Mongo `conversations` collection with user-scoped indexes and adapter hydration. Memory mode remains process-local for deterministic tests. Tradeoff: this persists current conversation state without introducing a second service.
 - **Tracking:** Use authenticated SSE polling of the authoritative order record. The UI shows the documented lifecycle only; it does not invent GPS or driver data. Reconnection can re-fetch the current order but no event replay log is claimed.
-- **Atlas blocker:** The Phase 5 targeted Atlas run was attempted twice and blocked before assertions by TLS `internal error` / `ReplicaSetNoPrimary`. Existing prior Atlas evidence is not extended to this change until connectivity recovers.
+- **Atlas verification:** The owner corrected the changed IP allowlist entry; the targeted Phase 5.1 Atlas run now passes 19/19 assertions. TLS remains enabled.
+
+## Phase 6 evaluation and relevance decisions
+
+- **Search query contract:** Add one optional `query` field to the existing `search_restaurants` REST/MCP input rather than adding a ninth MCP tool. The shared search module normalizes spelling/plurals and ranks only dish name, restaurant name, and cuisine fields; untrusted descriptions are excluded from matching.
+- **Constraint authority:** Gemini may propose arguments, but the current user turn and authenticated profile deterministically override city, diet, budget, and allergen constraints before the MCP call. A missing current-turn keyword removes stale model query text instead of reusing the previous dish.
+- **No-match behavior:** Clear `lastSearch` and state that no safe match was found. Do not recommend an unrelated prior dish. This directly fixes the observed “biriyani” to stale Idli Sambar failure.
+- **Evaluation separation:** Deterministic 40-intent evaluation and real Gemini pilot reports are separate files. Real mode refuses mock fallback and broad execution is quota-gated because account-specific free quota is not exposed by the API.

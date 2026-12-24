@@ -210,8 +210,9 @@ try {
   createdUsers.push(testUser.id);
   const orderCount = await db.collection("orders").countDocuments({ userId: testUser?.id });
   check(orderCount === 1, "Cross-instance concurrency creates exactly one database order");
+  const winningApp = placeA.status === 201 ? appA : appB;
   const placedOrder = placeA.status === 201 ? placeA.body.order : placeB.body.order;
-  const cancel = await request(appA).post(`/api/orders/${placedOrder.id}/cancel`).set("Authorization", `Bearer ${token}`);
+  const cancel = await request(winningApp).post(`/api/orders/${placedOrder.id}/cancel`).set("Authorization", `Bearer ${token}`);
   check(cancel.status === 200, "Cancellation persists through HTTP");
   await adapterA.close();
   await adapterB.close();

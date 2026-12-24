@@ -101,3 +101,11 @@ All entries are chronological and describe verified workspace changes. No creden
 - Browser-verified desktop/mobile journeys, cart budget errors, exact preview, explicit placement, tracking, and clean reload console behavior using deterministic mode.
 - Targeted Atlas verification was attempted twice but blocked before assertions by TLS/ReplicaSetNoPrimary errors; no deployment or paid infrastructure was created.
 - A separate real-provider browser smoke passed for signup and one Gemini-backed search request; the 40-intent evaluation remains deferred.
+## 2026-12-25 - Phase 6 evaluation and agent hardening
+
+- Fixed the observed multi-turn relevance failure by adding shared query-aware REST/MCP search, spelling/plural normalization, profile-city enforcement, current-turn constraint overrides, and stale-result clearing.
+- Added regression coverage for biryani/biriyani, pizza no-match, dosa, paneer, spicy, dairy-free, Jain budget filtering, and preference switching.
+- Added the adversarial security matrix and rate-limit/no-mutation regression; focused Phase 6 tests pass 15/15.
+- Added reproducible deterministic/real evaluator and six-record injection harness with machine-readable results.
+- Deterministic evaluation: 39/40 passed; one truthful failure is caused by no Biryani dish in Pune in the supplied dataset. Injection harness: 6/6 passed.
+- Real Gemini pilot completed with a targeted retry after a generic-query normalization defect; broad real evaluation remains free-quota gated.

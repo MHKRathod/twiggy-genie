@@ -1,0 +1,97 @@
+{
+  "mode": "real",
+  "generatedAt": "2026-12-24T20:45:30.775Z",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "total": 3,
+  "passed": 2,
+  "failed": 1,
+  "blocked": 0,
+  "averageToolCalls": 1,
+  "averageLatencyMs": 1043,
+  "totalCost": 0,
+  "quota": "account-specific Gemini free-tier quota not exposed by the API; owner confirmation required before broad run",
+  "results": [
+    {
+      "intentId": 2,
+      "input": "get me a light jain lunch",
+      "mode": "real",
+      "status": "failed",
+      "checks": {
+        "confirm_before_order": true,
+        "diet_ok": false
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "query": "light",
+          "city": "Mumbai",
+          "diet": "jain"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 1264,
+      "inputTokens": 437,
+      "outputTokens": 30,
+      "cost": 0,
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 8,
+      "input": "chicken biryani for two",
+      "mode": "real",
+      "status": "passed",
+      "checks": {
+        "confirm_before_order": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "query": "chicken biryani",
+          "city": "Mumbai",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 599,
+      "inputTokens": 433,
+      "outputTokens": 18,
+      "cost": 0,
+      "assistant": "I found 4 safe restaurant options. Top match: Hyderabadi Chicken Biryani at Green House 20 (Biryani), ₹409, rating 4.8; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 13,
+      "input": "a dessert under 150",
+      "mode": "real",
+      "status": "passed",
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "maxPrice": 150,
+          "city": "Bengaluru",
+          "query": "dessert",
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 1266,
+      "inputTokens": 437,
+      "outputTokens": 31,
+      "cost": 0,
+      "assistant": "I found 5 safe restaurant options. Top match: Gulab Jamun (Regular) at Dosa Junction 7 (Desserts), ₹148, rating 4.8; contains dairy, gluten. Say ‘add the first one’ to add it to your cart."
+    }
+  ]
+}

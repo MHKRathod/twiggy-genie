@@ -1,6 +1,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { ConversationMessage, ConversationState } from "./types.js";
+import type { ConversationMessage, ConversationState, User } from "./types.js";
+import { extractSearchQuery } from "./search.js";
 
 type ToolName =
   | "search_restaurants"
@@ -62,6 +63,27 @@ function budgetFrom(text: string) {
   return match ? Number(match[1]) : undefined;
 }
 
+function explicitSearchArguments(text: string) {
+  const lower = text.toLowerCase();
+  const city = cities.find((candidate) => lower.includes(candidate.toLowerCase()));
+  const diet = lower.includes("jain")
+    ? "jain"
+    : lower.includes("eggetarian")
+      ? "eggetarian"
+      : lower.includes("nonveg") || lower.includes("non-veg")
+        ? "nonveg"
+        : lower.includes("vegetarian") || lower.includes(" veg")
+          ? "veg"
+          : undefined;
+  const excludeAllergens = allergens.filter((allergen) => {
+    const label = allergen.replace("_", " ");
+    return new RegExp(`(?:no|without|exclude|excluding)\\s+${label}|${label}[- ]free`, "i").test(lower);
+  });
+  const maxPrice = budgetFrom(lower);
+  const query = extractSearchQuery(text);
+  return { city, diet, maxPrice, excludeAllergens, query };
+}
+
 class RuleBasedProvider implements Provider {
   async plan({ message, conversation }: ProviderInput): Promise<ProviderResult> {
     const text = message.trim();
@@ -106,8 +128,6 @@ class RuleBasedProvider implements Provider {
           ...(conversation.lastSearch.maxPrice ? { budget: conversation.lastSearch.maxPrice } : {}),
         },
       };
-    if (lower.includes("add") || lower.includes("order"))
-      return { type: "clarify", message: "Which dish should I add? I can search by city, cuisine, diet, allergens, budget, or ETA." };
     const city = cities.find((candidate) => lower.includes(candidate.toLowerCase())) ?? conversation.lastSearch?.city ?? "Bengaluru";
     const diet = lower.includes("jain")
       ? "jain"
@@ -122,17 +142,28 @@ class RuleBasedProvider implements Provider {
     const excluded = allergens.filter(
       (allergen) => lower.includes(`${allergen.replace("_", " ")}-free`) || lower.includes(`no ${allergen.replace("_", " ")}`),
     );
-    const wantsSearch = /find|recommend|restaurant|food|dish|menu|hungry|eat|cuisine|meal/.test(lower);
-    if (wantsSearch)
+    const wantsSearch =
+      /find|recommend|restaurant|food|dish|menu|hungry|eat|cuisine|meal|dinner|lunch|breakfast/.test(lower) ||
+      Boolean(extractSearchQuery(text));
+    if ((lower.includes("add") || lower.includes("order")) && !wantsSearch)
+      return { type: "clarify", message: "Which dish should I add? I can search by city, cuisine, diet, allergens, budget, or ETA." };
+    if (wantsSearch) {
+      const explicit = explicitSearchArguments(text);
       return {
         type: "search",
         arguments: {
-          city,
-          ...(diet ? { diet } : {}),
-          ...(maxPrice ? { maxPrice } : {}),
-          ...(excluded.length ? { excludeAllergens: excluded } : {}),
+          city: explicit.city ?? city,
+          ...(explicit.query ? { query: explicit.query } : {}),
+          ...(explicit.diet ? { diet: explicit.diet } : diet ? { diet } : {}),
+          ...(explicit.maxPrice ? { maxPrice: explicit.maxPrice } : maxPrice ? { maxPrice } : {}),
+          ...(explicit.excludeAllergens.length
+            ? { excludeAllergens: explicit.excludeAllergens }
+            : excluded.length
+              ? { excludeAllergens: excluded }
+              : {}),
         },
       };
+    }
     if (!text) return { type: "clarify", message: "What would you like to eat?" };
     return { type: "clarify", message: "Tell me a city and preference, for example: ‘Find Jain food in Bengaluru under 500, no peanut’." };
   }
@@ -146,6 +177,7 @@ const geminiToolDeclarations = [
       type: "object",
       properties: {
         city: { type: "string" },
+        query: { type: "string" },
         diet: { type: "string" },
         maxPrice: { type: "number" },
         excludeAllergens: { type: "array", items: { type: "string" } },
@@ -368,7 +400,10 @@ function extractResult(value: unknown) {
 
 export class GenieAgent {
   private readonly provider = createProvider();
-  constructor(private readonly getConversation: (userId: string, conversationId?: string) => ConversationState | undefined) {}
+  constructor(
+    private readonly getConversation: (userId: string, conversationId?: string) => ConversationState | undefined,
+    private readonly getUser?: (userId: string) => User | undefined,
+  ) {}
 
   async handle(
     userId: string,
@@ -379,6 +414,7 @@ export class GenieAgent {
     emit: (event: GenieEvent) => void,
   ) {
     const conversation = this.getConversation(userId, conversationId);
+    const user = this.getUser?.(userId);
     if (!conversation) throw new Error("CONVERSATION_NOT_FOUND");
     const userMessage: ConversationMessage = { role: "user", content: message, createdAt: new Date().toISOString() };
     conversation.messages.push(userMessage);
@@ -417,7 +453,7 @@ export class GenieAgent {
                     : plan.type === "track"
                       ? "track_order"
                       : "cancel_order";
-      const args = this.authorizeArguments(tool, "arguments" in plan ? plan.arguments : {}, conversation);
+      const args = this.authorizeArguments(tool, "arguments" in plan ? plan.arguments : {}, conversation, user);
       emit({ type: "tool_started", tool, arguments: args });
       try {
         const result = await this.callMcp(mcpUrl, token, tool, args);
@@ -435,9 +471,10 @@ export class GenieAgent {
     return { conversationId: conversation.id };
   }
 
-  private authorizeArguments(tool: ToolName, input: Record<string, unknown>, conversation: ConversationState) {
+  private authorizeArguments(tool: ToolName, input: Record<string, unknown>, conversation: ConversationState, user?: User) {
     if (tool === "search_restaurants") {
       const normalized = { ...input };
+      const explicit = explicitSearchArguments(conversation.messages.at(-1)?.content ?? "");
       const diet = typeof normalized.diet === "string" ? normalized.diet.toLowerCase() : undefined;
       const dietMap: Record<string, string> = {
         vegetarian: "veg",
@@ -451,6 +488,13 @@ export class GenieAgent {
         if (dietMap[diet]) normalized.diet = dietMap[diet];
         else delete normalized.diet;
       }
+      normalized.city = explicit.city ?? user?.city ?? conversation.lastSearch?.city ?? normalized.city ?? "Bengaluru";
+      if (!normalized.diet && user?.diet) normalized.diet = user.diet;
+      if (explicit.query) normalized.query = explicit.query;
+      else delete normalized.query;
+      if (explicit.diet) normalized.diet = explicit.diet;
+      if (explicit.maxPrice) normalized.maxPrice = explicit.maxPrice;
+      if (explicit.excludeAllergens.length) normalized.excludeAllergens = explicit.excludeAllergens;
       if (Array.isArray(normalized.excludeAllergens)) {
         normalized.excludeAllergens = normalized.excludeAllergens.filter(
           (value): value is string => typeof value === "string" && allergens.includes(value as (typeof allergens)[number]),
@@ -487,13 +531,19 @@ export class GenieAgent {
     if (tool === "search_restaurants") {
       const results = value.results ?? [];
       const first = results[0]?.matchingDishes?.[0];
+      if (!results.length) {
+        conversation.lastSearch = undefined;
+        return "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget.";
+      }
       conversation.lastSearch = {
         city: results[0]?.restaurant?.city ?? conversation.lastSearch?.city ?? "Bengaluru",
         dishId: first?.id,
         restaurantId: results[0]?.restaurant?.id,
+        maxPrice: first?.price,
       };
-      if (!results.length) return "I could not find a safe matching restaurant. Try a broader budget, city, or preference.";
-      return `I found ${results.length} safe restaurant option${results.length === 1 ? "" : "s"}. The top dish is ${first?.name ?? "available on the menu"}. Say ‘add the first one’ to add it to your cart.`;
+      const restaurant = results[0]?.restaurant;
+      const allergensText = first?.allergens?.length ? `; contains ${first.allergens.join(", ")}` : "; no listed allergens";
+      return `I found ${results.length} safe restaurant option${results.length === 1 ? "" : "s"}. Top match: ${first?.name ?? "available on the menu"} at ${restaurant?.name ?? "the restaurant"} (${restaurant?.cuisine ?? "menu item"}), ₹${first?.price ?? "unavailable"}, rating ${first?.rating ?? "unavailable"}${allergensText}. Say ‘add the first one’ to add it to your cart.`;
     }
     if (tool === "add_to_cart")
       return `Added the item to your cart. Your authoritative cart total is ₹${value.cart?.total ?? "unavailable"}. Say ‘preview my order’ when ready.`;

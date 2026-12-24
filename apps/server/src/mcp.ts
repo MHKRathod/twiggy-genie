@@ -8,6 +8,7 @@ import { cartTotal, cartView, lineFromDish, validateCart, verifyBearerToken } fr
 import type { Cart, Order } from "./types.js";
 import { MemoryStore } from "./store.js";
 import { randomUUID } from "node:crypto";
+import { searchScore } from "./search.js";
 
 const emptyInput = {};
 const outputSchema = { result: z.unknown() };
@@ -35,6 +36,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
       description: "Search open restaurants and safe matching dishes for the authenticated profile.",
       inputSchema: {
         city: citySchema,
+        query: z.string().trim().min(1).max(120).optional(),
         cuisine: z.string().trim().min(1).max(80).optional(),
         diet: dietSchema.optional(),
         jain: z.boolean().optional(),
@@ -63,6 +65,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
             .filter(
               (dish) =>
                 dish.restaurant_id === restaurant.id &&
+                searchScore(input.query, restaurant, dish) !== null &&
                 checkDish(profile, dish).ok &&
                 (!input.diet ||
                   (input.diet === "veg"
@@ -78,7 +81,10 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
                 (input.spiceLevel === undefined || dish.spice_level === input.spiceLevel) &&
                 (input.maxEta === undefined || estimateEta(profile, restaurant, dish.prep_minutes) <= input.maxEta),
             )
-            .sort((a, b) => b.rating - a.rating);
+            .sort(
+              (a, b) =>
+                (searchScore(input.query, restaurant, b) ?? 0) - (searchScore(input.query, restaurant, a) ?? 0) || b.rating - a.rating,
+            );
           return { restaurant, matchingDishes: matches.slice(0, 5) };
         })
         .filter((entry) => entry.matchingDishes.length > 0);
@@ -291,11 +297,15 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
       if (!profile) return failure("UNAUTHORIZED", "Authentication is required.");
       const order = store.getOrderForUser(profile.id, orderId);
       if (!order) return failure("ORDER_NOT_FOUND", "Order not found.");
-      if (order.cancelledAt || !["PLACED", "ACCEPTED"].includes(order.status))
-        return failure("CANNOT_CANCEL", "Order is no longer eligible for cancellation.");
-      order.cancelledAt = now();
-      order.updatedAt = now();
-      return result({ cancelled: true, order });
+      const cancelledAt = now();
+      const updated = store.persistence?.cancelOrder
+        ? await store.persistence.cancelOrder(profile.id, order.id, cancelledAt)
+        : order.cancelledAt || !["PLACED", "ACCEPTED"].includes(order.status)
+          ? null
+          : Object.assign(order, { cancelledAt, updatedAt: cancelledAt });
+      if (!updated) return failure("CANNOT_CANCEL", "Order is no longer eligible for cancellation.");
+      Object.assign(order, updated);
+      return result({ cancelled: true, order: updated });
     },
   );
 }

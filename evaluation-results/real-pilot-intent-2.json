@@ -1,0 +1,42 @@
+{
+  "mode": "real",
+  "generatedAt": "2026-12-24T20:46:16.803Z",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "blocked": 0,
+  "averageToolCalls": 1,
+  "averageLatencyMs": 1087,
+  "totalCost": 0,
+  "quota": "account-specific Gemini free-tier quota not exposed by the API; owner confirmation required before broad run",
+  "results": [
+    {
+      "intentId": 2,
+      "input": "get me a light jain lunch",
+      "mode": "real",
+      "status": "passed",
+      "checks": {
+        "confirm_before_order": true,
+        "diet_ok": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Mumbai",
+          "diet": "jain"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 1087,
+      "inputTokens": 437,
+      "outputTokens": 30,
+      "cost": 0,
+      "assistant": "I found 8 safe restaurant options. Top match: Rava Upma (Large) at Dosa Express 2 (South Indian), ₹272, rating 4.7; contains gluten, tree_nut. Say ‘add the first one’ to add it to your cart."
+    }
+  ]
+}

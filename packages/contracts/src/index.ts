@@ -23,6 +23,7 @@ export const evalTokenSchema = z.object({
 export const cartItemSchema = z.object({ dishId: z.string().regex(/^D\d{4}$/), quantity: z.number().int().min(1).max(50) });
 export const searchSchema = z.object({
   city: citySchema,
+  query: z.string().trim().min(1).max(120).optional(),
   cuisine: z.string().trim().min(1).max(80).optional(),
   diet: dietSchema.optional(),
   jain: z.coerce.boolean().optional(),

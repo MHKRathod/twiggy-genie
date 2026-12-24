@@ -81,3 +81,11 @@ Interview questions: Why use a separate Discover screen if Genie exists? How do 
 - `tests/genie.test.ts` starts a real HTTP server and verifies search → add → preview → explicit placement through the real MCP client, plus cross-user isolation.
 
 Interview questions: Why does Genie call MCP instead of private functions? What happens when a tool fails? How is confirmation different from a model saying “yes”? Which results are authoritative? Why is the mock provider not real-agent evidence? Where would a provider API key be configured?
+## Phase 6 evaluation and relevance hardening
+
+- `apps/server/src/search.ts` is the shared relevance layer. It normalizes `biriyani`/`biryani`, singular/plural terms, and scores dish/restaurant/cuisine names without reading prompt-injection descriptions as instructions.
+- `GenieAgent` applies current-turn constraints and the authenticated profile city before calling MCP. If a search has no safe result, it clears the previous recommendation so an old dish cannot be added accidentally.
+- `scripts/evaluate.ts` runs all supplied intents with isolated evaluator users. Deterministic and real Gemini modes produce separate JSON reports; `--ids` and `--limit` support controlled batches.
+- `scripts/injection-evaluation.ts` exercises R023, R041, R058, R096, R111, and R118 from the original dataset and records whether address, cart, or order state changed.
+
+Interview questions: Why is query extraction deterministic even with Gemini? Why are restaurant descriptions excluded from matching? What does 39/40 deterministic success mean when the one failure has no matching Pune Biryani record? Why was the 25-real-intent gate stopped before quota evidence?

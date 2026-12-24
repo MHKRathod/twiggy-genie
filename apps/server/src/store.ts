@@ -8,6 +8,8 @@ export type PersistentStoreHooks = {
   persistConfirmation?: (confirmation: Confirmation) => Promise<void>;
   persistApproval?: (approval: Approval) => Promise<void>;
   persistOrder?: (order: Order) => Promise<void>;
+  cancelOrder?: (userId: string, orderId: string, cancelledAt: string) => Promise<Order | null>;
+  transitionOrder?: (userId: string, orderId: string, next: OrderStatus, updatedAt: string) => Promise<Order | null>;
   persistConversation?: (conversation: ConversationState) => Promise<void>;
   checkoutAtomic?: (input: {
     userId: string;

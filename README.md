@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 5 premium product experience is implemented locally with a conditional release verdict. The deterministic Commerce API, authenticated official-SDK MCP endpoint, safety engine, auth, carts, confirmations, order lifecycle, Mongo runtime wiring, prior Atlas transaction/concurrency/restart checks, MCP Inspector verification, authenticated SSE chat API, real Gemini MCP-client smoke flow, responsive React workspace, order history, profile-safe recommendations, and authenticated order tracking SSE pass locally. The new Atlas persistence verification is temporarily blocked by external TLS/primary-selection errors; 40-intent evaluation, full adversarial matrix, and public deployment remain pending.
+Phase 6 evaluation and hardening is locally conditionally passing. The real MongoDB/Gemini runtime is verified, query-aware relevance is fixed, 40 deterministic intents completed with 39 passes and one truthful dataset-availability failure, six prompt-injection records passed, and 15 focused safety/relevance tests passed. A controlled real Gemini pilot passed after one targeted fix. Broad real evaluation remains quota-gated; no deployment has occurred.
 
 ## Dataset evidence
 
@@ -21,6 +21,10 @@ The supplied dataset is in `twiggy_genie_v1/`: 120 restaurants, 3,000 dishes, an
 - `WALKTHROUGH_GUIDE.md` — beginner-friendly explanation and interview questions.
 - `PROGRESS.md` and `DECISIONS.md` — evidence and assumptions.
 
-## Next milestone
+## Evaluation commands
 
-Restore Atlas connectivity and rerun the affected verification, then run the 40-intent evaluation and six-record injection matrix before public deployment smoke checks. See `PENDING_TASKS.md` for the authoritative tracker.
+- `npx tsx scripts/evaluate.ts --mode=deterministic --output=evaluation-results/deterministic.json`
+- `npx tsx scripts/evaluate.ts --mode=real --ids=1,2,3 --output=evaluation-results/real-pilot.json`
+- `npx tsx scripts/injection-evaluation.ts`
+
+Real mode loads the existing private `.env`, refuses mock fallback, and must only be run within verified free-tier quota. See `EVAL_REPORT.md` and `PENDING_TASKS.md` for the current gate.

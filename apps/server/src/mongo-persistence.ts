@@ -81,6 +81,34 @@ export class MongoPersistenceAdapter implements PersistentStoreHooks {
   async persistOrder(order: Order) {
     await this.replace("orders", "id", order as unknown as Record<string, unknown>);
   }
+  async cancelOrder(userId: string, orderId: string, cancelledAt: string) {
+    return this.db
+      .collection<Order>("orders")
+      .findOneAndUpdate(
+        { id: orderId, userId, cancelledAt: { $exists: false }, status: { $in: ["PLACED", "ACCEPTED"] } },
+        { $set: { cancelledAt, updatedAt: cancelledAt } },
+        { returnDocument: "after" },
+      );
+  }
+  async transitionOrder(userId: string, orderId: string, next: Order["status"], updatedAt: string) {
+    const current = await this.db.collection<Order>("orders").findOne({ id: orderId, userId }, { projection: { status: 1 } });
+    if (!current) return null;
+    const allowed: Record<Order["status"], Order["status"][]> = {
+      PLACED: ["ACCEPTED"],
+      ACCEPTED: ["PREPARING"],
+      PREPARING: ["OUT_FOR_DELIVERY"],
+      OUT_FOR_DELIVERY: ["DELIVERED"],
+      DELIVERED: [],
+    };
+    if (!allowed[current.status].includes(next)) return null;
+    return this.db
+      .collection<Order>("orders")
+      .findOneAndUpdate(
+        { id: orderId, userId, status: current.status, cancelledAt: { $exists: false } },
+        { $set: { status: next, updatedAt } },
+        { returnDocument: "after" },
+      );
+  }
   async persistConversation(conversation: ConversationState) {
     await this.replace("conversations", "id", conversation as unknown as Record<string, unknown>);
   }

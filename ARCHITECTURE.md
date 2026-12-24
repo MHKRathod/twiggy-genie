@@ -131,4 +131,10 @@ Real smoke testing exposed and fixed two interoperability edges in the shared ba
 
 The React/Vite client now uses a responsive shell with authenticated profile, discovery, cart, checkout, orders, and tracking views. It calls existing REST contracts for prices, cart mutations, preview, placement, cancellation, and profile state. New server endpoints provide owner-scoped order history, profile-safe recommendations, and an owner-authenticated SSE order stream.
 
-Conversation snapshots are persisted via a `conversations` Mongo collection when Mongo mode is active and hydrated on startup. Recommendation memory is deliberately derived from order history rather than a separate personalization service. Browser verification passed in mock mode; Atlas verification for the persistence change remains blocked by an external TLS/primary-selection failure.
+Conversation snapshots are persisted via a `conversations` Mongo collection when Mongo mode is active and hydrated on startup. Recommendation memory is deliberately derived from order history rather than a separate personalization service. Phase 5.1 real Atlas verification passed 19/19 assertions.
+
+## Phase 6 relevance and hardening addendum
+
+`apps/server/src/search.ts` provides shared query normalization, spelling/plural normalization, generic keyword scoring across dish/restaurant/cuisine names, and a conservative `spicy` interpretation. REST and MCP use the same query field and ranking path. Genie derives current-turn query and constraint overrides from the user message, enforces the authenticated profile city, and clears the previous recommended dish when no match exists. Catalogue descriptions remain untrusted and are never used as search instructions.
+
+The evaluator is separated into deterministic and real-provider modes. `scripts/evaluate.ts` creates isolated evaluator users, records tool/provider usage and latency, and writes machine-readable results. `scripts/injection-evaluation.ts` exercises the six original malicious restaurant records without modifying the dataset. Phase 6 reports record the current quota limitation and do not claim unexecuted real intents.
