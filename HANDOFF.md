@@ -77,7 +77,7 @@ Created/modified implementation files include `package.json`, `package-lock.json
 
 ## Git and deployment
 
-- Git: initialized on `master`; implementation commit `949ae06` (`Implement Phase 2 commerce foundation`) exists. This handoff refresh is the final documentation update before the next local commit; no remote was published.
+- Git: initialized on `master`; local history includes `949ae06` (`Implement Phase 2 commerce foundation`) and `89f4188` (`Update Phase 2 handoff`). Working tree was clean after the handoff commit; no remote was published.
 - Deployment: not performed; no public URL exists.
 
 ## External dependencies and blockers
