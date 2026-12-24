@@ -73,7 +73,7 @@ Modified: `apps/server/src/app.ts`, `apps/server/src/mcp.ts`, `apps/server/src/m
 
 ## Git/deployment/external state
 
-- Git: local `master`; latest checkpoint `a98fde1 Verify Atlas transactions and close backend gate`; no remote publication. Pre-existing `.vscode/settings.json` remains uncommitted.
+- Git: local `master`; latest commit is the Phase 3.2 Atlas backend checkpoint (`git log -1`); no remote publication. Pre-existing `.vscode/settings.json` remains uncommitted.
 - Deployment: not deployed; no public URL.
 - Required external actions: run the full adversarial matrix and public smoke/deployment checks. Atlas credentials remain only in ignored `.env` and never in continuity files.
 
