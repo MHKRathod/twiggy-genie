@@ -2,6 +2,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { ConversationMessage, ConversationState, User } from "./types.js";
 import { extractSearchQuery } from "./search.js";
+import { reserveGeminiRequest } from "./gemini-budget.js";
 
 type ToolName =
   | "search_restaurants"
@@ -283,6 +284,7 @@ class GeminiProvider implements Provider {
     const url = `${this.baseUrl.replace(/\/$/, "")}/models/${encodeURIComponent(this.model)}:generateContent`;
     let lastStatus = 0;
     for (let attempt = 0; attempt < 3; attempt += 1) {
+      await reserveGeminiRequest();
       const response = await fetch(url, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": this.apiKey },
@@ -310,9 +312,8 @@ class GeminiProvider implements Provider {
         };
       if (![429, 500, 502, 503, 504].includes(response.status)) throw new Error(`GEMINI_HTTP_${response.status}`);
       const retryAfter = Number(response.headers.get("retry-after"));
-      await new Promise((resolve) =>
-        setTimeout(resolve, Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 2000) : 250 * 2 ** attempt),
-      );
+      const retryAfterMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 0;
+      await new Promise((resolve) => setTimeout(resolve, retryAfterMs || 250 * 2 ** attempt));
     }
     throw new Error(lastStatus === 429 ? "LLM_RATE_LIMITED" : "GEMINI_UNAVAILABLE");
   }
@@ -418,6 +419,13 @@ export class GenieAgent {
     if (!conversation) throw new Error("CONVERSATION_NOT_FOUND");
     const userMessage: ConversationMessage = { role: "user", content: message, createdAt: new Date().toISOString() };
     conversation.messages.push(userMessage);
+    const clarification = this.safeClarification(message, conversation);
+    if (clarification) {
+      conversation.messages.push({ role: "assistant", content: clarification, createdAt: new Date().toISOString() });
+      conversation.updatedAt = new Date().toISOString();
+      emit({ type: "assistant_message", content: clarification });
+      return { conversationId: conversation.id };
+    }
     let plan: Plan;
     try {
       const planned = await this.provider.plan({ message, conversation });
@@ -469,6 +477,18 @@ export class GenieAgent {
     conversation.updatedAt = new Date().toISOString();
     emit({ type: "assistant_message", content: response });
     return { conversationId: conversation.id };
+  }
+
+  private safeClarification(message: string, conversation: ConversationState) {
+    const normalized = message
+      .trim()
+      .toLowerCase()
+      .replace(/[!?.,]+$/, "");
+    if (["something nice", "anything nice", "surprise me"].includes(normalized) && !conversation.lastSearch?.dishId)
+      return "What would you like today—such as biryani, dosa, pizza, a dessert, or a cuisine? I can then find a safe option for your profile.";
+    if (["make it two", "make it 2", "two please", "add two"].includes(normalized) && !conversation.lastSearch?.dishId)
+      return "Which dish should I make two of? Please choose a dish or ask me to search first.";
+    return undefined;
   }
 
   private authorizeArguments(tool: ToolName, input: Record<string, unknown>, conversation: ConversationState, user?: User) {

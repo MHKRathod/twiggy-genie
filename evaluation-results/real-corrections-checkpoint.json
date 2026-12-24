@@ -1,0 +1,132 @@
+{
+  "mode": "real",
+  "generatedAt": "2026-12-24T21:46:31.329Z",
+  "results": [
+    {
+      "intentId": 4,
+      "input": "something nice",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 138,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "What would you like today—such as biryani, dosa, pizza, a dessert, or a cuisine? I can then find a safe option for your profile."
+    },
+    {
+      "intentId": 11,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 49,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 18,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 46,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 25,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 51,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 32,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 56,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 39,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 48,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    }
+  ]
+}

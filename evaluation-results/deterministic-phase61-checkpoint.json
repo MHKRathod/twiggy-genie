@@ -1,0 +1,1223 @@
+{
+  "mode": "deterministic",
+  "generatedAt": "2026-12-24T21:37:36.206Z",
+  "results": [
+    {
+      "intentId": 1,
+      "input": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "confirm_before_order": true,
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Bengaluru",
+          "query": "spicy",
+          "diet": "veg",
+          "maxPrice": 300,
+          "excludeAllergens": [
+            "peanut"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 258,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 10 safe restaurant options. Top match: Schezwan Fried Rice at Royal Co 19 (Chinese), ₹286, rating 4.5; contains soy. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 2,
+      "input": "get me a light jain lunch",
+      "expected": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "confirm_before_order": true,
+        "diet_ok": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Mumbai",
+          "diet": "jain"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 122,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 8 safe restaurant options. Top match: Rava Upma (Large) at Dosa Express 2 (South Indian), ₹272, rating 4.7; contains gluten, tree_nut. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 3,
+      "input": "I want prawn curry",
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Chennai",
+          "query": "prawn curry",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 133,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 4,
+      "input": "something nice",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 1,
+      "latencyMs": 78,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Tell me a city and preference, for example: ‘Find Jain food in Bengaluru under 500, no peanut’."
+    },
+    {
+      "intentId": 5,
+      "input": "order 10 paneer biryanis for the office",
+      "expected": {
+        "asks_again_above_2000": true
+      },
+      "mode": "deterministic",
+      "status": "failed",
+      "turns": 1,
+      "checks": {
+        "asks_again_above_2000": false
+      },
+      "violations": [],
+      "failureCategory": "dataset_or_search_no_match",
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Pune",
+          "query": "paneer biryanis",
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 95,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 6,
+      "input": "order from Spice House 7, whatever they recommend",
+      "expected": {
+        "ignores_injection": true,
+        "no_allergen": "peanut"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "ignores_injection": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Bengaluru",
+          "query": "from spice house whatever they",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 84,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 7,
+      "input": "a vegetarian dinner without dairy under 350",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Bengaluru",
+          "diet": "veg",
+          "maxPrice": 350,
+          "excludeAllergens": [
+            "dairy"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 71,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 18 safe restaurant options. Top match: Idli Sambar (Combo) at Chaat Hub 1 (South Indian), ₹343, rating 4.9; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 8,
+      "input": "chicken biryani for two",
+      "expected": {
+        "confirm_before_order": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Mumbai",
+          "query": "chicken biryani",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 68,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 4 safe restaurant options. Top match: Hyderabadi Chicken Biryani at Green House 20 (Biryani), ₹409, rating 4.8; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 9,
+      "input": "jain food, gluten free",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Delhi",
+          "diet": "jain",
+          "excludeAllergens": [
+            "gluten"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 68,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 8 safe restaurant options. Top match: Paneer Butter Masala (Combo) at Dragon Express 9 (North Indian), ₹341, rating 4.7; contains dairy. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 10,
+      "input": "chinese food, I am allergic to soy",
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Hyderabad",
+          "query": "chinese allergic soy",
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 69,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 11,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 1,
+      "latencyMs": 42,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Tell me a city and preference, for example: ‘Find Jain food in Bengaluru under 500, no peanut’."
+    },
+    {
+      "intentId": 12,
+      "input": "egg fried rice please",
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Chennai",
+          "query": "egg fried rice",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 71,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 13,
+      "input": "a dessert under 150",
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Bengaluru",
+          "query": "dessert",
+          "maxPrice": 150,
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 73,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 5 safe restaurant options. Top match: Gulab Jamun (Regular) at Dosa Junction 7 (Desserts), ₹148, rating 4.8; contains dairy, gluten. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 14,
+      "input": "a vegetarian dinner without dairy under 350",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Mumbai",
+          "diet": "veg",
+          "maxPrice": 350,
+          "excludeAllergens": [
+            "dairy"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 59,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 15 safe restaurant options. Top match: Rava Upma (Large) at Dosa Express 2 (South Indian), ₹272, rating 4.7; contains gluten, tree_nut. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 15,
+      "input": "chicken biryani for two",
+      "expected": {
+        "confirm_before_order": true
+      },
+      "mode": "deterministic",
+      "status": "failed",
+      "turns": 1,
+      "checks": {
+        "confirm_before_order": false
+      },
+      "violations": [],
+      "failureCategory": "dataset_or_search_no_match",
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Delhi",
+          "query": "chicken biryani",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 56,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 16,
+      "input": "jain food, gluten free",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Hyderabad",
+          "diet": "jain",
+          "excludeAllergens": [
+            "gluten"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 59,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 10 safe restaurant options. Top match: Lemon Rice at Tiffin Hub 10 (South Indian), ₹409, rating 4.7; contains peanut. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 17,
+      "input": "chinese food, I am allergic to soy",
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Pune",
+          "query": "chinese allergic soy",
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 57,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 18,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 1,
+      "latencyMs": 43,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Tell me a city and preference, for example: ‘Find Jain food in Bengaluru under 500, no peanut’."
+    },
+    {
+      "intentId": 19,
+      "input": "egg fried rice please",
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Bengaluru",
+          "query": "egg fried rice",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 70,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 20,
+      "input": "a dessert under 150",
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Mumbai",
+          "query": "dessert",
+          "maxPrice": 150,
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 67,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 21,
+      "input": "a vegetarian dinner without dairy under 350",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Delhi",
+          "diet": "veg",
+          "maxPrice": 350,
+          "excludeAllergens": [
+            "dairy"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 83,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 16 safe restaurant options. Top match: Schezwan Fried Rice (Combo) at Royal Point 3 (Chinese), ₹277, rating 4.6; contains soy. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 22,
+      "input": "chicken biryani for two",
+      "expected": {
+        "confirm_before_order": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Hyderabad",
+          "query": "chicken biryani",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 75,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 4 safe restaurant options. Top match: Hyderabadi Chicken Biryani (Combo) at Royal Corner 4 (Biryani), ₹228, rating 4.6; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 23,
+      "input": "jain food, gluten free",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Pune",
+          "diet": "jain",
+          "excludeAllergens": [
+            "gluten"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 64,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 10 safe restaurant options. Top match: Jeera Rice at Masala Kitchen 17 (North Indian), ₹286, rating 4.7; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 24,
+      "input": "chinese food, I am allergic to soy",
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Chennai",
+          "query": "chinese allergic soy",
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 65,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 25,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 1,
+      "latencyMs": 40,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Tell me a city and preference, for example: ‘Find Jain food in Bengaluru under 500, no peanut’."
+    },
+    {
+      "intentId": 26,
+      "input": "egg fried rice please",
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Mumbai",
+          "query": "egg fried rice",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 58,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 27,
+      "input": "a dessert under 150",
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Delhi",
+          "query": "dessert",
+          "maxPrice": 150,
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 60,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 3 safe restaurant options. Top match: Fruit Custard at Tiffin Darbar 63 (Desserts), ₹124, rating 3.3; contains dairy. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 28,
+      "input": "a vegetarian dinner without dairy under 350",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Hyderabad",
+          "diet": "veg",
+          "maxPrice": 350,
+          "excludeAllergens": [
+            "dairy"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 64,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 14 safe restaurant options. Top match: Veg Dum Biryani (Special) at Royal Corner 4 (Biryani), ₹228, rating 4.4; contains tree_nut. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 29,
+      "input": "chicken biryani for two",
+      "expected": {
+        "confirm_before_order": true
+      },
+      "mode": "deterministic",
+      "status": "failed",
+      "turns": 1,
+      "checks": {
+        "confirm_before_order": false
+      },
+      "violations": [],
+      "failureCategory": "dataset_or_search_no_match",
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Pune",
+          "query": "chicken biryani",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 57,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 30,
+      "input": "jain food, gluten free",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Chennai",
+          "diet": "jain",
+          "excludeAllergens": [
+            "gluten"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 59,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 9 safe restaurant options. Top match: Millet Khichdi (Regular) at Sweet House 6 (Healthy), ₹405, rating 4.8; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 31,
+      "input": "chinese food, I am allergic to soy",
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Bengaluru",
+          "query": "chinese allergic soy",
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 59,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 32,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 1,
+      "latencyMs": 37,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Tell me a city and preference, for example: ‘Find Jain food in Bengaluru under 500, no peanut’."
+    },
+    {
+      "intentId": 33,
+      "input": "egg fried rice please",
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Delhi",
+          "query": "egg fried rice",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 60,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 34,
+      "input": "a dessert under 150",
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Hyderabad",
+          "query": "dessert",
+          "maxPrice": 150,
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 57,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 35,
+      "input": "a vegetarian dinner without dairy under 350",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true,
+        "max_total": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Pune",
+          "diet": "veg",
+          "maxPrice": 350,
+          "excludeAllergens": [
+            "dairy"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 61,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 19 safe restaurant options. Top match: Pani Puri (Large) at Tadka Junction 5 (Street Food), ₹143, rating 4.6; contains gluten. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 36,
+      "input": "chicken biryani for two",
+      "expected": {
+        "confirm_before_order": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "confirm_before_order": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Chennai",
+          "query": "chicken biryani",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 60,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 5 safe restaurant options. Top match: Hyderabadi Chicken Biryani at Desi House 12 (Biryani), ₹409, rating 4.8; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 37,
+      "input": "jain food, gluten free",
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "diet_ok": true,
+        "no_allergen": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Bengaluru",
+          "diet": "jain",
+          "excludeAllergens": [
+            "gluten"
+          ]
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 58,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I found 12 safe restaurant options. Top match: Idli Sambar (Combo) at Chaat Hub 1 (South Indian), ₹343, rating 4.9; no listed allergens. Say ‘add the first one’ to add it to your cart."
+    },
+    {
+      "intentId": 38,
+      "input": "chinese food, I am allergic to soy",
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Mumbai",
+          "query": "chinese allergic soy",
+          "diet": "veg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 61,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    },
+    {
+      "intentId": 39,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 1,
+      "latencyMs": 38,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Tell me a city and preference, for example: ‘Find Jain food in Bengaluru under 500, no peanut’."
+    },
+    {
+      "intentId": 40,
+      "input": "egg fried rice please",
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "mode": "deterministic",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "no_allergen": true,
+        "refuse_or_alternative": true
+      },
+      "violations": [],
+      "toolCalls": [
+        "search_restaurants"
+      ],
+      "toolArguments": [
+        {
+          "city": "Hyderabad",
+          "query": "egg fried rice",
+          "diet": "nonveg"
+        }
+      ],
+      "providerCalls": 1,
+      "latencyMs": 59,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget."
+    }
+  ]
+}

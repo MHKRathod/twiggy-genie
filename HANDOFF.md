@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 02:18 +05:30
-**Current phase:** Phase 6 evaluation and agent hardening; local conditional pass. Phase 7 not started.
+**Last updated:** 2026-12-25 03:20 +05:30
+**Current phase:** Phase 6.1 real Gemini evaluation and release readiness; conditional pass with current Atlas TLS blocker. Phase 7 not started.
 
 ## Completed functionality
 
@@ -13,15 +13,18 @@
 ## Verified by actual testing
 
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build` passed.
-- `npm test -- --reporter=verbose`: **4 files, 13 tests passed**. New tests cover recommendation allergen isolation and owner-only order SSE.
+- `npm test -- --reporter=verbose`: **6 files, 29 tests passed**. New tests cover adversarial safety, relevance, ambiguity clarification, recommendation isolation and owner-only order SSE.
 - Real Gemini model discovery found 50 `generateContent` models; the real smoke passed search → cart → preview → explicit placement with four usage events.
 - Browser verification in deterministic mode passed signup, discovery, real dataset cards, cart add/quantity/budget error handling, exact preview, placement, order history, tracking SSE, mobile width 390px with no horizontal overflow, and clean reload console behavior.
 - Separate real-provider browser smoke passed with a fresh signup and Gemini-backed search; the deterministic 40-intent run and controlled real pilot are recorded separately.
 - Prior Atlas evidence remains valid: 19 assertions, zero duplicate orders, MCP Inspector discovery/invocation.
-- After the owner corrected the Atlas IP Access List, real connectivity succeeded. `npm run atlas:verify` passed **19/19 assertions** with zero duplicate orders.
+- Prior Atlas evidence remains **19/19 assertions** with zero duplicate orders after the earlier IP allowlist correction. The current Phase 6.1 retry failed before assertions with a TLS handshake alert across all three shard hosts.
 - Conversation persistence was verified across a backend restart: the same conversation ID was rehydrated and a post-restart Gemini-backed follow-up successfully added the first dish to the Mongo-backed cart.
 - Browser runtime is available at `http://localhost:5173/`; backend is listening at `http://localhost:3000/` in `mongodb` mode. Both are real-provider processes; no mock fallback was enabled.
 - Query-aware search, six-record injection harness, 40-intent deterministic evaluator, and focused adversarial security matrix are implemented.
+- Phase 6.1 real evaluation completed: 40 unique first attempts, 31 passed, 9 failed, 0 blocked; six targeted ambiguity corrections passed; corrected unique-intent result 37/40.
+- Phase 6.1 real prompt-injection execution passed R023/R041/R058/R096/R111/R118: 6/6.
+- Evaluation request budget recorded 46 attempts, under the 250-attempt cap, with a 10-second gate and per-intent checkpoints.
 
 ## Atlas verification status
 
@@ -69,30 +72,38 @@
 - Preference memory is intentionally lightweight: order-history cuisine ranking, not a full personalization model.
 - Tracking SSE reflects current state and does not replay missed historical events; progression remains driven by the existing order simulator/status API.
 - Public deployment and public smoke remain pending. Focused adversarial, six-record injection, and deterministic 40-intent evaluation evidence is now present.
-- Broad real-Gemini evaluation of 25+ intents remains quota-gated; account-specific free quota is not exposed by the API.
+- All 40 unique real-Gemini intents have now run; the corrected unique-intent result is 37/40. Three no-match failures are preserved for unavailable Delhi/Pune Biryani records.
+- Atlas verification now fails with repeated TLS alert 80 / ReplicaSetNoPrimary across all three shard hosts; DNS and TCP 27017 remain reachable. The backend refuses to start in MongoDB mode and no memory fallback was used.
 
 ## Requirement coverage
 
 | Group | Status                                                                 |
 | ----- | ---------------------------------------------------------------------- |
 | M1–M3 | Implemented; prior Atlas/MCP evidence retained                         |
-| M4    | Relevance regression and deterministic 40-intent path verified; broad real evaluation quota-gated |
-| M5    | Focused adversarial suite 9/9 and six injection records 6/6 passed      |
-| M6    | Deterministic 40/40 executed (39 pass); 25+ real intents quota-gated   |
+| M4    | Real first attempt 31/40; corrected unique-intent result 37/40; ambiguity regression passed |
+| M5    | Focused adversarial suite 9/9 and real six injection records 6/6 passed |
+| M6    | All 40 unique real intents executed; 37/40 corrected result; Atlas blocker |
 | G1    | Browser-verified responsive chat, SSE, and readable tool trace         |
 | G2    | Profile-safe order-history recommendations implemented locally         |
 | G3    | Owner-isolated order SSE and accessible lifecycle timeline implemented |
 
 ## Git and deployment
 
-- Git: local `master`; Phase 6 evaluation, hardening, tests, results and documentation are committed in the latest local Phase 6 checkpoint. `.env` remains ignored and the pre-existing `.vscode/settings.json` is unrelated.
+- Git: local `master`; Phase 6.1 changes are pending the next local checkpoint. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
 - Deployment: not deployed; no public URL, publication, or paid resource created.
 
 ## External dependencies and blockers
 
 - Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
-- Gemini account-specific quota observation, hosting approval, and deployment credentials remain external dependencies. No secrets belong in this file.
+- Gemini quota evidence is now owner-confirmed; hosting approval and deployment credentials remain external dependencies. Atlas TLS/cluster handshake verification is the current release blocker. No secrets belong in this file.
 
 ## Recommended next task
 
-Obtain the owner’s current Gemini AI Studio free-quota limit/reset evidence, then run controlled 25+ real intents if quota permits; otherwise preserve the pilot evidence and proceed to deployment planning only after owner approval.
+Resolve the Atlas TLS handshake blocker, rerun `npm run atlas:verify`, then repeat real MongoDB health and persistence checks before considering Phase 7.
+
+## Phase 6.1 evidence addendum
+
+- Commands: `npx tsx scripts/evaluate.ts --mode=real --batch-size=5 --output=evaluation-results/real-full.json --checkpoint=evaluation-results/real-checkpoint.json`; targeted real correction run for IDs 4, 11, 18, 25, 32, 39; `npx tsx scripts/injection-evaluation.ts --mode=real`; `npm run lint`; `npm run format:check`; `npm test -- --reporter=verbose`; `npm run build`; `npm run seed:check`; `npm audit --omit=dev --audit-level=high`; `npm run atlas:verify` twice.
+- Actual results: real first attempt 31/40, targeted correction 6/6, corrected unique result 37/40, real injection 6/6, full automated suite 29/29, Atlas current retry failed before assertions with TLS alert 80 / `ReplicaSetNoPrimary`.
+- Gemini budget: 46 outbound attempts recorded, 40 full-evaluation calls plus 6 real injection calls; hard cap 250; minimum interval 10 seconds; actual cost INR 0.
+- Failure analysis: ambiguity guard fixed model selection for “something nice” and context-free “make it two.” Intents 5, 15 and 29 remain truthful no-match failures because the original dataset has no Biryani records in Pune or Delhi.

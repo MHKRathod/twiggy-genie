@@ -94,3 +94,8 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - **Constraint authority:** Gemini may propose arguments, but the current user turn and authenticated profile deterministically override city, diet, budget, and allergen constraints before the MCP call. A missing current-turn keyword removes stale model query text instead of reusing the previous dish.
 - **No-match behavior:** Clear `lastSearch` and state that no safe match was found. Do not recommend an unrelated prior dish. This directly fixes the observed “biriyani” to stale Idli Sambar failure.
 - **Evaluation separation:** Deterministic 40-intent evaluation and real Gemini pilot reports are separate files. Real mode refuses mock fallback and broad execution is quota-gated because account-specific free quota is not exposed by the API.
+## Phase 6.1 decisions
+
+- Keep the original 40-intent definitions unchanged. Three real failures remain documented as truthful no-match outcomes because Delhi and Pune have no Biryani records; changing the expected intent would manufacture a pass.
+- Use a shared evaluator budget file and process lock rather than relying on operator discipline. This prevents concurrent runs from bypassing the 250-request cap while preserving exact request-attempt evidence.
+- Handle genuinely ambiguous phrases in the application before Gemini tool planning. This is safer and cheaper than allowing a model to select `view_cart` or an arbitrary search for “something nice” or context-free “make it two.”

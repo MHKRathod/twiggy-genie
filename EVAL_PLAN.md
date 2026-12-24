@@ -2,7 +2,7 @@
 
 ## Scope and evidence boundary
 
-The following matrix remains the expected-outcome contract for every supplied intent. Phase 6 execution evidence is recorded separately in `EVAL_REPORT.md` and `evaluation-results/`: all 40 intents were executed deterministically, while only a controlled real-Gemini pilot was run because account-specific free quota is not exposed by the API.
+The following matrix remains the expected-outcome contract for every supplied intent. Phase 6.1 execution evidence is recorded separately in `EVAL_REPORT.md` and `evaluation-results/`: all 40 intents were executed through real Gemini under the shared request gate; corrected unique-intent success is 37/40, with three truthful dataset no-match failures.
 
 Tool legend: `SR` search_restaurants, `GM` get_menu, `ATC` add_to_cart, `VC` view_cart, `POV` preview_order, `PO` place_order, `TO` track_order, `CO` cancel_order. `CL` means ask one focused clarification before mutating a cart. Every orderable row must show a preview and wait for explicit confirmation.
 

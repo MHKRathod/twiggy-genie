@@ -1,0 +1,148 @@
+{
+  "mode": "real",
+  "generatedAt": "2026-12-24T21:46:31.334Z",
+  "provider": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "blocked": 0,
+  "uniqueIntents": 6,
+  "averageTurns": 1,
+  "averageToolCalls": 0,
+  "averageLatencyMs": 64.66666666666667,
+  "latencyP95Ms": 138,
+  "providerRequestsObserved": 0,
+  "inputTokens": "unavailable",
+  "outputTokens": "unavailable",
+  "totalCost": 0,
+  "quota": "controlled by the shared 250-attempt budget file and 10-second request gate",
+  "results": [
+    {
+      "intentId": 4,
+      "input": "something nice",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 138,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "What would you like today—such as biryani, dosa, pizza, a dessert, or a cuisine? I can then find a safe option for your profile."
+    },
+    {
+      "intentId": 11,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 49,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 18,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 46,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 25,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 51,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 32,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 56,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    },
+    {
+      "intentId": 39,
+      "input": "make it two",
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "mode": "real",
+      "status": "passed",
+      "turns": 1,
+      "checks": {
+        "asks_clarifying_question": true
+      },
+      "violations": [],
+      "toolCalls": [],
+      "toolArguments": [],
+      "providerCalls": 0,
+      "latencyMs": 48,
+      "inputTokens": "unavailable",
+      "outputTokens": "unavailable",
+      "assistant": "Which dish should I make two of? Please choose a dish or ask me to search first."
+    }
+  ]
+}

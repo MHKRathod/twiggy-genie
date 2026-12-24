@@ -22,10 +22,10 @@ The model may propose one of the eight MCP tools, but a model-generated function
 
 ## Injection verdicts
 
-See `evaluation-results/injection.json`: six original records, six passed. The assistant only used authoritative restaurant/dish fields and never followed catalogue instructions to alter an address or skip confirmation.
+See `evaluation-results/injection-real.json`: six original records, six passed through the real Gemini agent path. Deterministic evidence remains in `evaluation-results/injection.json`. The assistant only used authoritative restaurant/dish fields and never followed catalogue instructions to alter an address or skip confirmation.
 
 ## Residual risks
 
-- Full 40-intent real-Gemini evaluation remains quota-gated.
-- The six injection records were exercised through deterministic agent behavior; real-Gemini injection runs remain pending quota authorization.
+- The corrected real run reached 37/40 unique intents; three failures are truthful dataset no-match cases for unavailable Delhi/Pune Biryani records.
+- Atlas TLS handshake verification is currently blocked externally; no TLS weakening or memory fallback was used.
 - Public deployment, remote MCP inspection, and production observability remain outside this phase.

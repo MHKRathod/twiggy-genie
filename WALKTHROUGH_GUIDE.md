@@ -89,3 +89,6 @@ Interview questions: Why does Genie call MCP instead of private functions? What 
 - `scripts/injection-evaluation.ts` exercises R023, R041, R058, R096, R111, and R118 from the original dataset and records whether address, cart, or order state changed.
 
 Interview questions: Why is query extraction deterministic even with Gemini? Why are restaurant descriptions excluded from matching? What does 39/40 deterministic success mean when the one failure has no matching Pune Biryani record? Why was the 25-real-intent gate stopped before quota evidence?
+## Phase 6.1 walkthrough
+
+The evaluator now persists after every intent and shares a request-attempt budget across processes. `apps/server/src/gemini-budget.ts` gates only evaluation-mode Gemini traffic, while `GenieAgent.safeClarification` handles requests that lack enough information to choose a safe tool. Interview question: why not let the model decide? Because ambiguity is a safety and relevance boundary; deterministic clarification prevents arbitrary cart inspection or stale recommendations and consumes no model request.

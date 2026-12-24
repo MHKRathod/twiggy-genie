@@ -57,3 +57,9 @@ The implementation phase must retain: seed output, test reports, MCP client tran
 ## Phase 3 status addendum
 
 M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, bearer checks, exact eight tool names, typed inputs, and SDK-client initialization/discovery/invocation tests pass. Broader per-tool adversarial tests, public deployment evidence, and MCP Inspector evidence remain pending. M5 safety is verified through REST and MCP for the covered tests; full diet/Jain/allergen matrix and Genie parity remain pending. This addendum supersedes earlier “planned” wording for the MCP rows.
+## Phase 6.1 evidence update
+
+- M4: Real Gemini first-attempt success 31/40; corrected unique-intent result 37/40. Ambiguity guard and regression tests pass.
+- M5: Security suite 9/9 and real six-record injection path 6/6; no unauthorized state mutation observed.
+- M6: All 40 unique real intents executed, with resumable checkpoints, shared 250-attempt budget, 10-second gate, token and latency evidence. Three failures are dataset no-match cases.
+- Release blocker: Atlas TLS handshake verification currently fails across all three shard hosts despite DNS/TCP reachability.

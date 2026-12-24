@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 6 evaluation and hardening is locally conditionally passing. The real MongoDB/Gemini runtime is verified, query-aware relevance is fixed, 40 deterministic intents completed with 39 passes and one truthful dataset-availability failure, six prompt-injection records passed, and 15 focused safety/relevance tests passed. A controlled real Gemini pilot passed after one targeted fix. Broad real evaluation remains quota-gated; no deployment has occurred.
+Phase 6.1 is conditionally passing locally. All 40 unique intents ran through real Gemini, with 31 first-attempt passes and 37/40 corrected unique-intent passes; six real prompt-injection records and 29 automated tests passed. Current release readiness is blocked by an external Atlas TLS handshake failure; no deployment has occurred.
 
 ## Dataset evidence
 
@@ -28,3 +28,6 @@ The supplied dataset is in `twiggy_genie_v1/`: 120 restaurants, 3,000 dishes, an
 - `npx tsx scripts/injection-evaluation.ts`
 
 Real mode loads the existing private `.env`, refuses mock fallback, and must only be run within verified free-tier quota. See `EVAL_REPORT.md` and `PENDING_TASKS.md` for the current gate.
+### Phase 6.1 evaluation status
+
+The real Gemini run completed 40 unique first attempts (31 passed, 9 failed, 0 blocked). After a backend ambiguity correction, 37/40 unique intents passed; the three remaining failures are truthful no-match cases for unavailable Delhi/Pune Biryani records. Six real prompt-injection cases passed. Evaluation is resumable and quota-gated at 250 attempts with a 10-second interval. Current Atlas verification is externally blocked by a repeated TLS handshake alert; no fallback or TLS weakening is used.

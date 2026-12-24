@@ -109,3 +109,9 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added reproducible deterministic/real evaluator and six-record injection harness with machine-readable results.
 - Deterministic evaluation: 39/40 passed; one truthful failure is caused by no Biryani dish in Pune in the supplied dataset. Injection harness: 6/6 passed.
 - Real Gemini pilot completed with a targeted retry after a generic-query normalization defect; broad real evaluation remains free-quota gated.
+## 2026-12-25 — Phase 6.1 real evaluation and hardening
+
+- Added shared Gemini request budgeting, 10-second pacing, process locking and resumable intent checkpoints.
+- Executed all 40 real Gemini intents and all six real prompt-injection records.
+- Added backend ambiguity clarification and regression coverage for “something nice” and “make it two.”
+- Recorded Atlas TLS handshake blocker without weakening security or enabling fallback.

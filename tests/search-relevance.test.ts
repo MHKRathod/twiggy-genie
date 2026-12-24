@@ -97,4 +97,14 @@ describe("search relevance and multi-turn constraints", () => {
     expect(noMatch.assistant).toContain("could not find a safe matching dish or restaurant");
     expect(noMatch.assistant).not.toContain("Idli Sambar");
   });
+
+  it("asks for a useful clarification instead of letting ambiguous requests inspect an empty cart", async () => {
+    const { baseUrl, token } = await createChatUser({ diet: "veg", city: "Delhi" });
+    const broad = await chat(baseUrl, token, "something nice");
+    expect(broad.assistant).toContain("What would you like today");
+    expect(broad.text).not.toContain('"tool":"search_restaurants"');
+    const quantity = await chat(baseUrl, token, "make it two");
+    expect(quantity.assistant).toContain("Which dish should I make two of");
+    expect(quantity.text).not.toContain('"tool":"view_cart"');
+  });
 });

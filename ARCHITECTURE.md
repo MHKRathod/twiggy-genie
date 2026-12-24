@@ -138,3 +138,7 @@ Conversation snapshots are persisted via a `conversations` Mongo collection when
 `apps/server/src/search.ts` provides shared query normalization, spelling/plural normalization, generic keyword scoring across dish/restaurant/cuisine names, and a conservative `spicy` interpretation. REST and MCP use the same query field and ranking path. Genie derives current-turn query and constraint overrides from the user message, enforces the authenticated profile city, and clears the previous recommended dish when no match exists. Catalogue descriptions remain untrusted and are never used as search instructions.
 
 The evaluator is separated into deterministic and real-provider modes. `scripts/evaluate.ts` creates isolated evaluator users, records tool/provider usage and latency, and writes machine-readable results. `scripts/injection-evaluation.ts` exercises the six original malicious restaurant records without modifying the dataset. Phase 6 reports record the current quota limitation and do not claim unexecuted real intents.
+## Phase 6.1 evaluation hardening addendum
+
+- Gemini evaluation requests pass through a shared file-backed budget gate when evaluation mode is enabled. It enforces a 250-attempt cap, a 10-second minimum interval, resumable checkpoints and a process lock without changing production provider behavior.
+- Ambiguous context-free requests are resolved by a backend clarification guard before model/tool execution. This preserves the trust boundary and prevents the model from inspecting an empty cart or inventing a target dish.

@@ -128,3 +128,15 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Added `scripts/evaluate.ts` and `scripts/injection-evaluation.ts`. Deterministic: 40/40 executed, 39 passed, 1 genuine no-Pune-Biryani dataset failure, 0 blocked. Injection harness: 6/6 passed.
 - Real Gemini: controlled initial pilot 2/3, then targeted correction rerun 1/1 passed. Provider-reported token usage and latency are in `evaluation-results/real-pilot*.json`; no paid usage or fallback occurred.
 - Pending: owner quota evidence for 25+ real intents, public deployment/smoke, final submission checklist, and bonus features.
+## Phase 6.1 — real Gemini evaluation and release readiness
+
+Status: **Conditional pass; release blocked by current Atlas TLS handshake failure.**
+
+- Implemented a shared 250-attempt Gemini budget, 10-second request gate, process lock and per-intent resumable checkpoints.
+- Real first attempt: 40 unique intents, 31 passed, 9 failed, 0 blocked; 17,450 input and 1,163 output tokens; 40 Gemini requests.
+- Post-fix targeted rerun: 6/6 passed; corrected unique-intent result 37/40. Remaining failures are truthful Delhi/Pune Biryani no-match cases.
+- Real prompt injection: R023/R041/R058/R096/R111/R118 passed 6/6.
+- Regression and quality gate: 29 tests passed; typecheck, lint, format, build, seed validation and dependency audit passed.
+- Atlas verification retried twice and real startup failed with TLS alert 80 / ReplicaSetNoPrimary while TCP 27017 remained reachable. No TLS bypass or memory fallback was used.
+
+Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/real-corrections.json`, `evaluation-results/injection.json`, and the real request budget file.
