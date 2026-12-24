@@ -53,3 +53,12 @@ Interview questions: Why is `/mcp` stateless? How is authentication reapplied to
 - Mongo production mode now hydrates domain state and uses a transaction-backed checkout path. Local tests still use `MemoryStore`; real Atlas transaction and concurrency evidence is not claimed.
 
 Interview questions: How was the bypass reproduced? Why is a boolean not an approval capability? Which state is atomically consumed in Mongo? Which checks remain unverified without a real database?
+## Phase 4 Genie modules
+
+- `apps/server/src/genie.ts` is the agent loop. It converts a user turn into a bounded plan, creates an official MCP client, calls one of the eight tools, interprets only the authoritative result, and emits a safe response.
+- `POST /api/chat` in `apps/server/src/app.ts` authenticates the user and streams readable SSE events. It does not expose hidden reasoning or credentials.
+- `apps/server/src/store.ts` keeps user-bound conversation state for the local/runtime process. The conversation ID alone is not sufficient to access another user’s state.
+- `apps/web/src/main.tsx` provides signup/login, a chat surface, SSE message rendering, a confirm action, and readable tool activity.
+- `tests/genie.test.ts` starts a real HTTP server and verifies search → add → preview → explicit placement through the real MCP client, plus cross-user isolation.
+
+Interview questions: Why does Genie call MCP instead of private functions? What happens when a tool fails? How is confirmation different from a model saying “yes”? Which results are authoritative? Why is the mock provider not real-agent evidence? Where would a provider API key be configured?

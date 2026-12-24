@@ -47,7 +47,7 @@ React + Vite + Tailwind is the selected frontend. Vitest is the selected unit/in
 
 ## Dependency compatibility status
 
-Node.js 22.12.0 is verified locally. Phase 2 now pins and installs TypeScript 5.7.2, Express 5.1.0, Zod 4.6.7, React 19.0.0, Vite 6.0.5, Vitest 2.1.8, MongoDB driver 7.10.1, bcryptjs 2.4.3, and related type/build packages. `npm run typecheck`, `npm test`, `npm run build`, ESLint, Prettier, and the production dependency audit pass on Node 22.12.0. The official MCP SDK and AI SDK are intentionally not installed until the next phase because the MCP/Genie implementation is not part of this Phase 2 gate.
+Node.js 22.12.0 is verified locally. The project pins TypeScript 5.7.2, Express 5.1.0, Zod 4.6.7, React 19.0.0, Vite 6.0.5, Vitest 2.1.8, MongoDB driver 7.10.1, bcryptjs 2.4.3, and the official MCP SDK 1.32.3. `npm run typecheck`, `npm test`, `npm run build`, ESLint, and Prettier pass on Node 22.12.0. The optional LLM provider uses HTTP configuration and has no additional SDK dependency.
 
 ## Phase 2 implementation state
 
@@ -110,3 +110,10 @@ MCP reuses the REST safety primitives for diet, allergens, budget, cart snapshot
 `PERSISTENCE=mongodb` now connects `MongoPersistenceAdapter`, seeds the immutable dataset, hydrates users/carts/confirmations/approvals/orders, installs uniqueness/expiry indexes, and attaches write-through persistence hooks. Checkout invokes `checkoutAtomic`, which re-reads the confirmation and cart inside a Mongo session transaction, atomically consumes the high-value approval and confirmation, inserts the immutable order, and clears/increments the cart. The runtime fails closed if Mongo configuration is absent. Local tests continue to use explicit `MemoryStore`.
 
 The high-value protocol has exactly two application stages: normal preview plus explicit place confirmation, and (only when total exceeds INR 2,000) a separate REST approval action that returns a single-use nonce. MCP `place_order` accepts the nonce but no self-asserted high-value boolean. This is an authorization capability, not evidence of human consent.
+## Phase 4 Genie implementation addendum
+
+`apps/server/src/genie.ts` contains a provider abstraction and the `GenieAgent`. The default `mock` provider is deterministic and exists for executable local tests; it is never represented as real-model evidence. The optional `openai-compatible` provider uses `LLM_API_KEY`, `LLM_MODEL`, and `LLM_BASE_URL` from the environment and returns a bounded structured plan. No provider key is committed or required for local development.
+
+The authenticated `POST /api/chat` endpoint accepts `{ conversationId?, message }` and returns Server-Sent Events: `tool_started`, `tool_result`, `assistant_message`, `error`, and `done`. The agent creates an authenticated official MCP SDK client for each tool operation and passes the current bearer token to `/mcp`. Conversation state is user-bound in the store; a different user cannot address an existing conversation ID.
+
+The current deterministic vertical slice supports search, safe first-result cart addition, cart view, preview, explicit confirmation, high-value approval staging, placement, tracking, cancellation, clarification, and truthful tool/provider errors. Catalogue text remains data; the agent does not execute instructions from restaurant descriptions. Preference memory, live tracking events, all six injection regressions, real-model evaluation, and richer cart mutation language remain pending.

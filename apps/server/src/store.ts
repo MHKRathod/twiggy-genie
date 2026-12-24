@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Dataset } from "./data.js";
-import type { Approval, Cart, Confirmation, Order, OrderStatus, User } from "./types.js";
+import type { Approval, Cart, Confirmation, ConversationState, Order, OrderStatus, User } from "./types.js";
 
 export type PersistentStoreHooks = {
   persistUser?: (user: User) => Promise<void>;
@@ -26,6 +26,7 @@ export class MemoryStore {
   readonly confirmations = new Map<string, Confirmation>();
   readonly approvals = new Map<string, Approval>();
   readonly orders = new Map<string, Order>();
+  readonly conversations = new Map<string, ConversationState>();
   constructor(readonly dataset: Dataset) {}
   createUser(input: Omit<User, "id" | "createdAt">): User {
     const user = { ...input, id: randomUUID(), createdAt: new Date().toISOString() };
@@ -40,6 +41,15 @@ export class MemoryStore {
   }
   getUser(id: string) {
     return this.users.get(id);
+  }
+  getConversation(userId: string, conversationId?: string) {
+    const id = conversationId ?? randomUUID();
+    const existing = this.conversations.get(id);
+    if (existing && existing.userId !== userId) return undefined;
+    if (existing) return existing;
+    const conversation: ConversationState = { id, userId, messages: [], updatedAt: new Date().toISOString() };
+    this.conversations.set(id, conversation);
+    return conversation;
   }
   updateUser(id: string, changes: Partial<User>) {
     const user = this.users.get(id);

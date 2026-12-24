@@ -72,3 +72,11 @@ All entries are chronological and describe verified workspace changes. No creden
 - Fixed concurrent user upsert and post-transaction cart-version defects discovered by actual Atlas execution.
 - Added MCP-only high-value approval stages through the existing `place_order` tool (`approve`, then `commit`) without reintroducing the boolean bypass.
 - MCP Inspector verified authenticated HTTP discovery and `view_cart` invocation.
+## 2026-12-25 - Phase 4 Genie vertical slice
+
+- Added `GenieAgent` with a provider abstraction, deterministic offline provider, and optional OpenAI-compatible provider configuration.
+- Added authenticated SSE `POST /api/chat` with conversation IDs, tool activity events, truthful errors, and user isolation.
+- Agent operations use the official MCP client and existing eight-tool safety surface for search, cart, preview, approval, placement, tracking, and cancellation.
+- Added functional React signup/login and chat UI with readable tool trace and explicit confirmation action.
+- Added 2 Genie integration tests; full suite now passes 10 tests.
+- Real-model evaluation, six-record injection matrix, preference memory, live tracking stream, public deployment, and 40-intent metrics remain pending.

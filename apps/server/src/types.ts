@@ -93,3 +93,21 @@ export type Order = {
   idempotencyKey: string;
   cancelledAt?: string;
 };
+
+export type ConversationMessage = {
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+};
+
+export type ConversationState = {
+  id: string;
+  userId: string;
+  messages: ConversationMessage[];
+  lastSearch?: { city: string; dishId?: string; restaurantId?: string; maxPrice?: number };
+  pendingConfirmationId?: string;
+  pendingRequiresHighValueApproval?: boolean;
+  approvalNonce?: string;
+  lastOrderId?: string;
+  updatedAt: string;
+};

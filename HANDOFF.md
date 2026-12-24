@@ -1,82 +1,84 @@
 # Project Handoff
 
-**Last updated:** 2026-12-24 23:52 +05:30
-**Current phase:** Phase 3.2 real Atlas backend gate complete; stop before Genie/Phase 4.
+**Last updated:** 2026-12-25 00:12 +05:30
+**Current phase:** Phase 4 Genie vertical slice; conditional local pass. Stop before deployment and real-agent evaluation.
 
 ## Completed functionality
 
-- TypeScript monorepo with deterministic Commerce API, JWT/bcrypt authentication, eval-token isolation, dataset loader, carts, previews, high-value approval, order lifecycle/cancellation, React/Vite shell, and authenticated official-SDK MCP endpoint.
-- Exact eight MCP tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
-- Audit fix: removed self-asserted MCP high-value confirmation. Above INR 2,000 requires a server-issued, user/cart/confirmation-bound approval nonce.
-- Audit fix: REST/MCP search safety parity and MCP ETA filtering.
-- Mongo adapter now has domain indexes, hydration, awaited domain writes, and transaction-backed checkout; production mode wires it and fails closed without Mongo configuration.
+- Deterministic Commerce API, Mongo persistence/transactions, authenticated official-SDK MCP endpoint, exact eight tools, safety policy, auth, cart, preview, approval, placement, tracking and cancellation.
+- `GenieAgent` with provider abstraction, deterministic offline provider, optional OpenAI-compatible provider, bounded planning, truthful tool failures, and real authenticated MCP-client calls.
+- Authenticated `POST /api/chat` SSE endpoint with conversation IDs, tool-start/result events, assistant messages, errors, and done events.
+- React signup/login and chat UI with readable tool activity and explicit confirmation action.
+- `PENDING_TASKS.md` is the authoritative unresolved-work tracker.
 
 ## Verified by actual testing
 
 - `npm run typecheck` passed.
 - `npm run lint` passed.
 - `npm run format:check` passed.
-- `npm test -- --reporter=verbose`: 2 files, 8 tests passed, including official SDK initialization/discovery, bearer rejection, safety, high-value bypass regression, placement, tracking, and cancellation.
-- `npm run build` passed for backend and frontend.
-- `npm run seed:check`: valid true; 120 restaurants, 3,000 dishes, 120 restaurants with 25 dishes.
-- `npm audit --omit=dev --audit-level=high`: 0 vulnerabilities.
-- Built production startup without Mongo configuration failed closed as designed.
-- `npm run atlas:verify` passed 19 real Atlas assertions; duplicate order count was 0.
-- MCP Inspector successfully discovered all eight tools and invoked `view_cart` over authenticated HTTP.
+- `npm test -- --reporter=verbose`: 3 files, 10 tests passed. Genie tests verified real HTTP search → add → preview → explicit placement through the MCP SDK client and cross-user conversation isolation.
+- `npm run build`: backend TypeScript and frontend Vite production builds passed.
+- Existing Atlas and MCP Inspector evidence remains valid: 19 Atlas assertions, zero duplicate orders, eight-tool discovery, authenticated `view_cart` invocation.
+- No real LLM execution was claimed; deterministic provider tests are clearly separate from real-model evidence.
 
-## Files created/modified this milestone
+## Files created or modified this milestone
 
-Created: `AUDIT_REPORT.md`, `scripts/atlas-verification.ts`.
-Modified: `apps/server/src/app.ts`, `apps/server/src/mcp.ts`, `apps/server/src/mongo-persistence.ts`, `apps/server/src/server.ts`, `apps/server/src/store.ts`, `packages/contracts/src/index.ts`, `tests/mcp.test.ts`, `package.json`, `PROGRESS.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `REQUIREMENTS_MATRIX.md`, `WALKTHROUGH_GUIDE.md`, `CHANGELOG.md`, `README.md`, and this file.
+- Created `apps/server/src/genie.ts`, `tests/genie.test.ts`, and `PENDING_TASKS.md`.
+- Modified `apps/server/src/app.ts`, `apps/server/src/store.ts`, `apps/server/src/types.ts`, `apps/web/src/main.tsx`, `apps/web/src/styles.css`, `.env.example`, `README.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `REQUIREMENTS_MATRIX.md`, `WALKTHROUGH_GUIDE.md`, `CHANGELOG.md`, `PROGRESS.md`, and this file.
 
 ## Architecture decisions
 
-- REST, MCP, and future Genie use shared backend policy primitives; identity, prices, safety, confirmation, and order state remain server authoritative.
-- The MCP surface remains exactly eight tools. High-value approval is a separate REST application stage; it is not human-consent evidence.
-- Memory is explicit local-test persistence. Mongo is selected with `PERSISTENCE=mongodb`; production never silently falls back to memory.
+- Genie is an orchestrator, not an authority. It calls the existing authenticated MCP tools; backend results own prices, safety, availability, ETA, and order state.
+- `LLM_PROVIDER=mock` is the deterministic default when no API key is configured. `openai-compatible` uses environment-only `LLM_API_KEY`, `LLM_MODEL`, and optional `LLM_BASE_URL`.
+- Conversation state is keyed by user ID plus conversation ID. Cross-user access returns `CONVERSATION_NOT_FOUND`.
+- Chat uses SSE. Tool traces expose only safe operation names/results, never hidden reasoning, tokens, or secrets.
+- High-value MCP checkout remains two-stage: `place_order stage=approve`, then a separate explicit user confirmation and `stage=commit` with the server nonce.
 
-## MongoDB Atlas environment configuration
+## Commands and results
 
-- Local `.env` was created from the existing template, is Git-ignored, and is not tracked.
-- Set `PERSISTENCE=mongodb` and `MONGODB_DB_NAME=twiggy_genie`.
-- Generated a cryptographically random JWT secret without recording or displaying it.
-- `MONGODB_URI` is configured privately in the ignored local `.env`; its value is never recorded here.
-
-## MongoDB Atlas verification
-
-- The URI was subsequently pasted privately and used without being printed.
-- Direct Atlas connectivity passed: database `twiggy_genie`, ping passed, and index setup passed.
-- Mongo-mode server startup passed, including dataset seed/hydration; `GET /health` returned HTTP 200 and reported the expected 3,000-dish dataset.
-- Temporary verification script/logs were removed. The actual URI and generated JWT secret remain excluded from reports.
+- `npm run typecheck` — passed.
+- `npm run lint` — passed.
+- `npm run format:check` — passed.
+- `npm test -- --reporter=verbose` — 10/10 passed.
+- `npm run build` — passed for backend and frontend.
+- Atlas/MCP Inspector verification from Phase 3.2 remains recorded in `AUDIT_REPORT.md`.
 
 ## Errors and resolutions
 
-- Restricted sandbox returned `spawn EPERM` for Vitest/Vite; approved host execution passed the same tests/build.
-- High-value MCP boolean bypass was found and removed; regression test passes.
-- Initial Mongo wiring could consume local state before a transaction rejection; ordering was corrected so local state is consumed only after the persistence operation succeeds.
+- Frontend used `Array.findLastIndex`, incompatible with the configured ES2020 library; replaced with an ES2020-compatible reverse loop.
+- The sandbox required approved host execution for Vitest/Vite/esbuild subprocesses; rerun passed.
+- No provider credential was available; implementation continued with deterministic tests and did not claim real-model execution.
 
 ## Known limitations and blockers
 
-- Full six-record injection matrix, 40-intent agent evaluation, public deployment, public health/MCP smoke, and Genie remain pending.
+- Real provider API key/model and 40-intent real-agent evaluation are pending.
+- Six actual dataset prompt-injection records have not yet been executed through a real agent; deterministic catalogue-as-data protection remains in place.
+- Full adversarial security matrix, preference memory, rich cart modification language, live tracking stream, premium frontend, public deployment, public health/MCP smoke, and submission checklist remain pending.
+- Conversation persistence is currently process-local; Mongo persistence for conversation histories is not implemented.
 
 ## Requirement coverage
 
 | Group | Status |
 |---|---|
-| M1 | Local auth/profile/isolation implemented and tested |
-| M2 | Commerce and Atlas durability/concurrency verified by the 19-assertion harness |
-| M3 | Authenticated exact-eight-tool MCP verified locally and through MCP Inspector |
-| M4 | Not started |
-| M5 | Shared REST/MCP safety implemented; full adversarial matrix pending |
-| M6 | Deterministic tests exist; 40-intent real-agent evaluation not started |
-| G1-G3 | Deferred until Genie/UI phase |
+| M1 | Implemented and tested locally |
+| M2 | Implemented and Atlas-verified by 19 assertions |
+| M3 | Implemented; SDK client and MCP Inspector verified |
+| M4 | Local Genie vertical slice implemented; real-provider breadth pending |
+| M5 | Shared REST/MCP safety implemented; full adversarial and six-injection matrix pending |
+| M6 | No 40-intent real-agent run yet |
+| G1 | Local SSE chat and readable tool trace implemented; public/browser smoke pending |
+| G2 | Preference memory pending |
+| G3 | REST tracking exists; live tracking stream pending |
 
-## Git/deployment/external state
+## Git and deployment
 
-- Git: local `master`; latest commit is the Phase 3.2 Atlas backend checkpoint (`git log -1`); no remote publication. Pre-existing `.vscode/settings.json` remains uncommitted.
-- Deployment: not deployed; no public URL.
-- Required external actions: run the full adversarial matrix and public smoke/deployment checks. Atlas credentials remain only in ignored `.env` and never in continuity files.
+- Git: local `master`; latest committed checkpoint is `6427e5c Implement Phase 4 Genie vertical slice`. Only the pre-existing `.vscode/settings.json` remains uncommitted.
+- Deployment: not deployed; no public URL; no publication or paid resource created.
+
+## External dependencies and blockers
+
+One provider API key/model selection is required for real-agent execution. Hosting/GitHub publication approval and public deployment credentials are required for the final release. Credentials must remain only in ignored `.env`.
 
 ## Recommended next task
 
-Run the Mongo integration and concurrent checkout matrix against a real transaction-capable database, then run MCP Inspector. Only after those gates pass should Phase 4 Genie work begin.
+Configure the chosen real provider privately, add the 40-intent evaluator and six-record injection harness, run the full adversarial matrix, then deploy only after those local gates pass.

@@ -61,3 +61,10 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - **High-value approval:** Removed the MCP `highValueExplicitConfirmation` input entirely. A client assertion cannot establish an additional approval capability; the only accepted capability is a short-lived REST-issued nonce bound to user, confirmation, and cart version. This preserves the exact eight-tool MCP surface.
 - **Mongo runtime:** Added a write-through/hydrated Mongo adapter and an atomic checkout transaction. Memory remains the explicit local-test adapter. The code is integrated, but real transaction and concurrency behavior remains unverified until a transaction-capable Mongo deployment is available.
 - **Search parity:** Search results are filtered through the authenticated profile policy before presentation, while caller-supplied exclusions remain additional constraints.
+## Phase 4 implementation decisions
+
+- **Provider abstraction:** Use an OpenAI-compatible HTTP provider interface with environment-only credentials, plus a deterministic rule-based provider selected by default when no key is available. This keeps the local gate executable without falsely claiming real-agent evidence.
+- **Agent authority:** Genie plans and narrates, but every catalogue/cart/order operation goes through a real authenticated MCP SDK client. Tool results are authoritative for prices, totals, availability, ETA, and order status.
+- **Conversation isolation:** Store conversations by generated conversation ID and authenticated user ID. A mismatched user receives `CONVERSATION_NOT_FOUND`; conversation state is not shared across users.
+- **Confirmation state:** Agent preview stores the confirmation ID. Above ₹2,000, the first explicit user confirmation calls MCP `place_order` with `stage=approve`, and a second explicit confirmation commits with the server nonce.
+- **Chat transport:** Use SSE for ordered tool-start/tool-result/assistant/done events. Hidden model reasoning, bearer tokens, secrets, and raw provider prompts are not sent to the frontend.

@@ -78,3 +78,10 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Direct Atlas check passed for database `twiggy_genie`; `ping` and index setup both passed.
 - Mongo-mode server startup passed; dataset seed/hydration completed and `GET /health` returned HTTP 200 with the expected 3,000-dish dataset.
 - Temporary connectivity script and server logs were removed. No URI or generated secret was printed or committed.
+## Phase 4 - Genie AI agent vertical slice
+
+- **Status:** Conditional pass for local implementation; real-model and public evidence pending.
+- Implemented provider abstraction, deterministic offline provider, optional OpenAI-compatible provider, authenticated conversation state, SSE chat API, real MCP-client tool execution, confirmation-aware agent loop, and React signup/login/chat UI.
+- Verified with 10 tests across REST/MCP/Genie, typecheck, lint, formatting, and production backend/frontend build.
+- Verified flow: authenticated user → search → safe cart addition → preview → explicit confirmation → order placement; cross-user conversation IDs are rejected.
+- Pending: real provider key and 40-intent run, six injection records through agent, full security matrix, preference memory, live tracking stream, premium frontend, deployment/public smoke, and submission checklist.

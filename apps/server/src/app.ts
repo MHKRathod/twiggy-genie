@@ -16,6 +16,7 @@ import { loadDataset } from "./data.js";
 import { checkBudget, checkDish, estimateEta } from "./policy.js";
 import type { Cart, CartLine, Order, User } from "./types.js";
 import { MemoryStore } from "./store.js";
+import { GenieAgent, type GenieEvent } from "./genie.js";
 
 const signupSchema = z.object({ email: z.string().email().max(200), password: z.string().min(8).max(200), profile: profileInputSchema });
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
@@ -26,6 +27,7 @@ const replacementSchema = z.object({
   quantity: z.number().int().min(1).max(50),
 });
 const statusUpdateSchema = z.object({ status: statusSchema });
+const chatSchema = z.object({ conversationId: z.string().uuid().optional(), message: z.string().trim().min(1).max(4000) });
 export const jwtSecret = process.env.JWT_SECRET ?? randomBytes(32).toString("hex");
 
 function tokenFor(user: User) {
@@ -147,6 +149,7 @@ export function validateCart(store: MemoryStore, user: User, cart: Cart) {
 
 export function createApp(store = new MemoryStore(loadDataset())) {
   const app = express();
+  const genie = new GenieAgent((userId, conversationId) => store.getConversation(userId, conversationId));
   app.use(cors({ origin: process.env.CORS_ORIGINS?.split(",") ?? true }));
   app.use(express.json({ limit: "100kb" }));
   app.get("/health", (_req, res) =>
@@ -204,6 +207,33 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
 
   app.use("/api", authMiddleware);
+  app.post(
+    "/api/chat",
+    catchRoute(async (req, res) => {
+      const user = requireUser(store, req, res);
+      if (!user) return;
+      const input = parseOrBad(chatSchema, req.body, res);
+      if (!input) return;
+      const token = req.header("authorization")?.slice(7);
+      if (!token) return errorResponse(res, 401, "UNAUTHORIZED", "Bearer authentication is required.");
+      const mcpUrl = process.env.MCP_BASE_URL ?? `${req.protocol}://${req.get("host")}/mcp`;
+      res
+        .status(200)
+        .set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive", "X-Accel-Buffering": "no" });
+      res.flushHeaders();
+      const send = (event: GenieEvent) => res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
+      try {
+        const result = await genie.handle(user.id, input.conversationId, input.message, mcpUrl, token, send);
+        send({ type: "done", conversationId: result.conversationId });
+      } catch (error) {
+        const code =
+          error instanceof Error && error.message === "CONVERSATION_NOT_FOUND" ? "CONVERSATION_NOT_FOUND" : "CHAT_INTERNAL_ERROR";
+        send({ type: "error", code, message: "The conversation could not be continued." });
+      } finally {
+        res.end();
+      }
+    }),
+  );
   app.get(
     "/api/profile",
     catchRoute(async (req, res) => {
