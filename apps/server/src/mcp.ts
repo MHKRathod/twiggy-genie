@@ -172,6 +172,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
         expiresAt: Date.now() + 5 * 60 * 1000,
         requiresHighValueConfirmation: view.total > 2000,
       });
+      await store.persistence?.persistConfirmation?.(confirmation);
       return result({
         ...view,
         confirmationId: confirmation.id,
@@ -184,12 +185,11 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
   server.registerTool(
     "place_order",
     {
-      description:
-        "Place an order only with explicit confirmation; above ₹2,000 also requires an approval nonce or explicit high-value confirmation in this call.",
+      description: "Place an order only with explicit confirmation; above INR 2,000 also requires a server-issued approval nonce.",
       inputSchema: placeSchema.shape,
       outputSchema,
     },
-    async ({ confirmationId, explicitConfirmation, approvalNonce }) => {
+    async ({ confirmationId, explicitConfirmation, approvalNonce, stage }) => {
       const profile = authenticated();
       if (!profile) return failure("UNAUTHORIZED", "Authentication is required.");
       if (!explicitConfirmation) return failure("EXPLICIT_CONFIRMATION_REQUIRED", "Explicit confirmation is required.");
@@ -199,6 +199,17 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
         return failure("INVALID_CONFIRMATION", "Confirmation is invalid, expired, or already consumed.");
       if (confirmation.cartVersion !== cart.version || confirmation.snapshotHash !== store.snapshotHash(cart))
         return failure("STALE_CONFIRMATION", "Cart changed after preview.");
+      if (stage === "approve") {
+        if (!confirmation.requiresHighValueConfirmation) return failure("NOT_REQUIRED", "Additional high-value approval is not required.");
+        const approval = store.createApproval({
+          userId: profile.id,
+          confirmationId: confirmation.id,
+          cartVersion: cart.version,
+          expiresAt: Date.now() + 5 * 60 * 1000,
+        });
+        await store.persistence?.persistApproval?.(approval);
+        return result({ approvalNonce: approval.nonce, expiresAt: new Date(approval.expiresAt).toISOString(), approvalStage: true });
+      }
       const valid = validateCart(store, profile, cart);
       if (!valid.ok) return failure(valid.code, valid.message, valid.details);
       if (confirmation.requiresHighValueConfirmation) {
@@ -248,7 +259,11 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
       cart.items = [];
       cart.restaurantId = undefined;
       cart.budgetOverride = undefined;
-      store.saveCart(cart);
+      if (store.persistence?.checkoutAtomic) {
+        cart.version += 1;
+        cart.updatedAt = now();
+        store.carts.set(cart.id, cart);
+      } else store.saveCart(cart);
       return result({ order });
     },
   );

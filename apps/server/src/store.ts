@@ -31,7 +31,8 @@ export class MemoryStore {
     const user = { ...input, id: randomUUID(), createdAt: new Date().toISOString() };
     this.users.set(user.id, user);
     this.usersByEmail.set(user.email.toLowerCase(), user);
-    void this.persistence?.persistUser?.(user);
+    const cart: Cart = { id: randomUUID(), userId: user.id, items: [], version: 0, updatedAt: new Date().toISOString() };
+    this.carts.set(cart.id, cart);
     return user;
   }
   findUserByEmail(email: string) {
@@ -64,7 +65,6 @@ export class MemoryStore {
         confirmation.expiresAt = 0;
         void this.persistence?.persistConfirmation?.(confirmation);
       }
-    void this.persistence?.persistCart?.(cart);
   }
   createConfirmation(value: Omit<Confirmation, "id">) {
     const id = randomBytes(32).toString("base64url");
@@ -104,6 +104,7 @@ export class MemoryStore {
     if (order.cancelledAt || !allowed[order.status].includes(next)) return false;
     order.status = next;
     order.updatedAt = new Date().toISOString();
+    void this.persistence?.persistOrder?.(order);
     return true;
   }
 }

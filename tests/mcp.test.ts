@@ -125,11 +125,14 @@ describe("MCP Streamable HTTP", () => {
     });
     expect(bypass.isError).toBe(true);
     expect(JSON.stringify(bypass)).toContain("HIGH_VALUE_APPROVAL_REQUIRED");
-    const restApproval = await request(app)
-      .post("/api/orders/approve")
-      .set("Authorization", `Bearer ${token}`)
-      .send({ confirmationId, explicitConfirmation: true })
-      .expect(201);
+    const approvalStage = await client.callTool({
+      name: "place_order",
+      arguments: { confirmationId, explicitConfirmation: true, stage: "approve" },
+    });
+    expect(approvalStage.isError).not.toBe(true);
+    const restApproval = {
+      body: (approvalStage.structuredContent as { result: { approvalNonce: string } }).result,
+    };
     const placed = await client.callTool({
       name: "place_order",
       arguments: { confirmationId, explicitConfirmation: true, approvalNonce: restApproval.body.approvalNonce },

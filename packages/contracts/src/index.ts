@@ -36,6 +36,7 @@ export const placeSchema = z.object({
   confirmationId: z.string().min(20).max(200),
   explicitConfirmation: z.literal(true),
   approvalNonce: z.string().min(20).max(200).optional(),
+  stage: z.enum(["approve", "commit"]).default("commit"),
 });
 export const statusSchema = z.enum(["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]);
 export type Diet = z.infer<typeof dietSchema>;

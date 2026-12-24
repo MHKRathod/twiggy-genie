@@ -39,8 +39,8 @@ The project will maintain `PROGRESS.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `REQ
 ## Phase 2 implementation decisions
 
 - **Pinned stack:** Node 22.12.0, Express 5.1.0, Zod 4.6.7, React 19.0.0, Vite 6.0.5, TypeScript 5.7.2, Vitest 2.1.8, MongoDB driver 7.10.1, and bcryptjs 2.4.3. These versions installed, typechecked, tested, and built successfully in this workspace; the production dependency audit reports zero vulnerabilities.
-- **Local persistence:** Use `MemoryStore` for deterministic local tests because no Atlas credentials are available. Alternative was an embedded database; memory keeps tests fast and exposes domain behavior clearly. Tradeoff: restart durability and real transaction semantics remain unverified.
-- **Production persistence:** Added `MongoPersistenceAdapter` with indexes and idempotent dataset upserts. It is deliberately not wired into the server until an Atlas URI and transaction-capable tier are available.
+- **Local persistence:** Use `MemoryStore` for deterministic local tests; Atlas is the configured production persistence. Memory keeps tests fast and exposes domain behavior clearly. Atlas transaction, restart, and concurrency evidence is maintained separately in `AUDIT_REPORT.md`.
+- **Production persistence:** `MongoPersistenceAdapter` is wired when `PERSISTENCE=mongodb`, with indexes, dataset upserts, hydration, awaited domain writes, and transaction-backed checkout.
 - **Password hashing:** Used bcryptjs now to avoid native build friction; Argon2id remains preferred for a future hardening pass if compatible without destabilizing the deadline.
 - **Test execution:** Configured Vitest single-thread mode because the restricted environment blocks child-process spawning. The suite still runs actual HTTP handlers via Supertest; the built server was also tested with real localhost HTTP requests.
 - **Cancellation:** Cancellation preserves the lifecycle status and records `cancelledAt`; it no longer fabricates `DELIVERED`.
@@ -50,11 +50,11 @@ The project will maintain `PROGRESS.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `REQ
 
 - **MCP SDK/transport:** Install and pin the official `@modelcontextprotocol/sdk@1.32.3`. Use `McpServer` with `StreamableHTTPServerTransport` in JSON-response Streamable HTTP mode at `/mcp`; this is verified with the SDK `Client`, not a handwritten JSON-RPC substitute.
 - **MCP session model:** Use stateless transport instances per authenticated request. This avoids cross-user in-memory session state; bearer authentication is revalidated on every request. Tradeoff: no server-pushed SSE stream yet.
-- **MCP tool surface:** Expose exactly the eight mandatory names. High-value MCP checkout accepts either a server-issued REST approval nonce or an explicit high-value confirmation field in the same `place_order` call, so no undocumented ninth tool is required.
+- **MCP tool surface:** Expose exactly the eight mandatory names. High-value MCP checkout uses `place_order` twice: `stage=approve` issues a server nonce, then `stage=commit` consumes it. No self-asserted high-value boolean is accepted.
 - **Shared safety:** MCP imports the same `checkDish`, `checkBudget`, `validateCart`, cart snapshot, ETA, and order-state primitives used by REST. It does not trust client prices or identity.
-- **Production persistence gate:** Keep `MemoryStore` for deterministic local tests. Server startup fails closed when production/Mongo mode is selected but the Mongo-backed commerce runtime is unavailable; it never silently falls back to memory. Real Atlas transactions remain unverified because no URI is available.
+- **Production persistence gate:** Keep `MemoryStore` for deterministic local tests. Server startup fails closed when production/Mongo mode is selected but the Mongo-backed commerce runtime is unavailable; it never silently falls back to memory. Real Atlas transactions and cross-instance behavior are verified by `npm run atlas:verify`.
 
-The Phase 3 implementation is local-only until the Mongo commerce runtime and deployment prerequisites are available; no document should interpret the existing Mongo dataset adapter as verified transactional persistence.
+The Phase 3 implementation is locally testable with `MemoryStore` and production-wired for Atlas. Real Atlas evidence is captured in the Phase 3.2 audit addendum; no unverified measurement is presented as a transaction result.
 
 ## Phase 3.1 audit decisions
 

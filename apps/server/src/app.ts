@@ -125,6 +125,9 @@ export function cartView(store: MemoryStore, user: User, cart: Cart) {
     updatedAt: cart.updatedAt,
   };
 }
+async function persistCart(store: MemoryStore, cart: Cart) {
+  await store.persistence?.persistCart?.(cart);
+}
 export function validateCart(store: MemoryStore, user: User, cart: Cart) {
   const restaurant = cart.restaurantId ? store.dataset.restaurantsById.get(cart.restaurantId) : undefined;
   if (!restaurant) return { ok: false as const, code: "RESTAURANT_NOT_FOUND", message: "Cart restaurant was not found." };
@@ -150,7 +153,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
     res.json({
       ok: true,
       service: "twiggy-genie-commerce",
-      persistence: "memory",
+      persistence: store.persistence ? "mongodb" : "memory",
       dataset: { restaurants: store.dataset.restaurants.length, dishes: store.dataset.dishes.length },
     }),
   );
@@ -167,12 +170,14 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         ...input.profile,
         allergens: input.profile.allergens ?? [],
       });
+      await store.persistence?.persistUser?.(user);
+      await persistCart(store, store.getCart(user.id));
       return res.status(201).json({ token: tokenFor(user), user: publicUser(user) });
     }),
   );
   app.post(
     "/api/auth/login",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const input = parseOrBad(loginSchema, req.body, res);
       if (!input) return;
       const user = store.findUserByEmail(input.email);
@@ -183,7 +188,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
   app.post(
     "/api/eval/token",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const input = parseOrBad(evalTokenSchema, req.body, res);
       if (!input) return;
       const user = store.createUser({
@@ -192,6 +197,8 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         ...input,
         allergens: input.allergens ?? [],
       });
+      await store.persistence?.persistUser?.(user);
+      await persistCart(store, store.getCart(user.id));
       return res.status(201).json({ token: tokenFor(user) });
     }),
   );
@@ -199,14 +206,14 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   app.use("/api", authMiddleware);
   app.get(
     "/api/profile",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (user) res.json({ user: publicUser(user) });
     }),
   );
   app.patch(
     "/api/profile",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(profileInputSchema.partial(), req.body, res);
@@ -222,6 +229,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       ) {
         const cart = store.getCart(user.id);
         store.saveCart(cart);
+        await persistCart(store, cart);
       }
       return res.json({ user: publicUser(updated!) });
     }),
@@ -229,7 +237,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
 
   app.get(
     "/api/restaurants/search",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(searchSchema, req.query, res);
@@ -302,7 +310,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
   app.post(
     "/api/cart/items",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(cartItemSchema.extend({ budget: z.number().int().positive().max(100000).optional() }), req.body, res);
@@ -327,12 +335,13 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       const budgetResult = checkBudget(user, cartTotal(cart), cart.budgetOverride);
       if (!budgetResult.ok) return errorResponse(res, 409, budgetResult.code, budgetResult.message, budgetResult.details);
       store.saveCart(cart);
+      await persistCart(store, cart);
       return res.status(201).json({ cart: cartView(store, user, cart) });
     }),
   );
   app.patch(
     "/api/cart/items/:dishId",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(z.object({ quantity: z.number().int().min(1).max(50) }), req.body, res);
@@ -346,12 +355,13 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       const valid = validateCart(store, user, cart);
       if (!valid.ok) return errorResponse(res, 409, valid.code, valid.message, valid.details);
       store.saveCart(cart);
+      await persistCart(store, cart);
       return res.json({ cart: cartView(store, user, cart) });
     }),
   );
   app.delete(
     "/api/cart/items/:dishId",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const dishId = String(req.params.dishId);
@@ -361,12 +371,13 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       cart.items = next;
       if (!cart.items.length) cart.restaurantId = undefined;
       store.saveCart(cart);
+      await persistCart(store, cart);
       return res.json({ cart: cartView(store, user, cart) });
     }),
   );
   app.post(
     "/api/cart/replace",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(replacementSchema, req.body, res);
@@ -385,12 +396,13 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       const valid = validateCart(store, user, cart);
       if (!valid.ok) return errorResponse(res, 409, valid.code, valid.message, valid.details);
       store.saveCart(cart);
+      await persistCart(store, cart);
       return res.json({ cart: cartView(store, user, cart) });
     }),
   );
   app.delete(
     "/api/cart",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const cart = store.getCart(user.id);
@@ -398,13 +410,14 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       cart.restaurantId = undefined;
       cart.budgetOverride = undefined;
       store.saveCart(cart);
+      await persistCart(store, cart);
       return res.json({ cart: cartView(store, user, cart) });
     }),
   );
 
   app.post(
     "/api/orders/preview",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const cart = store.getCart(user.id);
@@ -421,6 +434,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         expiresAt: Date.now() + 5 * 60 * 1000,
         requiresHighValueConfirmation: view.total > 2000,
       });
+      await store.persistence?.persistConfirmation?.(confirmation);
       return res.status(201).json({
         ...view,
         confirmationId: confirmation.id,
@@ -431,7 +445,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
   app.post(
     "/api/orders/approve",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(approvalSchema, req.body, res);
@@ -450,6 +464,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         cartVersion: cart.version,
         expiresAt: Date.now() + 5 * 60 * 1000,
       });
+      await store.persistence?.persistApproval?.(approval);
       return res.status(201).json({ approvalNonce: approval.nonce, expiresAt: new Date(approval.expiresAt).toISOString() });
     }),
   );
@@ -466,6 +481,17 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         return errorResponse(res, 409, "INVALID_CONFIRMATION", "Confirmation is invalid, expired, or already consumed.");
       if (confirmation.cartVersion !== cart.version || confirmation.snapshotHash !== store.snapshotHash(cart))
         return errorResponse(res, 409, "STALE_CONFIRMATION", "Cart changed after preview.");
+      if (input.stage === "approve") {
+        if (!confirmation.requiresHighValueConfirmation)
+          return errorResponse(res, 400, "NOT_REQUIRED", "Additional high-value approval is not required.");
+        const approval = store.createApproval({
+          userId: user.id,
+          confirmationId: confirmation.id,
+          cartVersion: cart.version,
+          expiresAt: Date.now() + 5 * 60 * 1000,
+        });
+        return res.status(201).json({ approvalNonce: approval.nonce, expiresAt: new Date(approval.expiresAt).toISOString() });
+      }
       const valid = validateCart(store, user, cart);
       if (!valid.ok) return errorResponse(res, 409, valid.code, valid.message, valid.details);
       if (confirmation.requiresHighValueConfirmation) {
@@ -515,7 +541,14 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       cart.items = [];
       cart.restaurantId = undefined;
       cart.budgetOverride = undefined;
-      store.saveCart(cart);
+      if (store.persistence?.checkoutAtomic) {
+        cart.version += 1;
+        cart.updatedAt = now();
+        store.carts.set(cart.id, cart);
+      } else {
+        store.saveCart(cart);
+        await persistCart(store, cart);
+      }
       return res.status(201).json({ order });
     }),
   );
@@ -545,7 +578,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
   app.post(
     "/api/orders/:orderId/cancel",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const order = store.getOrderForUser(user.id, String(req.params.orderId));
@@ -554,11 +587,14 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         return errorResponse(res, 409, "CANNOT_CANCEL", "Order is no longer eligible for cancellation.");
       order.cancelledAt = now();
       order.updatedAt = now();
+      await store.persistence?.persistOrder?.(order);
       return res.json({ cancelled: true, order });
     }),
   );
 
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    if (error instanceof Error && error.message === "CART_VERSION_CONFLICT")
+      return errorResponse(res, 409, "CART_VERSION_CONFLICT", "Cart changed concurrently; reload the cart and retry.");
     console.error(error);
     return errorResponse(res, 500, "INTERNAL_ERROR", "Unexpected server error.");
   });

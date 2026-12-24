@@ -58,3 +58,13 @@ The restricted sandbox initially returned `spawn EPERM` for Vitest/Vite; the sam
 ## Remaining blockers and release decision
 
 No Mongo URI or transaction-capable deployment was available; no real transaction or cross-instance concurrency result is claimed. MCP Inspector, the complete adversarial matrix, 40-intent agent evaluation, deployment, and public smoke tests remain pending. Phase 4 is **not yet safe to begin**. Genie was not implemented.
+
+## Phase 3.2 Atlas verification addendum
+
+Atlas is now configured privately in the ignored `.env`. `npm run atlas:verify` passed 19 assertions against the real database: transaction commit, rollback, confirmation consumption, order creation, cart clearing/versioning, invalidation, cross-instance checkout, concurrent cart mutation protection, stale cart/profile rejection, cancellation persistence, and restart hydration. The harness reported `duplicateOrders: 0` and cleaned only isolated test users/orders; the catalogue was preserved.
+
+MCP Inspector v1 was executed against a Mongo-mode server. `tools/list` discovered all eight mandatory tools and Inspector `tools/call view_cart` succeeded with authenticated HTTP. Inspector emitted only its upstream deprecation warning; no credentials were printed or persisted.
+
+One implementation defect was found and fixed during Atlas verification: concurrent `createUser` background upserts could collide on the unique email index; background user/cart writes were removed and creation is now awaited by HTTP routes. A second defect was fixed where post-transaction cart saving conflicted with the Mongo transaction's version increment. The final Atlas run passed after both fixes.
+
+**Updated verdict: CONDITIONAL PASS.** Atlas transaction, rollback, cross-instance, restart, and Inspector evidence now exists. Full six-record injection matrix, 40-intent agent evaluation, public deployment, and Genie remain outside this phase.

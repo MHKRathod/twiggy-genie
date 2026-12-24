@@ -65,7 +65,10 @@ export class MongoPersistenceAdapter implements PersistentStoreHooks {
     await this.replace("users", "id", user as unknown as Record<string, unknown>);
   }
   async persistCart(cart: Cart) {
-    await this.replace("carts", "id", cart as unknown as Record<string, unknown>);
+    const filter =
+      cart.version === 0 ? { id: cart.id, userId: cart.userId } : { id: cart.id, userId: cart.userId, version: cart.version - 1 };
+    const result = await this.db.collection<Cart>("carts").replaceOne(filter, cart, { upsert: cart.version === 0 });
+    if (!result.matchedCount && !result.upsertedCount) throw new Error("CART_VERSION_CONFLICT");
   }
   async persistConfirmation(confirmation: Confirmation) {
     await this.replace("confirmations", "id", confirmation as unknown as Record<string, unknown>);

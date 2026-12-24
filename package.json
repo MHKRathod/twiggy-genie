@@ -16,7 +16,8 @@
     "test": "vitest run",
     "lint": "eslint apps packages scripts tests",
     "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,cjs,css}\" \"packages/**/*.ts\" \"scripts/**/*.ts\" \"tests/**/*.ts\" package.json tsconfig.server.json",
-    "seed:check": "tsx scripts/seed-check.ts"
+    "seed:check": "tsx scripts/seed-check.ts",
+    "atlas:verify": "tsx scripts/atlas-verification.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

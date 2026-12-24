@@ -51,7 +51,7 @@ Node.js 22.12.0 is verified locally. Phase 2 now pins and installs TypeScript 5.
 
 ## Phase 2 implementation state
 
-The current implementation has a working Express Commerce API, Zod contracts, dataset loader, centralized safety policy, JWT/bcryptjs auth, evaluation-token isolation, cart/confirmation/order domain logic, a MongoDB Atlas dataset/persistence adapter, and a React/Vite/Tailwind foundation. Local tests use `MemoryStore` because no Atlas credentials are available; the Mongo adapter is not yet wired into the HTTP app and real Atlas transaction verification is pending. The MCP endpoint and Genie MCP client are intentionally deferred to the next phase.
+The current implementation has a working Express Commerce API, Zod contracts, dataset loader, centralized safety policy, JWT/bcryptjs auth, evaluation-token isolation, cart/confirmation/order domain logic, a MongoDB Atlas runtime adapter, and a React/Vite/Tailwind foundation. Local deterministic tests use `MemoryStore`; real Atlas transaction and cross-instance verification are recorded in `AUDIT_REPORT.md`. The MCP endpoint is implemented; Genie remains deferred.
 
 ## Data model
 
@@ -103,7 +103,7 @@ Confirmed: official SDK, endpoint/tool names, shared dataset, confirmation requi
 
 The official MCP TypeScript SDK is pinned at `@modelcontextprotocol/sdk@1.32.3` and verified with Node.js 22.12.0 through a real SDK client test. `POST /mcp` requires bearer authentication and uses `StreamableHTTPServerTransport` in JSON-response mode. The exact tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`. GET/DELETE are currently rejected with 405; server-pushed streaming is not implemented.
 
-MCP reuses the REST safety primitives for diet, allergens, budget, cart snapshots, ETA, and order state. Local tests use `MemoryStore`; Mongo-backed commerce runtime and Atlas transaction verification are still provisional. `server.ts` fails closed rather than silently falling back to memory when production/Mongo persistence is requested.
+MCP reuses the REST safety primitives for diet, allergens, budget, cart snapshots, ETA, and order state. Local deterministic tests use `MemoryStore`; Atlas transaction, cross-instance, restart, and Inspector evidence is recorded in `AUDIT_REPORT.md`. `server.ts` fails closed rather than silently falling back to memory when production/Mongo persistence is requested.
 
 ## Phase 3.1 audit addendum
 

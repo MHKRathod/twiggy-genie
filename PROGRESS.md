@@ -54,3 +54,27 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Verified: typecheck, lint, format check, 8 tests, full build, seed check, production dependency audit, and fail-closed production startup.
 - Pending evidence: real Mongo transaction/concurrency run, MCP Inspector, complete adversarial matrix, 40-intent agent evaluation, deployment, and public smoke tests.
 - Detailed findings: `AUDIT_REPORT.md`.
+
+## Phase 3.2 - Real Atlas verification and final backend gate
+
+- **Status:** Conditional pass. Genie/Phase 4 remains intentionally unstarted.
+- Added `scripts/atlas-verification.ts` and `npm run atlas:verify`.
+- Real Atlas evidence: 19 assertions passed for commit, rollback, atomic confirmation/order/cart effects, cross-instance checkout, concurrent cart mutation protection, stale cart/profile rejection, cancellation, restart hydration, and zero duplicate orders.
+- Fixed two Atlas-discovered defects: concurrent background user upserts and post-transaction cart version conflicts. User/cart creation writes are awaited; Mongo is authoritative for checkout state.
+- MCP Inspector v1 verified authenticated `tools/list` and `tools/call view_cart` against the Mongo-mode server.
+- Remaining: complete injection/adversarial matrix, 40-intent agent evaluation, deployment/public smoke, and Genie.
+## MongoDB Atlas local configuration - prepared
+
+- Created ignored local `.env` from `.env.example` without printing secrets.
+- Set `PERSISTENCE=mongodb` and `MONGODB_DB_NAME=twiggy_genie`.
+- Added `PASTE_MONGODB_ATLAS_URI_HERE` as the private URI placeholder.
+- Generated a cryptographically random JWT secret locally; its value is not recorded in project files or reports.
+- Verified `.env` is ignored and not tracked by Git.
+- MongoDB connectivity tests were intentionally not run pending owner confirmation after the URI is pasted privately.
+
+## MongoDB Atlas connectivity verification - complete
+
+- Owner confirmed the URI was pasted privately into `.env`.
+- Direct Atlas check passed for database `twiggy_genie`; `ping` and index setup both passed.
+- Mongo-mode server startup passed; dataset seed/hydration completed and `GET /health` returned HTTP 200 with the expected 3,000-dish dataset.
+- Temporary connectivity script and server logs were removed. No URI or generated secret was printed or committed.

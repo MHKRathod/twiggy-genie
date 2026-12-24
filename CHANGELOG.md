@@ -52,3 +52,23 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added fail-closed production persistence mode checks so production does not silently use `MemoryStore`.
 - Verified 7 tests, typecheck, lint, formatting, build, seed validation, and zero production dependency vulnerabilities.
 - Mongo-backed commerce runtime, Atlas transaction verification, MCP Inspector evidence, Genie, and deployment remain pending.
+## 2026-12-24 - MongoDB Atlas environment prepared
+
+- Created the ignored local `.env` from the existing template.
+- Configured Mongo persistence mode and database name `twiggy_genie`.
+- Generated a missing JWT authentication secret with a cryptographic random-number generator without exposing it.
+- Added a private placeholder for the Atlas URI; no connectivity test was run.
+
+## 2026-12-24 - MongoDB Atlas connectivity verified
+
+- After private URI confirmation, Atlas `ping` and index setup passed for `twiggy_genie`.
+- Mongo-mode server startup passed, including dataset seed/hydration and HTTP health response 200.
+- Removed temporary verification files and logs; no secret values were exposed.
+
+## 2026-12-24 - Phase 3.2 real Atlas release gate
+
+- Added the reproducible `atlas:verify` harness; 19 real Atlas assertions passed with zero duplicate orders.
+- Verified commit, rollback, confirmation consumption, cart clearing, cross-instance checkout, concurrent cart mutation protection, stale confirmation rejection, cancellation, and restart hydration.
+- Fixed concurrent user upsert and post-transaction cart-version defects discovered by actual Atlas execution.
+- Added MCP-only high-value approval stages through the existing `place_order` tool (`approve`, then `commit`) without reintroducing the boolean bypass.
+- MCP Inspector verified authenticated HTTP discovery and `view_cart` invocation.
