@@ -99,3 +99,14 @@ Use SSE for assistant tokens/tool trace if provider and host support it; event t
 
 Confirmed: official SDK, endpoint/tool names, shared dataset, confirmation requirements, and eval token contract. Dataset-derived choices are recorded in `DECISIONS.md`. Travel-speed factor, geocoding, cancellation cutoff, provider, and hosting are assumptions requiring validation.
 
+## Phase 3 verified implementation addendum
+
+The official MCP TypeScript SDK is pinned at `@modelcontextprotocol/sdk@1.32.3` and verified with Node.js 22.12.0 through a real SDK client test. `POST /mcp` requires bearer authentication and uses `StreamableHTTPServerTransport` in JSON-response mode. The exact tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`. GET/DELETE are currently rejected with 405; server-pushed streaming is not implemented.
+
+MCP reuses the REST safety primitives for diet, allergens, budget, cart snapshots, ETA, and order state. Local tests use `MemoryStore`; Mongo-backed commerce runtime and Atlas transaction verification are still provisional. `server.ts` fails closed rather than silently falling back to memory when production/Mongo persistence is requested.
+
+## Phase 3.1 audit addendum
+
+`PERSISTENCE=mongodb` now connects `MongoPersistenceAdapter`, seeds the immutable dataset, hydrates users/carts/confirmations/approvals/orders, installs uniqueness/expiry indexes, and attaches write-through persistence hooks. Checkout invokes `checkoutAtomic`, which re-reads the confirmation and cart inside a Mongo session transaction, atomically consumes the high-value approval and confirmation, inserts the immutable order, and clears/increments the cart. The runtime fails closed if Mongo configuration is absent. Local tests continue to use explicit `MemoryStore`.
+
+The high-value protocol has exactly two application stages: normal preview plus explicit place confirmation, and (only when total exceeds INR 2,000) a separate REST approval action that returns a single-use nonce. MCP `place_order` accepts the nonce but no self-asserted high-value boolean. This is an authorization capability, not evidence of human consent.

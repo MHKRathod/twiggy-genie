@@ -2,9 +2,9 @@
 
 Twiggy Genie is the India AI Open Round 2 project: order food from an AI assistant over an authenticated MCP server.
 
-## Phase 1 status
+## Current status
 
-Phase 2 foundation is implemented locally. The deterministic Commerce API, safety engine, auth, carts, confirmations, order lifecycle, seed validation, and frontend shell build successfully. MCP, Genie, Atlas wiring, deployment, and real-agent evaluations have not started.
+Phase 3.1 audit hardening is locally complete with a conditional release verdict. The deterministic Commerce API, authenticated official-SDK MCP endpoint, safety engine, auth, carts, confirmations, order lifecycle, Mongo runtime wiring, seed validation, and frontend shell build successfully. Genie, deployment, MCP Inspector, real Mongo transaction verification, and real-agent evaluations remain pending.
 
 ## Dataset evidence
 
@@ -23,5 +23,5 @@ The supplied dataset is in `twiggy_genie_v1/`: 120 restaurants, 3,000 dishes, an
 
 ## Next milestone
 
-Implement the authenticated remote MCP server and verify the same vertical slice through a real MCP client. Then wire Genie to that endpoint.
+Run the Mongo integration/concurrency matrix and MCP Inspector. Begin Genie only after those gates pass. See `AUDIT_REPORT.md` for the evidence boundary.
 

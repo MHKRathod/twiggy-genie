@@ -1,17 +1,17 @@
 # Requirements Traceability Matrix
 
-Status values are Phase 1 planning status, not implementation claims.
+Statuses below reflect the latest audit evidence; external verification remains explicitly labeled.
 
 | ID / scoring | Component | Acceptance criteria | Planned tests | Deployment evidence | Status |
 |---|---|---|---|---|---|
 | M1 / Auth 10 | Auth/profile service | Signup/login; secure hash; profile address/city/diet/allergens/budget; four diets; user isolation | Auth, hash, JWT, two-user isolation tests | Signup/login smoke test | Implemented locally; tested |
 | M2 / Commerce 15 | Commerce API/data layer | Seed all original IDs; search/filter; menus; carts; ETA; closed-store rejection; order lifecycle; restart-safe tracking | Seed/integrity, search, cart, ETA, state-transition, restart tests | API smoke and DB health | Implemented locally; Atlas pending |
-| M2a / Commerce detail | Commerce API/data layer | Cart quantity updates, removal, replacement, one-restaurant consistency, authoritative totals, stored address coordinates for ETA | Add/update/remove/replace and ETA boundary tests | Cart/ETA live smoke | Partially implemented; tests pending |
-| M3a / MCP 20 | MCP server | Authenticated Streamable HTTP `/mcp`, official SDK, typed schemas | Real client initialize/discovery/calls | Public MCP client test | Planned |
-| M3b / tools | MCP adapters | `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order` | Schema, auth, success/error tests for all eight | Tool discovery and invocation trace | Planned |
-| M3c / confirmation | Commerce/MCP checkout | User-bound, exact snapshot/version, expiry, one-use, invalidation, atomic checkout, duplicate resistance | Missing/forged/expired/cross-user/replay/stale/concurrency tests | Preview/place live smoke | Planned |
+| M2a / Commerce detail | Commerce API/data layer | Cart quantity updates, removal, replacement, one-restaurant consistency, authoritative totals, stored address coordinates for ETA | Add/update/remove/replace and ETA boundary tests | Cart/ETA live smoke | Implemented locally; broader boundary tests pending |
+| M3a / MCP 20 | MCP server | Authenticated Streamable HTTP `/mcp`, official SDK, typed schemas | Real client initialize/discovery/calls | Public MCP client test | Implemented locally; public evidence pending |
+| M3b / tools | MCP adapters | `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order` | Schema, auth, success/error tests for all eight | Tool discovery and invocation trace | Implemented locally; broader per-tool adversarial tests pending |
+| M3c / confirmation | Commerce/MCP checkout | User-bound, exact snapshot/version, expiry, one-use, invalidation, atomic checkout, duplicate resistance | Missing/forged/expired/cross-user/replay/stale/concurrency tests | Preview/place live smoke | Implemented locally; Mongo concurrency evidence pending |
 | M4 / Agent 20 | Genie orchestrator | Multi-turn ordering, quantity/replacement, focused clarification, preview, explicit confirmation, truthful failures | Intent E2E, confirmation-language, no-match/tool-error tests | Public conversation smoke | Planned |
-| M5a / Guardrails 15 | Shared policy | Diet, Jain, allergen normalization, multi-allergen, conservative missing metadata | Allergen/diet/Jain matrix tests | Direct API, MCP, Genie parity | Implemented in API; MCP/Genie pending |
+| M5a / Guardrails 15 | Shared policy | Diet, Jain, allergen normalization, multi-allergen, conservative missing metadata | Allergen/diet/Jain matrix tests | Direct API, MCP, Genie parity | Shared API/MCP primitives implemented; complete matrix and Genie pending |
 | M5b / budget | Shared policy | Complete-cart total; explicit budget overrides default; no silent override; INR 2,000 extra confirmation | Quantity and budget boundary tests | Checkout abuse smoke | Implemented locally; broader tests pending |
 | M5c / trust | Shared policy | Untrusted catalogue text, backend prices, validated IDs/quantities, no client identity | Injection, tampering, auth, input-fuzz tests | Security smoke and logs review | Implemented locally; broader tests pending |
 | M6a / Evals 10 | Eval runner | 25+ actual end-to-end intents; target all 40; reproducible assertions | Runner and regression tests | Saved results with provider/model | Planned |
@@ -34,3 +34,6 @@ Status values are Phase 1 planning status, not implementation claims.
 
 The implementation phase must retain: seed output, test reports, MCP client transcript, 40-intent evaluation output, threat-test results, live URL health output, evaluator-token isolation evidence, deployment version, and rollback result. Phase 1 has not generated implementation evidence.
 
+## Phase 3 status addendum
+
+M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, bearer checks, exact eight tool names, typed inputs, and SDK-client initialization/discovery/invocation tests pass. Broader per-tool adversarial tests, public deployment evidence, and MCP Inspector evidence remain pending. M5 safety is verified through REST and MCP for the covered tests; full diet/Jain/allergen matrix and Genie parity remain pending. This addendum supersedes earlier “planned” wording for the MCP rows.

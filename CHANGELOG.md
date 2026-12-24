@@ -2,6 +2,14 @@
 
 All entries are chronological and describe verified workspace changes. No credentials or secrets are recorded here.
 
+## 2026-12-24 - Phase 3.1 audit hardening
+
+- Fixed the MCP high-value confirmation bypass by removing the self-asserted high-value boolean and requiring a server-issued approval nonce.
+- Added regression coverage for the bypass attempt and successful nonce flow.
+- Aligned REST/MCP search with authenticated profile safety and added MCP ETA filtering.
+- Added Mongo domain persistence hooks, hydration/index setup, and transaction-backed checkout wiring.
+- Recorded the conditional release verdict and external verification gaps in `AUDIT_REPORT.md`.
+
 ## 2026-12-24 - Phase 2 foundation implemented
 
 - Added pinned TypeScript monorepo dependencies and lockfile.
@@ -36,3 +44,11 @@ All entries are chronological and describe verified workspace changes. No creden
 - Verified the existing Python virtual environment and temporary file/terminal execution.
 - Recorded the restricted-sandbox `ensurepip` limitation in `ENVIRONMENT_REPORT.md`.
 
+## 2026-12-24 - Phase 3 MCP milestone
+
+- Added and pinned the official MCP TypeScript SDK at 1.32.3.
+- Added authenticated stateless Streamable HTTP `/mcp` with exactly eight mandatory tools and typed schemas/structured results.
+- Added real SDK-client integration tests for initialization, tool discovery, bearer rejection, and allergen safety.
+- Added fail-closed production persistence mode checks so production does not silently use `MemoryStore`.
+- Verified 7 tests, typecheck, lint, formatting, build, seed validation, and zero production dependency vulnerabilities.
+- Mongo-backed commerce runtime, Atlas transaction verification, MCP Inspector evidence, Genie, and deployment remain pending.

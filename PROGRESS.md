@@ -35,3 +35,22 @@ Implementation is intentionally not started. Next gate: approve the architecture
 - Pending: MongoDB Atlas integration/transaction verification, MCP server, Genie, full adversarial test matrix, deployment, and real-agent evaluations.
 - Final Phase 2 gate: typecheck, ESLint, Prettier, 5 tests, seed check, backend/frontend builds, and production dependency audit all passed.
 
+## Phase 3 - Authenticated MCP server and hardening
+
+- **Status:** MCP implementation is locally complete and tested; production Mongo persistence, Inspector evidence, Genie, and deployment remain blocked or provisional.
+- Added official `@modelcontextprotocol/sdk@1.32.3`, authenticated stateless Streamable HTTP `/mcp`, exact eight tools, typed Zod inputs/structured outputs, and direct SDK-client tests.
+- Added fail-closed production persistence startup behavior: `NODE_ENV=production` or `PERSISTENCE=mongodb` cannot silently fall back to `MemoryStore`.
+- Verified 7/7 tests, including MCP initialization/discovery/auth/safety, plus typecheck, lint, format, build, seed check, and `npm audit --omit=dev`.
+- Pending: Mongo-backed commerce runtime and transaction test, MCP Inspector run, full adversarial matrix/concurrency test, Genie, deployment, and 40-intent agent evaluation.
+
+Correction: the earlier Phase 2 planning placeholder stating implementation had not started is superseded by the Phase 2 foundation section above and the verified Phase 3 records in this file.
+
+## Phase 3.1 - Independent source audit and corrective hardening
+
+- **Status:** Conditional pass for local gates; external verification pending. Genie/Phase 4 was not started.
+- Found and fixed the MCP high-value bypass: a client-supplied `highValueExplicitConfirmation` boolean is no longer accepted. High-value MCP placement requires the server-issued approval nonce from the separate REST approval stage.
+- Corrected REST/MCP search safety parity and MCP ETA filtering.
+- Added Mongo persistence hooks, runtime hydration, indexes, and transaction-backed checkout; production startup now wires Mongo when selected and fails closed without configuration.
+- Verified: typecheck, lint, format check, 8 tests, full build, seed check, production dependency audit, and fail-closed production startup.
+- Pending evidence: real Mongo transaction/concurrency run, MCP Inspector, complete adversarial matrix, 40-intent agent evaluation, deployment, and public smoke tests.
+- Detailed findings: `AUDIT_REPORT.md`.

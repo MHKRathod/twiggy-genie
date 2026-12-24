@@ -38,3 +38,18 @@ At each implementation milestone, the engineer records what actually passed in `
 
 Interview questions: Why is `MemoryStore` used locally? How does a cart version invalidate a preview? Why can an LLM never decide allergen safety? What additional proof is needed above INR 2,000? Which evidence is local-only versus verified against MongoDB Atlas?
 
+## Phase 3 modules
+
+- `apps/server/src/mcp.ts` creates an official SDK `McpServer`, registers the eight mandatory tools, validates typed input, and delegates safety-sensitive operations to the same policy/cart/order primitives as REST.
+- `apps/server/src/server.ts` mounts authenticated Streamable HTTP at `/mcp` and fails closed if production persistence is requested without a ready Mongo runtime.
+- `tests/mcp.test.ts` uses the official SDK client against a real local HTTP listener to verify initialization, exact tool discovery, bearer isolation, and allergen rejection.
+
+Interview questions: Why is `/mcp` stateless? How is authentication reapplied to each MCP request? Why is there no `approve_order` tool? How does `place_order` preserve the above-₹2,000 confirmation requirement with only eight mandatory tools? What evidence is still missing for Atlas transactions and MCP Inspector?
+## Phase 3.1 audit corrections
+
+- The audit found that MCP accepted a client-provided high-value confirmation boolean. This was unsafe because a tool caller could self-assert the extra approval stage.
+- The fix removes that input. Above INR 2,000, the server requires a short-lived approval nonce issued by the separate REST approval action and bound to the user, confirmation, and cart version.
+- Search now applies the authenticated profile safety policy before returning recommendations, and MCP applies the same ETA filter as REST.
+- Mongo production mode now hydrates domain state and uses a transaction-backed checkout path. Local tests still use `MemoryStore`; real Atlas transaction and concurrency evidence is not claimed.
+
+Interview questions: How was the bypass reproduced? Why is a boolean not an approval capability? Which state is atomically consumed in Mongo? Which checks remain unverified without a real database?

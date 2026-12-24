@@ -46,3 +46,18 @@ The project will maintain `PROGRESS.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `REQ
 - **Cancellation:** Cancellation preserves the lifecycle status and records `cancelledAt`; it no longer fabricates `DELIVERED`.
 - Pin exact npm dependency versions and verify them with Node.js 22.12.0; no package manifest exists yet.
 
+## Phase 3 implementation decisions
+
+- **MCP SDK/transport:** Install and pin the official `@modelcontextprotocol/sdk@1.32.3`. Use `McpServer` with `StreamableHTTPServerTransport` in JSON-response Streamable HTTP mode at `/mcp`; this is verified with the SDK `Client`, not a handwritten JSON-RPC substitute.
+- **MCP session model:** Use stateless transport instances per authenticated request. This avoids cross-user in-memory session state; bearer authentication is revalidated on every request. Tradeoff: no server-pushed SSE stream yet.
+- **MCP tool surface:** Expose exactly the eight mandatory names. High-value MCP checkout accepts either a server-issued REST approval nonce or an explicit high-value confirmation field in the same `place_order` call, so no undocumented ninth tool is required.
+- **Shared safety:** MCP imports the same `checkDish`, `checkBudget`, `validateCart`, cart snapshot, ETA, and order-state primitives used by REST. It does not trust client prices or identity.
+- **Production persistence gate:** Keep `MemoryStore` for deterministic local tests. Server startup fails closed when production/Mongo mode is selected but the Mongo-backed commerce runtime is unavailable; it never silently falls back to memory. Real Atlas transactions remain unverified because no URI is available.
+
+The Phase 3 implementation is local-only until the Mongo commerce runtime and deployment prerequisites are available; no document should interpret the existing Mongo dataset adapter as verified transactional persistence.
+
+## Phase 3.1 audit decisions
+
+- **High-value approval:** Removed the MCP `highValueExplicitConfirmation` input entirely. A client assertion cannot establish an additional approval capability; the only accepted capability is a short-lived REST-issued nonce bound to user, confirmation, and cart version. This preserves the exact eight-tool MCP surface.
+- **Mongo runtime:** Added a write-through/hydrated Mongo adapter and an atomic checkout transaction. Memory remains the explicit local-test adapter. The code is integrated, but real transaction and concurrency behavior remains unverified until a transaction-capable Mongo deployment is available.
+- **Search parity:** Search results are filtered through the authenticated profile policy before presentation, while caller-supplied exclusions remain additional constraints.

@@ -19,6 +19,7 @@
     "seed:check": "tsx scripts/seed-check.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "bcryptjs": "2.4.3",
     "cors": "2.8.5",
     "express": "5.1.0",

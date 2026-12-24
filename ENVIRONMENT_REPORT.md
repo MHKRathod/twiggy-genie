@@ -23,7 +23,7 @@
 ## Verification results
 
 - **Python virtual environment:** The existing `.venv` is valid and runs Python and pip. A fresh environment can create its interpreter and `pyvenv.cfg`; automatic pip bootstrapping via `ensurepip` failed because the restricted agent sandbox denied access to its temporary directory. The probe was removed after testing.
-- **Git (Phase 0):** Not initialized. No `.git` directory was found.
+- **Git (Phase 0):** Not initialized at the time of the initial environment probe.
 - **Git (Phase 1 update):** Local Git was initialized on the `master` branch; no remote was published.
 - **File creation and terminal execution:** Passed. A temporary Python program created and read a marker file and exited with code 0. Both temporary files were removed after verification.
 - **Workspace cleanup:** Passed. No Phase 0 probe or test files remain.
@@ -43,4 +43,4 @@
 
 ## Overall status
 
-**Ready for implementation planning:** the workspace, terminal, Python runtime, pip, Node.js, npm, and Git executables are available; the existing Python environment is usable and Git is initialized locally. Application dependency selection and package-level compatibility verification remain outstanding, and fresh-venv pip bootstrapping needs an unrestricted temp location.
+**Ready for local development:** the workspace, terminal, Python runtime, pip, Node.js, npm, and Git executables are available; the existing Python environment is usable, Git is initialized locally, and the selected Node dependency stack is installed and verified. Fresh-venv pip bootstrapping, Atlas runtime verification, hosting, and LLM credentials remain external limitations.

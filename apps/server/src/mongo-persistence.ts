@@ -1,8 +1,10 @@
 import { MongoClient, type Db } from "mongodb";
 import type { Dataset } from "./data.js";
+import type { PersistentStoreHooks, MemoryStore } from "./store.js";
+import type { Approval, Cart, Confirmation, Order, User } from "./types.js";
 
 /** Production dataset adapter. Domain tests intentionally use MemoryStore when no Atlas URI is available. */
-export class MongoPersistenceAdapter {
+export class MongoPersistenceAdapter implements PersistentStoreHooks {
   private constructor(
     private readonly client: MongoClient,
     readonly db: Db,
@@ -25,6 +27,8 @@ export class MongoPersistenceAdapter {
       this.db.collection("carts").createIndex({ userId: 1 }, { unique: true }),
       this.db.collection("confirmations").createIndex({ id: 1 }, { unique: true }),
       this.db.collection("confirmations").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+      this.db.collection("approvals").createIndex({ nonce: 1 }, { unique: true }),
+      this.db.collection("approvals").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       this.db.collection("orders").createIndex({ userId: 1, createdAt: -1 }),
       this.db.collection("orders").createIndex({ idempotencyKey: 1 }, { unique: true }),
     ]);
@@ -51,6 +55,145 @@ export class MongoPersistenceAdapter {
   async ping() {
     await this.db.command({ ping: 1 });
     return true;
+  }
+
+  private async replace(collection: string, key: string, value: Record<string, unknown>) {
+    await this.db.collection(collection).replaceOne({ [key]: value[key] }, value, { upsert: true });
+  }
+
+  async persistUser(user: User) {
+    await this.replace("users", "id", user as unknown as Record<string, unknown>);
+  }
+  async persistCart(cart: Cart) {
+    await this.replace("carts", "id", cart as unknown as Record<string, unknown>);
+  }
+  async persistConfirmation(confirmation: Confirmation) {
+    await this.replace("confirmations", "id", confirmation as unknown as Record<string, unknown>);
+  }
+  async persistApproval(approval: Approval) {
+    await this.replace("approvals", "nonce", approval as unknown as Record<string, unknown>);
+  }
+  async persistOrder(order: Order) {
+    await this.replace("orders", "id", order as unknown as Record<string, unknown>);
+  }
+
+  async hydrate(store: MemoryStore) {
+    const [users, carts, confirmations, approvals, orders] = await Promise.all([
+      this.db
+        .collection<User>("users")
+        .find({}, { projection: { _id: 0 } })
+        .toArray(),
+      this.db
+        .collection<Cart>("carts")
+        .find({}, { projection: { _id: 0 } })
+        .toArray(),
+      this.db
+        .collection<Confirmation>("confirmations")
+        .find({}, { projection: { _id: 0 } })
+        .toArray(),
+      this.db
+        .collection<Approval>("approvals")
+        .find({}, { projection: { _id: 0 } })
+        .toArray(),
+      this.db
+        .collection<Order>("orders")
+        .find({}, { projection: { _id: 0 } })
+        .toArray(),
+    ]);
+    for (const user of users) {
+      store.users.set(user.id, user);
+      store.usersByEmail.set(user.email.toLowerCase(), user);
+    }
+    for (const cart of carts) store.carts.set(cart.id, cart);
+    for (const confirmation of confirmations) store.confirmations.set(confirmation.id, confirmation);
+    for (const approval of approvals) store.approvals.set(approval.nonce, approval);
+    for (const order of orders) store.orders.set(order.id, order);
+  }
+
+  async checkoutAtomic(input: {
+    userId: string;
+    confirmationId: string;
+    approvalNonce?: string;
+    order: Order;
+    cart: Cart;
+    snapshotHash: string;
+  }): Promise<{ ok: true } | { ok: false; code: string; message: string }> {
+    const session = this.client.startSession();
+    try {
+      let failure: { ok: false; code: string; message: string } | undefined;
+      await session.withTransaction(async () => {
+        const confirmation = await this.db
+          .collection<Confirmation>("confirmations")
+          .findOne({ id: input.confirmationId, userId: input.userId, consumedAt: { $exists: false } }, { session });
+        const cart = await this.db.collection<Cart>("carts").findOne({ id: input.cart.id, userId: input.userId }, { session });
+        if (!confirmation || !cart || confirmation.expiresAt <= Date.now()) {
+          failure = { ok: false, code: "INVALID_CONFIRMATION", message: "Confirmation is invalid, expired, or already consumed." };
+          await session.abortTransaction();
+          return;
+        }
+        if (
+          cart.version !== input.cart.version ||
+          JSON.stringify(cart.items) !== JSON.stringify(input.cart.items) ||
+          input.snapshotHash !== confirmation.snapshotHash
+        ) {
+          failure = { ok: false, code: "STALE_CONFIRMATION", message: "Cart changed after preview." };
+          await session.abortTransaction();
+          return;
+        }
+        if (confirmation.requiresHighValueConfirmation) {
+          if (!input.approvalNonce) {
+            failure = {
+              ok: false,
+              code: "HIGH_VALUE_APPROVAL_REQUIRED",
+              message: "Additional explicit approval is required for this order.",
+            };
+            await session.abortTransaction();
+            return;
+          }
+          const approval = await this.db.collection<Approval>("approvals").findOneAndUpdate(
+            {
+              nonce: input.approvalNonce,
+              userId: input.userId,
+              confirmationId: input.confirmationId,
+              cartVersion: cart.version,
+              consumedAt: { $exists: false },
+              expiresAt: { $gt: Date.now() },
+            },
+            { $set: { consumedAt: Date.now() } },
+            { session, returnDocument: "before" },
+          );
+          if (!approval) {
+            failure = { ok: false, code: "INVALID_HIGH_VALUE_APPROVAL", message: "High-value approval is invalid or expired." };
+            await session.abortTransaction();
+            return;
+          }
+        }
+        const consumed = await this.db
+          .collection<Confirmation>("confirmations")
+          .updateOne(
+            { id: input.confirmationId, userId: input.userId, consumedAt: { $exists: false } },
+            { $set: { consumedAt: Date.now() } },
+            { session },
+          );
+        if (consumed.modifiedCount !== 1) {
+          failure = { ok: false, code: "INVALID_CONFIRMATION", message: "Confirmation is invalid, expired, or already consumed." };
+          await session.abortTransaction();
+          return;
+        }
+        await this.db.collection<Order>("orders").insertOne(input.order, { session });
+        await this.db.collection<Cart>("carts").updateOne(
+          { id: input.cart.id, userId: input.userId, version: input.cart.version },
+          {
+            $set: { items: [], restaurantId: undefined, budgetOverride: undefined, updatedAt: new Date().toISOString() },
+            $inc: { version: 1 },
+          },
+          { session },
+        );
+      });
+      return failure ?? { ok: true };
+    } finally {
+      await session.endSession();
+    }
   }
   async close() {
     await this.client.close();

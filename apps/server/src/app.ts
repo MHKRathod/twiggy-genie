@@ -26,12 +26,12 @@ const replacementSchema = z.object({
   quantity: z.number().int().min(1).max(50),
 });
 const statusUpdateSchema = z.object({ status: statusSchema });
-const jwtSecret = process.env.JWT_SECRET ?? randomBytes(32).toString("hex");
+export const jwtSecret = process.env.JWT_SECRET ?? randomBytes(32).toString("hex");
 
 function tokenFor(user: User) {
   return jwt.sign({ sub: user.id }, jwtSecret, { expiresIn: "2h", issuer: "twiggy-genie" });
 }
-function publicUser(user: User) {
+export function publicUser(user: User) {
   const { passwordHash: _passwordHash, ...safe } = user;
   return safe;
 }
@@ -53,17 +53,23 @@ function requireUser(store: MemoryStore, req: Request, res: Response) {
   }
   return user;
 }
-function authMiddleware(req: Request, res: Response, next: NextFunction) {
-  const value = req.header("authorization");
-  if (!value?.startsWith("Bearer ")) return errorResponse(res, 401, "UNAUTHORIZED", "Bearer authentication is required.");
+export function verifyBearerToken(value: string | undefined): string | undefined {
+  if (!value?.startsWith("Bearer ")) return undefined;
   try {
     const payload = jwt.verify(value.slice(7), jwtSecret, { issuer: "twiggy-genie" });
-    if (typeof payload === "string" || !payload.sub) return errorResponse(res, 401, "UNAUTHORIZED", "Invalid authentication token.");
-    (req as Request & { userId: string }).userId = payload.sub;
-    next();
+    if (typeof payload === "string" || !payload.sub) return undefined;
+    return payload.sub;
   } catch {
-    return errorResponse(res, 401, "UNAUTHORIZED", "Invalid or expired authentication token.");
+    return undefined;
   }
+}
+export function authMiddleware(req: Request, res: Response, next: NextFunction) {
+  const value = req.header("authorization");
+  if (!value?.startsWith("Bearer ")) return errorResponse(res, 401, "UNAUTHORIZED", "Bearer authentication is required.");
+  const subject = verifyBearerToken(value);
+  if (!subject) return errorResponse(res, 401, "UNAUTHORIZED", "Invalid or expired authentication token.");
+  (req as Request & { userId: string }).userId = subject;
+  next();
 }
 function catchRoute(handler: (req: Request, res: Response) => unknown) {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -82,7 +88,11 @@ function parseOrBad<T>(schema: z.ZodType<T>, input: unknown, res: Response): T |
   }
   return parsed.data;
 }
-function lineFromDish(dish: ReturnType<MemoryStore["dataset"]["dishesById"]["get"]>, quantity: number, restaurantId: string): CartLine {
+export function lineFromDish(
+  dish: ReturnType<MemoryStore["dataset"]["dishesById"]["get"]>,
+  quantity: number,
+  restaurantId: string,
+): CartLine {
   if (!dish) throw new Error("Dish not found");
   return {
     dishId: dish.id,
@@ -97,10 +107,10 @@ function lineFromDish(dish: ReturnType<MemoryStore["dataset"]["dishesById"]["get
     prepMinutes: dish.prep_minutes,
   };
 }
-function cartTotal(cart: Cart) {
+export function cartTotal(cart: Cart) {
   return cart.items.reduce((sum, item) => sum + item.price, 0);
 }
-function cartView(store: MemoryStore, user: User, cart: Cart) {
+export function cartView(store: MemoryStore, user: User, cart: Cart) {
   const restaurant = cart.restaurantId ? store.dataset.restaurantsById.get(cart.restaurantId) : undefined;
   const total = cartTotal(cart);
   const prep = Math.max(0, ...cart.items.map((item) => item.prepMinutes));
@@ -115,7 +125,7 @@ function cartView(store: MemoryStore, user: User, cart: Cart) {
     updatedAt: cart.updatedAt,
   };
 }
-function validateCart(store: MemoryStore, user: User, cart: Cart) {
+export function validateCart(store: MemoryStore, user: User, cart: Cart) {
   const restaurant = cart.restaurantId ? store.dataset.restaurantsById.get(cart.restaurantId) : undefined;
   if (!restaurant) return { ok: false as const, code: "RESTAURANT_NOT_FOUND", message: "Cart restaurant was not found." };
   if (!restaurant.is_open) return { ok: false as const, code: "RESTAURANT_CLOSED", message: "The restaurant is closed." };
@@ -147,7 +157,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
 
   app.post(
     "/api/auth/signup",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const input = parseOrBad(signupSchema, req.body, res);
       if (!input) return;
       if (store.findUserByEmail(input.email)) return errorResponse(res, 409, "EMAIL_EXISTS", "An account with this email already exists.");
@@ -243,6 +253,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
             .filter(
               (dish) =>
                 dish.restaurant_id === restaurant.id &&
+                checkDish(user, dish).ok &&
                 (!input.diet ||
                   (input.diet === "veg"
                     ? dish.veg_type === "veg"
@@ -444,7 +455,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
   app.post(
     "/api/orders/place",
-    catchRoute((req, res) => {
+    catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
       const input = parseOrBad(placeSchema, req.body, res);
@@ -470,9 +481,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
           approval.consumedAt
         )
           return errorResponse(res, 409, "INVALID_HIGH_VALUE_APPROVAL", "High-value approval is invalid or expired.");
-        approval.consumedAt = Date.now();
       }
-      confirmation.consumedAt = Date.now();
       const restaurant = store.dataset.restaurantsById.get(cart.restaurantId!);
       const view = cartView(store, user, cart);
       const order: Order = {
@@ -488,6 +497,20 @@ export function createApp(store = new MemoryStore(loadDataset())) {
         updatedAt: now(),
         idempotencyKey: confirmation.id,
       };
+      if (store.persistence?.checkoutAtomic) {
+        const persisted = await store.persistence.checkoutAtomic({
+          userId: user.id,
+          confirmationId: confirmation.id,
+          approvalNonce: input.approvalNonce,
+          order,
+          cart,
+          snapshotHash: store.snapshotHash(cart),
+        });
+        if (!persisted.ok) return errorResponse(res, 409, persisted.code, persisted.message);
+      }
+      const approval = input.approvalNonce ? store.approvals.get(input.approvalNonce) : undefined;
+      if (approval) approval.consumedAt = Date.now();
+      confirmation.consumedAt = Date.now();
       store.createOrder(order);
       cart.items = [];
       cart.restaurantId = undefined;
