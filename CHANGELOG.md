@@ -2,6 +2,10 @@
 
 All entries are chronological and describe verified workspace changes. No credentials or secrets are recorded here.
 
+## 2026-12-25 - Phase 7.1 GitHub publication preparation
+
+- Verified GitHub CLI installation/authentication, repository availability and the targeted pre-publication secret scan. Public publication remains blocked pending dataset-rights confirmation and owner approval.
+
 ## 2026-12-24 - Phase 3.1 audit hardening
 
 - Fixed the MCP high-value confirmation bypass by removing the self-asserted high-value boolean and requiring a server-issued approval nonce.

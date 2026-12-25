@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 13:58 +05:30
-**Current phase:** Phase 7.0 public release and deployment preparation; no publication or deployment performed.
+**Last updated:** 2026-12-25 14:10 +05:30
+**Current phase:** Phase 7.1 GitHub publication preparation; publication blocked pending dataset-rights confirmation and owner approval.
 
 ## Completed functionality
 
@@ -28,6 +28,9 @@
 - Phase 6.1 real prompt-injection execution passed R023/R041/R058/R096/R111/R118: 6/6.
 - Evaluation request budget recorded 46 attempts, under the 250-attempt cap, with a 10-second gate and per-intent checkpoints.
 - Production rehearsal passed: compiled server served the SPA, `/health` returned HTTP 200 with MongoDB and 120/3,000 data, `/api/eval/token` returned only `token`, official SDK MCP discovery returned all eight tools, and a sanitized real Gemini/MCP SSE trace passed.
+- GitHub CLI 2.108.0 is installed. Authentication verified as `MHKRathod` after removing stale proxy variables; the CLI uses HTTPS and its Git credential helper.
+- Target repository check: `MHKRathod/twiggy-genie` does not currently exist. No remote or publication was created.
+- Targeted publication audit found zero credential hits in tracked files or history, `.env` remains ignored, and only the known unrelated local files are untracked.
 
 ## Atlas verification status
 
@@ -98,11 +101,11 @@
 ## External dependencies and blockers
 
 - Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
-- Gemini quota evidence is owner-confirmed; hosting approval, GitHub authentication, Render account approval and Atlas outbound CIDR approval remain external dependencies. No secrets belong in this file.
+- Gemini quota evidence is owner-confirmed; Render account approval and Atlas outbound CIDR approval remain external dependencies. GitHub authentication is verified. The official competition rules require a repository and live link but do not establish redistribution permission for the supplied dataset; dataset publication therefore remains blocked pending owner/organizer confirmation. No secrets belong in this file.
 
 ## Recommended next task
 
-Proceed to Phase 7 planning only after owner approval; do not publish or deploy automatically.
+Confirm whether the supplied dataset may be included in a public repository, then explicitly approve `https://github.com/MHKRathod/twiggy-genie` for public creation before publication.
 
 ## Phase 6.1 evidence addendum
 

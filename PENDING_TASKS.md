@@ -66,5 +66,12 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Production configuration:** completed and locally rehearsed.
 - **Hosting:** Render Free Web Service recommended; owner must approve account/repository linking and accept free-tier cold starts.
 - **Atlas egress:** owner must obtain Render regional outbound CIDRs and explicitly approve adding those shared ranges to Atlas Network Access. Do not use `0.0.0.0/0`.
-- **Publication:** GitHub CLI is not installed, no remote exists, and repository visibility/destination require owner approval.
+- **Publication:** GitHub CLI is installed and authenticated; no remote exists, and repository visibility/destination require owner approval.
 - **Public smoke:** pending actual deployment; no public URL is claimed.
+
+## Phase 7.1 publication preparation
+
+- **Completed:** GitHub CLI 2.108.0 installed; authentication verified as `MHKRathod`; HTTPS credential helper active.
+- **Completed:** Targeted tracked-file/history secret scan found zero credential-pattern hits; `.env` remains ignored; unrelated local files were preserved.
+- **Completed:** `MHKRathod/twiggy-genie` existence check returned no repository.
+- **Blocked:** Public creation/push awaits explicit owner approval and confirmation that the supplied competition dataset may be redistributed publicly. Official rules reviewed require a repository and live link but do not answer the dataset licensing question.

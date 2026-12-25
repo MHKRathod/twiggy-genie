@@ -157,4 +157,12 @@ Status: **Conditional pass; Phase 6.2 runtime acceptance completed.**
 - Remaining owner actions: approve repository destination/visibility, authenticate GitHub, create/link Render service, obtain Render outbound CIDRs, and approve Atlas allowlisting for those CIDRs.
 
 Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/real-corrections.json`, `evaluation-results/injection.json`, and the real request budget file.
+
+## Phase 7.1 — GitHub publication preparation
+
+- GitHub CLI 2.108.0 installed from the official Windows package manager.
+- GitHub authentication verified as `MHKRathod` using HTTPS and the Git credential helper after removing stale `127.0.0.1:9` proxy variables.
+- Proposed repository `https://github.com/MHKRathod/twiggy-genie` was checked and does not exist; no remote or publication was created.
+- Targeted secret scan: zero credential-pattern hits in tracked files and Git history; `.env` is ignored. Unrelated `.vscode/settings.json` and `evaluation-results/one.json` remain untouched.
+- Official India AI Open rules require a repository and live link but do not specify redistribution rights for the supplied dataset. Dataset publication permission is unresolved and blocks public creation until confirmed.
 a
