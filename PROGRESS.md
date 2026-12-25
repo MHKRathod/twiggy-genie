@@ -130,7 +130,7 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 - Pending: owner quota evidence for 25+ real intents, public deployment/smoke, final submission checklist, and bonus features.
 ## Phase 6.1 — real Gemini evaluation and release readiness
 
-Status: **Conditional pass; release blocked by current Atlas TLS handshake failure.**
+Status: **Conditional pass; Phase 6.2 runtime acceptance completed.**
 
 - Implemented a shared 250-attempt Gemini budget, 10-second request gate, process lock and per-intent resumable checkpoints.
 - Real first attempt: 40 unique intents, 31 passed, 9 failed, 0 blocked; 17,450 input and 1,163 output tokens; 40 Gemini requests.
@@ -139,6 +139,13 @@ Status: **Conditional pass; release blocked by current Atlas TLS handshake failu
 - Regression and quality gate: 30 tests passed; typecheck, lint, format, build, seed validation and dependency audit passed.
 - Atlas verification retried twice and real startup failed with TLS alert 80 / ReplicaSetNoPrimary while TCP 27017 remained reachable. No TLS bypass or memory fallback was used.
 - Exact `POST /api/eval/token` contract and fresh-user isolation regression passed: HTTP 201, only `token` returned, distinct users, preserved profiles, empty carts.
+
+### Phase 6.2 runtime acceptance
+
+- Real backend restarted in MongoDB mode and `/health` returned HTTP 200 with 120 restaurants and 3,000 dishes.
+- Vite frontend served at `http://localhost:5173/`.
+- Fresh authenticated browser chat with Jain/Bengaluru/₹500 constraints returned a ₹343 Jain-safe Idli Sambar recommendation.
+- Sanitized SSE evidence confirmed `provider: gemini` and MCP `search_restaurants`; no mock fallback was used.
 
 Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/real-corrections.json`, `evaluation-results/injection.json`, and the real request budget file.
 a

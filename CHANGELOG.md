@@ -115,3 +115,8 @@ All entries are chronological and describe verified workspace changes. No creden
 - Executed all 40 real Gemini intents and all six real prompt-injection records.
 - Added backend ambiguity clarification and regression coverage for “something nice” and “make it two.”
 - Recorded Atlas TLS handshake blocker without weakening security or enabling fallback.
+## 2026-12-25 — Phase 6.2 runtime acceptance
+
+- Verified Atlas 19/19 checks with zero duplicate orders after the current IP allowlist update.
+- Restarted the real MongoDB/Gemini backend; health returned HTTP 200 with 120 restaurants and 3,000 dishes.
+- Verified a fresh Jain/Bengaluru/₹500 browser conversation through Gemini and authenticated MCP search.

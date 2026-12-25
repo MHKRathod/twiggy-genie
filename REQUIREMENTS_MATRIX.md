@@ -62,4 +62,4 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 - M4: Real Gemini first-attempt success 31/40; corrected unique-intent result 37/40. Ambiguity guard and regression tests pass.
 - M5: Security suite 9/9 and real six-record injection path 6/6; no unauthorized state mutation observed.
 - M6: All 40 unique real intents executed, with resumable checkpoints, shared 250-attempt budget, 10-second gate, token and latency evidence. Three failures are dataset no-match cases.
-- Atlas recovery: `npm run atlas:verify` now passes 19/19 checks with zero duplicate orders after the owner updated the current IP allowlist. Fresh backend `/health` verification remains pending.
+- Atlas recovery: `npm run atlas:verify` passes 19/19 checks with zero duplicate orders; MongoDB backend `/health` returns HTTP 200 with the expected 120/3,000 dataset; real Gemini/MCP browser chat passed.

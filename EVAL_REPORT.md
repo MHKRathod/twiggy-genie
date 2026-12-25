@@ -77,3 +77,7 @@ Gemini selected `search_restaurants` for “something nice” and `view_cart` fo
 ### Atlas verification blocker
 
 Two `npm run atlas:verify` attempts and a real MongoDB startup attempt failed with `SSL routines:ssl3_read_bytes:tlsv1 alert internal error` and `ReplicaSetNoPrimary` for all three Atlas shard hosts. DNS resolved and TCP port 27017 was reachable. TLS was not disabled and persistence was not downgraded. This is an external Atlas/network/cluster handshake blocker requiring owner dashboard or network inspection before release readiness can be declared.
+
+## Phase 6.2 runtime acceptance addendum
+
+The owner updated the Atlas IP allowlist. A subsequent `npm run atlas:verify` passed **19/19 checks** with zero duplicate orders. The real backend started in MongoDB mode and `GET /health` returned HTTP 200 with MongoDB persistence, 120 restaurants and 3,000 dishes. Vite served `http://localhost:5173/`. A fresh Jain/Bengaluru/₹500 browser profile received a relevant ₹343 Idli Sambar recommendation. Sanitized SSE events confirmed `provider: gemini` and MCP `search_restaurants`; no mock fallback was used.

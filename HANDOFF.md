@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 13:21 +05:30
-**Current phase:** Phase 6.2 Atlas recovery and final release-readiness audit; Atlas verification recovered. Backend restart/health gate remains next. Phase 7 not started.
+**Last updated:** 2026-12-25 13:35 +05:30
+**Current phase:** Phase 6.2 final release-readiness audit; runtime acceptance gate passed. Phase 7 not started.
 
 ## Completed functionality
 
@@ -19,6 +19,8 @@
 - Separate real-provider browser smoke passed with a fresh signup and Gemini-backed search; the deterministic 40-intent run and controlled real pilot are recorded separately.
 - Prior Atlas evidence remains valid: 19 assertions, zero duplicate orders, MCP Inspector discovery/invocation.
 - Atlas recovery verification now passes **19/19 assertions** with zero duplicate orders after the owner updated the current IP allowlist.
+- Real MongoDB backend restarted successfully in `mongodb` mode; `/health` returned HTTP 200 with 120 restaurants and 3,000 dishes.
+- Fresh browser signup and authenticated chat passed with a Jain Bengaluru profile and ₹500 budget. Gemini returned a Jain-safe ₹343 Idli Sambar recommendation; sanitized SSE evidence showed `provider: gemini` and `tool_started: search_restaurants`.
 - Conversation persistence was verified across a backend restart: the same conversation ID was rehydrated and a post-restart Gemini-backed follow-up successfully added the first dish to the Mongo-backed cart.
 - Prior browser runtime evidence is available at `http://localhost:5173/`; fresh real backend startup and browser smoke remain pending after Atlas recovery. No mock fallback was enabled.
 - Query-aware search, six-record injection harness, 40-intent deterministic evaluator, and focused adversarial security matrix are implemented.
@@ -29,7 +31,7 @@
 ## Atlas verification status
 
 - The pre-repair outage was caused by the owner machine’s changed public IP missing from Atlas Network Access; the TLS/primary-selection errors stopped after the current IP became ACTIVE.
-- Atlas verification now passes 19/19 checks with zero duplicate orders. A fresh real backend restart and `/health` check remain next.
+- Atlas verification, real backend restart, HTTP 200 health, frontend connectivity and real Gemini/MCP browser chat are all verified for Phase 6.2.
 - Vite’s `/api` proxy correctly targets `http://localhost:3000`; both local servers are currently listening. No mock fallback was enabled.
 
 ## Files created or modified
@@ -73,7 +75,7 @@
 - Tracking SSE reflects current state and does not replay missed historical events; progression remains driven by the existing order simulator/status API.
 - Public deployment and public smoke remain pending. Focused adversarial, six-record injection, and deterministic 40-intent evaluation evidence is now present.
 - All 40 unique real-Gemini intents have now run; the corrected unique-intent result is 37/40. Three no-match failures are preserved for unavailable Delhi/Pune Biryani records.
-- The previous Atlas TLS alert was resolved after the owner updated the current public IP allowlist. Fresh backend startup and `/health` verification remain to be confirmed.
+- The previous Atlas TLS alert was resolved after the owner updated the current public IP allowlist. No mock fallback was used.
 
 ## Requirement coverage
 
@@ -95,11 +97,11 @@
 ## External dependencies and blockers
 
 - Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
-- Gemini quota evidence is owner-confirmed; hosting approval and deployment credentials remain external dependencies. Fresh backend startup/health is the current release-readiness check. No secrets belong in this file.
+- Gemini quota evidence is owner-confirmed; hosting approval and deployment credentials remain external dependencies. No secrets belong in this file.
 
 ## Recommended next task
 
-Restart the real MongoDB/Gemini backend, verify `/health` HTTP 200, then repeat the authenticated browser smoke before considering Phase 7.
+Proceed to Phase 7 planning only after owner approval; do not publish or deploy automatically.
 
 ## Phase 6.1 evidence addendum
 
@@ -107,4 +109,5 @@ Restart the real MongoDB/Gemini backend, verify `/health` HTTP 200, then repeat 
 - Actual results: real first attempt 31/40, targeted correction 6/6, corrected unique result 37/40, real injection 6/6, full automated suite 30/30, Atlas current retry failed before assertions with TLS alert 80 / `ReplicaSetNoPrimary`.
 - Gemini budget: 46 outbound attempts recorded, 40 full-evaluation calls plus 6 real injection calls; hard cap 250; minimum interval 10 seconds; actual cost INR 0.
 - Eval-token contract: dedicated regression passed with HTTP 201, exact response keys `["token"]`, distinct fresh user IDs, supplied profile preservation, and empty isolated carts for both users.
+- Phase 6.2 runtime: real MongoDB backend started, health returned HTTP 200 with 120 restaurants and 3,000 dishes, Vite served on port 5173, and sanitized browser SSE showed `provider: gemini` with MCP `search_restaurants`; no mock fallback was used.
 - Failure analysis: ambiguity guard fixed model selection for “something nice” and context-free “make it two.” Intents 5, 15 and 29 remain truthful no-match failures because the original dataset has no Biryani records in Pune or Delhi.
