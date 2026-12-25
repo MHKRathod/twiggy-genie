@@ -1,0 +1,111 @@
+# Twiggy Genie deployment guide
+
+## Recommendation
+
+Use one Render **Free Web Service** for the Express backend and compiled React SPA. This keeps `/api`, `/health`, `/mcp`, SSE and static frontend traffic same-origin and avoids a second paid or independently configured service. Render officially supports Node.js web services, public HTTPS/TLS, GitHub deployment, dynamic `PORT`, and `0.0.0.0` binding.
+
+This is a zero-budget recommendation, not a deployed environment. Render Free services spin down after 15 minutes of inactivity, may take about a minute to wake, have ephemeral filesystems, share 750 instance-hours per workspace/month, and are not guaranteed always-on. MongoDB Atlas remains the persistent database; no local filesystem persistence is used.
+
+Official constraints reviewed:
+
+- [Render free services](https://render.com/docs/free)
+- [Render web services](https://render.com/docs/web-services)
+- [Render outbound IP addresses](https://render.com/docs/outbound-ip-addresses)
+- [Render static sites](https://render.com/docs/static-sites)
+- [Vercel function duration limits](https://vercel.com/docs/functions/limitations)
+
+Vercel is not selected for the combined service because its Hobby functions have a 300-second maximum duration and the application needs a long-running Express process for authenticated MCP Streamable HTTP and SSE. Fly.io is not selected for the strict zero-budget constraint because its current Free plan is a monthly usage credit that requires a card for the recurring allowance and bills after credit exhaustion.
+
+## Architecture
+
+```text
+Public HTTPS Render Web Service
+  ├── Express API: /api/* and /health
+  ├── Streamable HTTP MCP: /mcp
+  ├── SSE chat and order tracking
+  └── React/Vite static SPA with same-origin /api calls
+       ├── MongoDB Atlas over TLS
+       └── Google Gemini free-tier API over HTTPS
+```
+
+The exact eight MCP tools remain unchanged. Production refuses `PERSISTENCE=memory` and refuses `LLM_PROVIDER=mock` when `NODE_ENV=production`.
+
+## Commands
+
+Render configuration is in `render.yaml`:
+
+```text
+npm ci && npm run dataset:setup && npm run build
+npm start
+```
+
+The public-release path intentionally excludes the supplied dataset. `npm run dataset:setup` downloads the organizer archive, verifies its pinned SHA-256, rejects unsafe ZIP paths, extracts into `DATASET_DIR`, and validates 120 restaurants, 3,000 dishes, 40 intents, unique IDs and restaurant references. A valid existing dataset is never overwritten. Override `DATASET_URL`, `DATASET_SHA256`, or `DATASET_DIR` only when the replacement archive has been independently approved and validated.
+
+To prepare a new publication workspace without the local dataset or evaluation artifacts, run `npm run publication:prepare -- <empty-directory>`. The script copies only tracked source/documentation/configuration files and creates `PUBLICATION_DATASET_POLICY.md`; it never rewrites this repository's history.
+
+Local production rehearsal:
+
+```text
+npm run build
+# Load private production variables into the process without printing them.
+npm start
+```
+
+The server binds to `0.0.0.0` and uses the platform-provided `PORT`. The built SPA is served from `apps/web/dist`; API, health and MCP paths are excluded from SPA fallback.
+
+## Required environment variables
+
+Set these in the hosting provider's secret manager; never commit values:
+
+```text
+NODE_ENV=production
+PORT                  # injected by Render; do not hardcode
+PERSISTENCE=mongodb
+MONGODB_URI
+MONGODB_DB_NAME=twiggy_genie
+JWT_SECRET
+LLM_PROVIDER=gemini
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta
+LLM_MODEL
+LLM_API_KEY
+CORS_ORIGINS          # optional for same-origin; set the exact public origin if cross-origin access is needed
+CHAT_RATE_LIMIT_PER_MINUTE=30
+TRAVEL_SPEED_KMH=25
+```
+
+## Atlas access
+
+Render Free services use shared regional outbound IP ranges; they do not provide a single stable free egress IP. Obtain the service's regional outbound CIDRs in Render and add only those ranges to Atlas Network Access if the owner accepts the broader allowlist. Render dedicated outbound IPs require a paid Pro workspace and are outside the INR 0 constraint. Never use `0.0.0.0/0` without explicit owner approval and documented risk acceptance. Preserve Atlas TLS and least-privilege database credentials.
+
+## GitHub publication steps
+
+1. Owner installs GitHub CLI or uses the GitHub web UI and authenticates.
+2. Owner selects the destination repository and visibility after reviewing the secret scan.
+3. Owner confirms that the supplied dataset may be downloaded and used by the hosting service under the competition rules. It is not committed to the public repository. The current archive SHA-256 is pinned in `scripts/setup-dataset.mjs`.
+4. Owner creates the remote and pushes the approved branch.
+5. Owner links that repository to Render and selects the Free Web Service defined by `render.yaml`.
+
+No GitHub remote, repository publication or deployment is performed by this phase.
+
+## Deployment smoke checklist
+
+1. Confirm Render build and start logs contain no secrets.
+2. `GET /health` returns HTTP 200, `persistence: mongodb`, 120 restaurants and 3,000 dishes.
+3. `POST /api/eval/token` returns exactly `{ "token": "..." }` and creates a fresh isolated user.
+4. Authenticated MCP initialization and `tools/list` succeed over public HTTPS.
+5. Exactly eight mandatory tools are discovered.
+6. Authenticated real Gemini chat invokes `search_restaurants` and respects profile constraints.
+7. SSE chat and order tracking remain connected through the platform proxy.
+8. Verify logs contain no API keys, MongoDB URIs, JWTs or bearer tokens.
+
+## Rollback
+
+Use Render's dashboard rollback to the last known-good deploy. Do not alter Atlas data or disable TLS during rollback. If a deployment cannot reach MongoDB, stop the service and inspect outbound CIDRs, Atlas Network Access, cluster health and environment variable presence before retrying.
+
+## Known free-tier limitations
+
+- Cold starts after 15 minutes idle can delay the first evaluator request.
+- Free instances may restart and have ephemeral local filesystems.
+- Shared outbound IP ranges require an Atlas CIDR allowlist decision.
+- One free web service is a single-instance deployment; no free high-availability guarantee.
+- Gemini free-tier quota remains account-specific and must be monitored by the owner.

@@ -1,0 +1,78 @@
+# Pending Tasks
+
+Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed silently; statuses must be updated with evidence.
+
+| Priority | Task                                          | Status                                                 | Dependencies                                      | Acceptance criteria                                                                                         | Actual evidence                                                                                                                                                 |
+| -------- | --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | MCP-only high-value approval interoperability | **Implemented locally**                                | Existing eight-tool MCP contract                  | `place_order stage=approve` returns server nonce; `stage=commit` consumes it; no boolean bypass             | MCP implementation and Atlas audit evidence                                                                                                                     |
+| P0       | Full adversarial security matrix              | **Implemented locally; focused matrix passed**          | Stable Phase 4 agent flow                         | Cover all auth, replay, stale, budget, diet, allergen, prompt-injection, concurrency and tool-failure cases | `tests/security-adversarial.test.ts`: 9/9 passed; Atlas concurrency evidence retained                                                                          |
+| P0       | Six actual dataset prompt-injection records   | **Implemented; real Gemini path passed** | Real provider or deterministic injection harness | Test R023, R041, R058, R096, R111, R118 through agent path                                                  | `evaluation-results/injection.json`: 6/6 passed against original dataset                                                                                         |
+| P0       | Genie AI agent                                | **Implemented and real-smoke verified** | Private Gemini API key and available free quota   | Authenticated multi-turn MCP tool calling with truthful failures and confirmation state                     | `tests/genie.test.ts`; Phase 6.2 authenticated Gemini/MCP browser smoke passed                                                                                  |
+| P1       | Premium frontend                              | **Implemented locally; browser verified**              | Chat/API endpoints                                | Responsive login, profile, discovery, chat, cart, checkout, order history and tracking                      | Browser desktop/mobile journey passed; public/browser production smoke pending                                                                                  |
+| P1       | Streaming and readable tool traces            | **Implemented locally**                                | Chat API                                          | SSE events expose tool start/result/status without hidden reasoning or secrets                              | `tests/genie.test.ts` and frontend SSE parser                                                                                                                   |
+| P1       | Preference memory and past orders             | **Implemented locally**                                | Mongo persistence and order history               | Recommendations use persisted order history without violating current constraints                           | `/api/recommendations` tested with allergen isolation; broad personalization pending                                                                            |
+| P1       | Live order tracking                           | **Implemented locally**                                | Order status event source                         | Authenticated SSE updates and accessible timeline                                                           | `/api/orders/:id/stream` tested for owner isolation; simulator progression remains external                                                                     |
+| P0       | Forty-intent real-agent evaluation            | **Executed; 37/40 corrected unique-intent result**            | Real LLM key and evaluator runner                 | Execute all 40 intents and save reproducible results                                                        | `evaluation-results/real-full.json` plus `real-corrections.json`; three truthful Delhi/Pune Biryani no-match failures                             |
+| P0       | Gemini free-tier smoke and quota verification | **Smoke passed; quota measurement pending**            | AI Studio quota observation                       | Verify model discovery, function call, multi-turn order flow, rate-limit behavior, and account quota        | Discovery found 50 `generateContent` models; real smoke passed search → cart → preview → placement with four usage events. Exact quota not exposed by discovery |
+| P1       | Evaluation metrics                            | **Implemented; 40 real intents recorded**              | Evaluation runner                                 | Report success, violations, tool calls, latency, cost/token usage, and failure causes                       | `EVAL_REPORT.md`, deterministic/real JSON reports; corrected unique result 37/40                                                                                |
+| P1       | Public GitHub repository                      | **Pending owner approval**                             | Secret scan and owner approval                    | Publish clean repository without credentials                                                                | No remote publication                                                                                                                                           |
+| P0       | Production deployment                         | **Pending owner approval**                             | Hosting accounts, provider key, deployment config | Public HTTPS API/UI and rollback path                                                                       | Not deployed                                                                                                                                                    |
+| P0       | Public health and MCP smoke tests             | **Pending**                                            | Production deployment                             | Public `/health`, authenticated MCP discovery and tool invocation                                           | Local/Inspector evidence only                                                                                                                                   |
+| P2       | Bonus features                                | **Pending**                                            | Core release stability                            | Voice, Hinglish, group orders, contextual recommendations                                                   | Not started                                                                                                                                                     |
+| P1       | Final documentation                           | **In progress**                                        | Milestone evidence                                | Handoff, architecture, requirements, walkthrough, changelog and submission checklist agree                  | Phase 5 records updated; latest checkpoint pending                                                                                                              |
+| P0       | Submission checklist                          | **Pending**                                            | Deployment, evaluations, walkthrough              | Verify required URL, repo, demo, evaluation output, safety evidence and deadline readiness                  | Not started                                                                                                                                                     |
+| P1       | AI interview and code walkthrough preparation | **Pending**                                            | Stable final architecture                         | Explain agent loop, MCP, safety, confirmation, Mongo transactions and tradeoffs                             | Walkthrough guide exists; Phase 4 questions pending                                                                                                             |
+
+## Phase 4.1 verified milestone
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test -- --reporter=verbose`, and `npm run build` pass.
+- 11 tests pass across vertical slice, MCP integration, and Genie chat integration.
+- Native Gemini REST function-calling provider is implemented with bounded retries, rate-limit mapping, token usage events, concise/redacted context, and fail-closed provider selection.
+- `.env` is configured for Gemini with a private key placeholder; model discovery reports `GEMINI_MODEL_DISCOVERY=NOT_CONFIGURED` without making a request.
+- Historical note: real-model execution was first verified through the smoke path; Phase 6.1 subsequently completed the 40-intent run with separate deterministic and real evidence.
+
+## Phase 5 verified milestone
+
+- Historical note: the earlier 13-test milestone has since expanded to 30 tests across six files; typecheck, lint, format and production build remain passing.
+- Browser verification covered the authenticated product journey on desktop and 390px mobile layout.
+- Historical note: Atlas verification for new conversation persistence was blocked twice by external TLS/ReplicaSetNoPrimary errors before assertions; Phase 6.2 recovery later passed 19/19 checks.
+
+## Phase 5.1 runtime repair
+
+- **Completed:** The earlier frontend `Failed to fetch` root cause was the changed public IP missing from Atlas Network Access. After the owner added the current IP, real MongoDB startup and health checks passed.
+- **Completed:** `npm run atlas:verify` passed 19/19 assertions with zero duplicate orders.
+- **Completed:** Conversation persistence survived a backend restart and a real Gemini-backed follow-up reused the same conversation ID.
+- **Completed:** Mongo lifecycle cancellation/status concurrency was hardened with conditional atomic updates; the verification harness now uses the actual checkout winner.
+- Remaining tasks below are preserved: Atlas release recovery, deployment/public smoke, submission checklist, and bonus features.
+
+## Phase 6 verified milestone
+
+- Query relevance fix verified by 6/6 focused regression tests; the original stale Idli Sambar after “biriyani” failure is resolved without a special-case response.
+- Focused security/relevance suite: 15/15 passed.
+- Deterministic evaluator: 40/40 executed, 39 passed, 1 genuine data-availability failure, 0 blocked.
+- Six original prompt-injection records: 6/6 passed; no address, cart, or order mutation.
+- Real Gemini pilot: 3-intent initial pilot 2/3, targeted correction rerun 1/1; provider-reported token usage recorded in `evaluation-results/`.
+- Remaining: public deployment/smoke, final submission checklist, and bonus features. The 40-intent real run and 25+ intent requirement are complete with preserved 37/40 corrected evidence.
+## Phase 6.1 remaining tasks
+
+- **Atlas recovery:** resolved by owner IP allowlist update; `npm run atlas:verify` now passes 19/19 with zero duplicate orders.
+- **Runtime release gate:** completed; real MongoDB health and one authenticated Gemini/MCP browser chat passed.
+- **Release readiness:** Phase 7 planning may begin after owner approval; deployment/public smoke remains pending.
+- **Evaluation:** all 40 unique real intents are executed. Preserve the three truthful no-match cases for unavailable Delhi/Pune Biryani records; do not alter supplied data or expectations to manufacture passes.
+- **Deployment/submission:** not started and still requires explicit owner approval.
+
+## Phase 7.0 deployment preparation
+
+- **Production configuration:** completed and locally rehearsed.
+- **Hosting:** Render Free Web Service recommended; owner must approve account/repository linking and accept free-tier cold starts.
+- **Atlas egress:** owner must obtain Render regional outbound CIDRs and explicitly approve adding those shared ranges to Atlas Network Access. Do not use `0.0.0.0/0`.
+- **Publication:** GitHub CLI is installed and authenticated; no remote exists, and repository visibility/destination require owner approval.
+- **Public smoke:** pending actual deployment; no public URL is claimed.
+
+## Phase 7.1 publication preparation
+
+- **Completed:** GitHub CLI 2.108.0 installed; authentication verified as `MHKRathod`; HTTPS credential helper active.
+- **Completed:** Targeted tracked-file/history secret scan found zero credential-pattern hits; `.env` remains ignored; unrelated local files were preserved.
+- **Completed:** `MHKRathod/twiggy-genie` existence check returned no repository.
+- **Blocked:** Public creation/push awaits explicit owner approval and confirmation that the supplied competition dataset may be redistributed publicly. Official rules reviewed require a repository and live link but do not answer the dataset licensing question.
+- **Completed:** Dataset-safe release path is ready: `scripts/setup-dataset.mjs` and `scripts/prepare-public-release.mjs`; clean workspace build and download/setup verification passed. Hosted dataset download/use still requires organizer-term confirmation.

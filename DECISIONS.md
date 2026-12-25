@@ -1,0 +1,106 @@
+# Architecture Decisions and Assumptions
+
+## Confirmed by the brief
+
+1. Preserve IDs from the supplied JSON/CSV files.
+2. Use one shared Commerce safety core behind API, MCP, and Genie.
+3. `/mcp` is authenticated Streamable HTTP and uses the official MCP TypeScript SDK.
+4. Checkout requires a short-lived, single-use, user-bound cart snapshot confirmation.
+5. `POST /api/eval/token` creates a fresh isolated evaluator identity.
+
+6. Use a single monorepo and one backend service containing Commerce API, Genie orchestration, and the remote MCP endpoint; this is a selected engineering decision to minimize duplicated safety logic, not a requirement of the brief.
+
+## Derived from the dataset
+
+1. Restaurants have coordinates, but profiles/intents only provide city; delivery address coordinates must be collected during signup or deterministically resolved from a city center before ETA can be authoritative.
+2. Dish allergens are an explicit normalized array in JSON and semicolon vocabulary in CSV. The observed vocabulary is `dairy`, `egg`, `gluten`, `peanut`, `shellfish`, `soy`, `tree_nut`.
+3. Jain safety is represented by `jain_friendly`, not by an ingredient list. A Jain request must require this flag and conservatively reject ambiguous metadata.
+4. Restaurant availability is `is_open`; nine of 120 restaurants are closed.
+
+## Engineering assumptions requiring validation
+
+1. MongoDB transactions will be available on the selected Atlas deployment; otherwise use atomic version predicates and idempotency keys with a documented fallback.
+2. The LLM provider will support structured tool calls and streaming within deployment limits.
+3. A deterministic geospatial ETA model will be used: Haversine distance from restaurant to stored user coordinates, a documented travel-speed factor, plus `prep_minutes`.
+4. Explicit request budgets override profile defaults; a missing explicit budget falls back to the profile default.
+5. A cart mutation increments a cart version and invalidates every prior preview.
+
+## Open decisions
+
+- Select the final low-cost hosting pair and LLM provider after compatibility checks.
+- Confirm address capture/geocoding policy and whether to persist exact coordinates.
+- Confirm cancellation cutoff and whether delivered orders are immutable.
+- Confirm evaluator abuse-rate limits that cannot interfere with competition traffic.
+
+## Continuity decision
+
+The project will maintain `PROGRESS.md`, `DECISIONS.md`, `ARCHITECTURE.md`, `REQUIREMENTS_MATRIX.md`, `WALKTHROUGH_GUIDE.md`, `CHANGELOG.md`, and `HANDOFF.md` as milestone records. `HANDOFF.md` is the concise continuation source for a new AI assistant; it does not replace the detailed planning documents. This adds reporting discipline without changing runtime architecture.
+
+## Phase 2 implementation decisions
+
+- **Pinned stack:** Node 22.12.0, Express 5.1.0, Zod 4.6.7, React 19.0.0, Vite 6.0.5, TypeScript 5.7.2, Vitest 2.1.8, MongoDB driver 7.10.1, and bcryptjs 2.4.3. These versions installed, typechecked, tested, and built successfully in this workspace; the production dependency audit reports zero vulnerabilities.
+- **Local persistence:** Use `MemoryStore` for deterministic local tests; Atlas is the configured production persistence. Memory keeps tests fast and exposes domain behavior clearly. Atlas transaction, restart, and concurrency evidence is maintained separately in `AUDIT_REPORT.md`.
+- **Production persistence:** `MongoPersistenceAdapter` is wired when `PERSISTENCE=mongodb`, with indexes, dataset upserts, hydration, awaited domain writes, and transaction-backed checkout.
+- **Password hashing:** Used bcryptjs now to avoid native build friction; Argon2id remains preferred for a future hardening pass if compatible without destabilizing the deadline.
+- **Test execution:** Configured Vitest single-thread mode because the restricted environment blocks child-process spawning. The suite still runs actual HTTP handlers via Supertest; the built server was also tested with real localhost HTTP requests.
+- **Cancellation:** Cancellation preserves the lifecycle status and records `cancelledAt`; it no longer fabricates `DELIVERED`.
+- Pin exact npm dependency versions and verify them with Node.js 22.12.0; no package manifest exists yet.
+
+## Phase 3 implementation decisions
+
+- **MCP SDK/transport:** Install and pin the official `@modelcontextprotocol/sdk@1.32.3`. Use `McpServer` with `StreamableHTTPServerTransport` in JSON-response Streamable HTTP mode at `/mcp`; this is verified with the SDK `Client`, not a handwritten JSON-RPC substitute.
+- **MCP session model:** Use stateless transport instances per authenticated request. This avoids cross-user in-memory session state; bearer authentication is revalidated on every request. Tradeoff: no server-pushed SSE stream yet.
+- **MCP tool surface:** Expose exactly the eight mandatory names. High-value MCP checkout uses `place_order` twice: `stage=approve` issues a server nonce, then `stage=commit` consumes it. No self-asserted high-value boolean is accepted.
+- **Shared safety:** MCP imports the same `checkDish`, `checkBudget`, `validateCart`, cart snapshot, ETA, and order-state primitives used by REST. It does not trust client prices or identity.
+- **Production persistence gate:** Keep `MemoryStore` for deterministic local tests. Server startup fails closed when production/Mongo mode is selected but the Mongo-backed commerce runtime is unavailable; it never silently falls back to memory. Real Atlas transactions and cross-instance behavior are verified by `npm run atlas:verify`.
+
+The Phase 3 implementation is locally testable with `MemoryStore` and production-wired for Atlas. Real Atlas evidence is captured in the Phase 3.2 audit addendum; no unverified measurement is presented as a transaction result.
+
+## Phase 3.1 audit decisions
+
+- **High-value approval:** Removed the MCP `highValueExplicitConfirmation` input entirely. A client assertion cannot establish an additional approval capability; the only accepted capability is a short-lived REST-issued nonce bound to user, confirmation, and cart version. This preserves the exact eight-tool MCP surface.
+- **Mongo runtime:** Added a write-through/hydrated Mongo adapter and an atomic checkout transaction. Memory remains the explicit local-test adapter. The code is integrated, but real transaction and concurrency behavior remains unverified until a transaction-capable Mongo deployment is available.
+- **Search parity:** Search results are filtered through the authenticated profile policy before presentation, while caller-supplied exclusions remain additional constraints.
+
+## Phase 4 implementation decisions
+
+- **Provider abstraction:** Use an OpenAI-compatible HTTP provider interface with environment-only credentials, plus a deterministic rule-based provider selected by default when no key is available. This keeps the local gate executable without falsely claiming real-agent evidence.
+- **Agent authority:** Genie plans and narrates, but every catalogue/cart/order operation goes through a real authenticated MCP SDK client. Tool results are authoritative for prices, totals, availability, ETA, and order status.
+- **Conversation isolation:** Store conversations by generated conversation ID and authenticated user ID. A mismatched user receives `CONVERSATION_NOT_FOUND`; conversation state is not shared across users.
+- **Confirmation state:** Agent preview stores the confirmation ID. Above ₹2,000, the first explicit user confirmation calls MCP `place_order` with `stage=approve`, and a second explicit confirmation commits with the server nonce.
+- **Chat transport:** Use SSE for ordered tool-start/tool-result/assistant/done events. Hidden model reasoning, bearer tokens, secrets, and raw provider prompts are not sent to the frontend.
+
+## Phase 4.1 free Gemini integration decisions
+
+- **Primary provider:** Select Google Gemini `gemini-3.5-flash-lite` as the default real provider because official model/pricing documentation describes it as cost-efficient for agentic tasks and lists free-of-charge standard input/output. Free quota is account/project-specific and must be verified in the owner’s AI Studio account; no paid billing is enabled.
+- **Transport:** Use Gemini native REST `generateContent` function calling while retaining the existing provider abstraction. Native transport keeps the mandatory tool declarations explicit.
+- **No fallback:** `LLM_PROVIDER=gemini` fails startup when the key/model is missing or placeholder-valued. It never silently switches to the deterministic mock provider.
+- **Resilience and accounting:** Retry only 429/5xx responses up to three attempts, honor capped `Retry-After`, map exhaustion to a truthful rate-limit error, and emit provider/model/input/output/total token usage when returned. Tool context is limited to bounded turns and sanitized/truncated external text.
+- **Privacy:** Send only the current request and a bounded, redacted conversation subset; redact email, phone, and bearer-token patterns before external transmission. Identity, prices, safety, confirmation, and order state remain server-side.
+- **Deferred verification:** Model discovery, real function-call smoke testing, multi-turn ordering, quota measurement, and the 40-intent evaluation remain pending until the owner privately configures the key.
+- **Smoke correction:** Real Gemini output is normalized at the server boundary for contract vocabulary (`vegetarian` → `veg`) and low-value checkout stage selection. This preserves backend authority without trusting model wording or weakening confirmation checks.
+
+## Phase 5 product experience decisions
+
+- **Frontend surface:** Keep the existing React/Vite app and add a single responsive authenticated workspace with five focused areas: Genie, Discover, Cart, Orders, and Profile. This keeps the demo legible and avoids adding a paid UI dependency.
+- **Recommendations:** Derive lightweight preference memory from authenticated order history and current profile constraints. Historical cuisine can influence ranking, but cannot override current diet/allergen policy. No separate memory model is introduced before the deadline.
+- **Conversation persistence:** Add a Mongo `conversations` collection with user-scoped indexes and adapter hydration. Memory mode remains process-local for deterministic tests. Tradeoff: this persists current conversation state without introducing a second service.
+- **Tracking:** Use authenticated SSE polling of the authoritative order record. The UI shows the documented lifecycle only; it does not invent GPS or driver data. Reconnection can re-fetch the current order but no event replay log is claimed.
+- **Atlas verification:** The owner corrected the changed IP allowlist entry; the targeted Phase 5.1 Atlas run now passes 19/19 assertions. TLS remains enabled.
+
+## Phase 6 evaluation and relevance decisions
+
+- **Search query contract:** Add one optional `query` field to the existing `search_restaurants` REST/MCP input rather than adding a ninth MCP tool. The shared search module normalizes spelling/plurals and ranks only dish name, restaurant name, and cuisine fields; untrusted descriptions are excluded from matching.
+- **Constraint authority:** Gemini may propose arguments, but the current user turn and authenticated profile deterministically override city, diet, budget, and allergen constraints before the MCP call. A missing current-turn keyword removes stale model query text instead of reusing the previous dish.
+- **No-match behavior:** Clear `lastSearch` and state that no safe match was found. Do not recommend an unrelated prior dish. This directly fixes the observed “biriyani” to stale Idli Sambar failure.
+- **Evaluation separation:** Deterministic 40-intent evaluation and real Gemini pilot reports are separate files. Real mode refuses mock fallback and broad execution is quota-gated because account-specific free quota is not exposed by the API.
+## Phase 6.1 decisions
+
+- Keep the original 40-intent definitions unchanged. Three real failures remain documented as truthful no-match outcomes because Delhi and Pune have no Biryani records; changing the expected intent would manufacture a pass.
+- Use a shared evaluator budget file and process lock rather than relying on operator discipline. This prevents concurrent runs from bypassing the 250-request cap while preserving exact request-attempt evidence.
+- Handle genuinely ambiguous phrases in the application before Gemini tool planning. This is safer and cheaper than allowing a model to select `view_cart` or an arbitrary search for “something nice” or context-free “make it two.”
+## Phase 7.0 deployment decisions
+
+- Select Render Free Web Service for the first public deployment candidate because it supports the existing Node/Express process, public HTTPS/TLS, Git-based deploys, dynamic ports and long-lived HTTP/SSE/MCP handling under one origin. Vercel Functions are not selected for the combined service because their Hobby duration cap is unsuitable for this long-running server; Fly.io is not selected under the strict zero-budget/card constraint.
+- Keep MongoDB Atlas external and persistent. Do not use Render local storage or a second database service. Shared Render outbound CIDRs require explicit owner approval before Atlas changes.
+- Add production fail-closed checks and same-service SPA serving without changing the eight-tool MCP contract or provider safety boundary.

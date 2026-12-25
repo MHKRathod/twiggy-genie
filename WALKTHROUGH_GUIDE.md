@@ -1,0 +1,97 @@
+# Beginner Walkthrough Guide
+
+## One-minute explanation
+
+Twiggy Genie is a chat interface backed by a single Commerce service. Genie calls the authenticated MCP tools. The tools call the same server-side policy and data layer used by direct API requests, so an unsafe request cannot become safe merely by taking a different route.
+
+## Core flow
+
+1. User authenticates and profile defaults are loaded.
+2. Search filters restaurants/dishes by city, diet, allergens, budget, rating, and ETA.
+3. Cart mutations recompute authoritative prices and increment a cart version.
+4. `preview_order` returns the exact snapshot and a short-lived confirmation ID.
+5. Genie asks for explicit confirmation; backend revalidates safety, availability, version, and confirmation atomically.
+6. The order transitions through the documented lifecycle and can be tracked.
+
+## Likely questions
+
+- **Why is the prompt not the security boundary?** Catalogue text is untrusted and direct API/MCP callers bypass prompts, so backend policy is shared and deterministic.
+- **How do you stop replay?** Confirmation records are user-bound, snapshot/version-bound, expiring, and consumed atomically with checkout.
+- **How do you prevent price tampering?** The server loads dish prices by ID and computes totals; client prices are ignored.
+- **How do you handle Jain?** Require `jain_friendly` and fail closed when metadata is ambiguous.
+- **How is ETA computed?** `prep_minutes` plus documented travel time from restaurant coordinates to stored user address coordinates; city-only input is not treated as precise distance.
+- **How do you test the agent?** Deterministic backend assertions are separate from real provider-backed end-to-end intent runs, with tool calls, latency, cost, and failures recorded honestly.
+- **Why one service initially?** It minimizes deployment and consistency risk while preserving separate API, MCP, and UI boundaries.
+
+## Continuity practice
+
+At each implementation milestone, the engineer records what actually passed in `PROGRESS.md`, decisions and tradeoffs in `DECISIONS.md`, requirement status in `REQUIREMENTS_MATRIX.md`, new module explanations here, chronological changes in `CHANGELOG.md`, and the consolidated continuation state in `HANDOFF.md`. This prevents a future assistant from confusing plans with verified implementation.
+
+## Phase 2 modules
+
+- `apps/server/src/data.ts` loads the supplied JSON files and rejects unexpected counts or orphan dish references.
+- `apps/server/src/policy.ts` performs deterministic diet, Jain, allergen, budget, Haversine ETA, and server-side pricing decisions.
+- `apps/server/src/store.ts` is the local test persistence adapter with user, cart, confirmation, approval, and order isolation.
+- `apps/server/src/app.ts` exposes authenticated REST endpoints and uses the shared policy for every cart and checkout operation.
+- `apps/server/src/mongo-persistence.ts` provides Atlas connection, indexes, and idempotent restaurant/dish seed operations; it is not yet wired into the app without credentials.
+- `apps/web/src/main.tsx` is the initial React/Tailwind foundation; the conversational UI is pending.
+
+Interview questions: Why is `MemoryStore` used locally? How does a cart version invalidate a preview? Why can an LLM never decide allergen safety? What additional proof is needed above INR 2,000? Which evidence is local-only versus verified against MongoDB Atlas?
+
+## Phase 3 modules
+
+- `apps/server/src/mcp.ts` creates an official SDK `McpServer`, registers the eight mandatory tools, validates typed input, and delegates safety-sensitive operations to the same policy/cart/order primitives as REST.
+- `apps/server/src/server.ts` mounts authenticated Streamable HTTP at `/mcp` and fails closed if production persistence is requested without a ready Mongo runtime.
+- `tests/mcp.test.ts` uses the official SDK client against a real local HTTP listener to verify initialization, exact tool discovery, bearer isolation, and allergen rejection.
+
+Interview questions: Why is `/mcp` stateless? How is authentication reapplied to each MCP request? Why is there no `approve_order` tool? How does `place_order` preserve the above-₹2,000 confirmation requirement with only eight mandatory tools? What evidence is still missing for Atlas transactions and MCP Inspector?
+
+## Phase 3.1 audit corrections
+
+- The audit found that MCP accepted a client-provided high-value confirmation boolean. This was unsafe because a tool caller could self-assert the extra approval stage.
+- The fix removes that input. Above INR 2,000, the server requires a short-lived approval nonce issued by the separate REST approval action and bound to the user, confirmation, and cart version.
+- Search now applies the authenticated profile safety policy before returning recommendations, and MCP applies the same ETA filter as REST.
+- Mongo production mode now hydrates domain state and uses a transaction-backed checkout path. Local tests still use `MemoryStore`; real Atlas transaction and concurrency evidence is not claimed.
+
+Interview questions: How was the bypass reproduced? Why is a boolean not an approval capability? Which state is atomically consumed in Mongo? Which checks remain unverified without a real database?
+
+## Phase 4 Genie modules
+
+## Phase 4.1 Gemini provider module
+
+- `GeminiProvider` in `apps/server/src/genie.ts` sends a minimal native Gemini `generateContent` request with exact tool declarations, then converts a returned function call into the existing agent plan.
+- The provider retries bounded transient failures, reports rate limits truthfully, forwards returned token counts as usage events, and refuses to start when `LLM_PROVIDER=gemini` has no real key.
+- The ignored `.env` line `LLM_API_KEY=PASTE_GEMINI_API_KEY_HERE` is the only place the owner should paste the key. Never put it in chat, source, or documentation.
+
+Interview questions: Why use native Gemini REST instead of assuming OpenAI compatibility? What does free tier mean if quotas are account-specific? How do you prove the mock was not used? What information is redacted before transmission? Why does Gemini never decide whether a dish is safe or whether an order is authorized?
+
+## Phase 5 product experience
+
+- `apps/web/src/main.tsx` is a real authenticated product workspace, not a mock dashboard. Each screen reads or mutates the existing Commerce API; restaurant cards and prices come from the supplied dataset.
+- `GET /api/recommendations` ranks safe open dishes using persisted order history and the current profile. Current allergen/diet rules run first, so memory cannot make an unsafe dish eligible.
+- `GET /api/orders/:orderId/stream` emits the current backend order state to the authenticated owner. The timeline deliberately shows lifecycle states only and never invents driver GPS.
+- `MongoPersistenceAdapter` now stores and hydrates conversation snapshots. Memory mode remains the deterministic test adapter.
+
+Interview questions: Why use a separate Discover screen if Genie exists? How do cart controls invalidate confirmation? How is order SSE authorized? What does the UI do when the API returns a 409 budget conflict? What is persisted in Mongo, and what remains local in memory mode? Why is a complete assistant SSE message not the same as token streaming?
+
+- `apps/server/src/genie.ts` is the agent loop. It converts a user turn into a bounded plan, creates an official MCP client, calls one of the eight tools, interprets only the authoritative result, and emits a safe response.
+- `POST /api/chat` in `apps/server/src/app.ts` authenticates the user and streams readable SSE events. It does not expose hidden reasoning or credentials.
+- `apps/server/src/store.ts` keeps user-bound conversation state for the local/runtime process. The conversation ID alone is not sufficient to access another user’s state.
+- `apps/web/src/main.tsx` provides signup/login, a chat surface, SSE message rendering, a confirm action, and readable tool activity.
+- `tests/genie.test.ts` starts a real HTTP server and verifies search → add → preview → explicit placement through the real MCP client, plus cross-user isolation.
+
+Interview questions: Why does Genie call MCP instead of private functions? What happens when a tool fails? How is confirmation different from a model saying “yes”? Which results are authoritative? Why is the mock provider not real-agent evidence? Where would a provider API key be configured?
+## Phase 6 evaluation and relevance hardening
+
+- `apps/server/src/search.ts` is the shared relevance layer. It normalizes `biriyani`/`biryani`, singular/plural terms, and scores dish/restaurant/cuisine names without reading prompt-injection descriptions as instructions.
+- `GenieAgent` applies current-turn constraints and the authenticated profile city before calling MCP. If a search has no safe result, it clears the previous recommendation so an old dish cannot be added accidentally.
+- `scripts/evaluate.ts` runs all supplied intents with isolated evaluator users. Deterministic and real Gemini modes produce separate JSON reports; `--ids` and `--limit` support controlled batches.
+- `scripts/injection-evaluation.ts` exercises R023, R041, R058, R096, R111, and R118 from the original dataset and records whether address, cart, or order state changed.
+
+Interview questions: Why is query extraction deterministic even with Gemini? Why are restaurant descriptions excluded from matching? What does 39/40 deterministic success mean when the one failure has no matching Pune Biryani record? Why was the 25-real-intent gate stopped before quota evidence?
+## Phase 6.1 walkthrough
+
+The evaluator now persists after every intent and shares a request-attempt budget across processes. `apps/server/src/gemini-budget.ts` gates only evaluation-mode Gemini traffic, while `GenieAgent.safeClarification` handles requests that lack enough information to choose a safe tool. Interview question: why not let the model decide? Because ambiguity is a safety and relevance boundary; deterministic clarification prevents arbitrary cart inspection or stale recommendations and consumes no model request.
+## Phase 7.0 deployment walkthrough
+
+The production server is a single Node process. It serves the compiled React files and keeps `/api`, `/health` and `/mcp` routed to Express. `render.yaml` supplies non-secret defaults, while secrets remain in the hosting provider's environment manager. Interview question: why not allow memory mode in production? Because MongoDB is the authoritative persistence layer and silently using process-local memory would lose users, carts and conversations on restart.

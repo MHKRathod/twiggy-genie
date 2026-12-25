@@ -1,0 +1,121 @@
+# Project Handoff
+
+**Last updated:** 2026-12-25 14:10 +05:30
+**Current phase:** Phase 7.1 GitHub publication preparation; publication blocked pending dataset-rights confirmation and owner approval.
+
+## Completed functionality
+
+- Deterministic Commerce API, Mongo persistence/transactions, authenticated official-SDK MCP endpoint, exact eight tools, safety policy, auth, cart, preview, approval, placement, tracking and cancellation.
+- Genie provider abstraction, deterministic provider, native Gemini function calling, bounded retries, token usage events, redacted context, and real MCP-client tool execution.
+- Responsive React workspace: signup/login, profile/allergens/budget/address, Genie chat/SSE tool trace, discovery cards from the supplied dataset, cart quantity/removal, exact preview, explicit placement, order history, cancellation, tracking timeline, and mobile layout.
+- Mongo conversation persistence hooks, profile-safe recommendations from order history, owner-scoped order history, and authenticated order lifecycle SSE.
+
+## Verified by actual testing
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build` passed.
+- `npm test -- --reporter=verbose`: **6 files, 30 tests passed**. New tests cover adversarial safety, relevance, ambiguity clarification, exact eval-token isolation, recommendation isolation and owner-only order SSE.
+- Real Gemini model discovery found 50 `generateContent` models; the real smoke passed search → cart → preview → explicit placement with four usage events.
+- Browser verification in deterministic mode passed signup, discovery, real dataset cards, cart add/quantity/budget error handling, exact preview, placement, order history, tracking SSE, mobile width 390px with no horizontal overflow, and clean reload console behavior.
+- Separate real-provider browser smoke passed with a fresh signup and Gemini-backed search; the deterministic 40-intent run and controlled real pilot are recorded separately.
+- Prior Atlas evidence remains valid: 19 assertions, zero duplicate orders, MCP Inspector discovery/invocation.
+- Atlas recovery verification now passes **19/19 assertions** with zero duplicate orders after the owner updated the current IP allowlist.
+- Real MongoDB backend restarted successfully in `mongodb` mode; `/health` returned HTTP 200 with 120 restaurants and 3,000 dishes.
+- Fresh browser signup and authenticated chat passed with a Jain Bengaluru profile and ₹500 budget. Gemini returned a Jain-safe ₹343 Idli Sambar recommendation; sanitized SSE evidence showed `provider: gemini` and `tool_started: search_restaurants`.
+- Conversation persistence was verified across a backend restart: the same conversation ID was rehydrated and a post-restart Gemini-backed follow-up successfully added the first dish to the Mongo-backed cart.
+- Browser runtime was verified at `http://localhost:5173/`; fresh real backend startup and browser smoke passed after Atlas recovery. The compiled production rehearsal is available at `http://localhost:3001/`. No mock fallback was enabled.
+- Query-aware search, six-record injection harness, 40-intent deterministic evaluator, and focused adversarial security matrix are implemented.
+- Phase 6.1 real evaluation completed: 40 unique first attempts, 31 passed, 9 failed, 0 blocked; six targeted ambiguity corrections passed; corrected unique-intent result 37/40.
+- Phase 6.1 real prompt-injection execution passed R023/R041/R058/R096/R111/R118: 6/6.
+- Evaluation request budget recorded 46 attempts, under the 250-attempt cap, with a 10-second gate and per-intent checkpoints.
+- Production rehearsal passed: compiled server served the SPA, `/health` returned HTTP 200 with MongoDB and 120/3,000 data, `/api/eval/token` returned only `token`, official SDK MCP discovery returned all eight tools, and a sanitized real Gemini/MCP SSE trace passed.
+- GitHub CLI 2.108.0 is installed. Authentication verified as `MHKRathod` after removing stale proxy variables; the CLI uses HTTPS and its Git credential helper.
+- Target repository check: `MHKRathod/twiggy-genie` does not currently exist. No remote or publication was created.
+- Targeted publication audit found zero credential hits in tracked files or history, `.env` remains ignored, and only the known unrelated local files are untracked.
+- Dataset-safe public release tooling is implemented: `npm run dataset:setup` verifies the organizer archive SHA-256, safely extracts it and validates 120 restaurants, 3,000 dishes and 40 intents; `npm run publication:prepare -- <empty-directory>` excludes the dataset, evaluation artifacts, environment files, editor settings and generated output from a fresh release workspace.
+- Temporary clean-public-release verification passed: 62 tracked files copied, zero dataset/evaluation/environment files before setup, verified dataset download/setup, and production build passed. The temporary workspace was removed.
+
+## Atlas verification status
+
+- The pre-repair outage was caused by the owner machine’s changed public IP missing from Atlas Network Access; the TLS/primary-selection errors stopped after the current IP became ACTIVE.
+- Atlas verification, real backend restart, HTTP 200 health, frontend connectivity and real Gemini/MCP browser chat are all verified for Phase 6.2.
+- Vite’s `/api` proxy correctly targets `http://localhost:3000`; both local servers are currently listening. No mock fallback was enabled.
+
+## Files created or modified
+
+- Modified `apps/web/src/main.tsx`, `apps/web/src/styles.css`, `apps/web/vite.config.ts`.
+- Modified `apps/server/src/app.ts`, `apps/server/src/store.ts`, `apps/server/src/mongo-persistence.ts`.
+- Added `tests/product-experience.test.ts`.
+- Updated `README.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `REQUIREMENTS_MATRIX.md`, `WALKTHROUGH_GUIDE.md`, `CHANGELOG.md`, `PROGRESS.md`, `PENDING_TASKS.md`, and this file.
+
+## Important architecture decisions
+
+- Genie remains an orchestrator; MCP/backend owns identity, prices, safety, confirmation, and order state.
+- Recommendations use persisted order history only to rank safe dishes; current profile diet/allergens always win.
+- Conversations persist to Mongo when Mongo mode is active; memory mode is process-local for deterministic tests.
+- Tracking uses owner-authenticated SSE polling of authoritative lifecycle state. No GPS or fabricated driver location is shown.
+- Mongo lifecycle cancellation and status transitions use conditional atomic updates so concurrent requests cannot overwrite a successful cancellation.
+- Chat SSE currently emits complete assistant messages, not token deltas; tool progress remains visible.
+
+## Commands executed and results
+
+- `npm run typecheck` — passed.
+- `npm run lint` — passed.
+- `npm run format:check` — passed.
+- `npm test -- --reporter=verbose` — 13/13 passed.
+- `npm run build` — passed for backend and frontend.
+- `npm run atlas:verify` — **19/19 passed**, zero duplicate orders, after the owner added the current IP to Atlas Network Access. The verification harness was corrected to cancel through the winning checkout instance.
+- Real backend restart check — same conversation ID survived restart; follow-up returned HTTP 200 and updated the Mongo-backed cart.
+- Runtime health — `GET http://localhost:3000/health` returned HTTP 200 with Mongo persistence and 120 restaurants/3,000 dishes.
+- Browser Gemini smoke — authenticated request returned a real restaurant-search response; post-restart follow-up returned a real cart mutation response.
+- `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build` — passed after the lifecycle fix.
+- Browser automation — desktop/mobile product journeys passed; no console errors on clean reload.
+- `npx vitest run tests/search-relevance.test.ts tests/security-adversarial.test.ts` — **15/15 passed**.
+- `npx tsx scripts/evaluate.ts --mode=deterministic` — **40 executed, 39 passed, 1 failed, 0 blocked**; failure is truthful no-Pune-Biryani data availability.
+- `npx tsx scripts/injection-evaluation.ts` — **6/6 passed** for R023/R041/R058/R096/R111/R118.
+- Real Gemini pilot — initial **2/3**, targeted generic-query correction rerun **1/1 passed**; provider-reported token evidence saved in `evaluation-results/`.
+
+## Known bugs and limitations
+
+- Natural-language cart language is still narrower than the full requested remove/replace/cheaper vocabulary; direct UI quantity/removal works safely through REST.
+- Preference memory is intentionally lightweight: order-history cuisine ranking, not a full personalization model.
+- Tracking SSE reflects current state and does not replay missed historical events; progression remains driven by the existing order simulator/status API.
+- Public deployment and public smoke remain pending. Focused adversarial, six-record injection, and deterministic 40-intent evaluation evidence is now present.
+- All 40 unique real-Gemini intents have now run; the corrected unique-intent result is 37/40. Three no-match failures are preserved for unavailable Delhi/Pune Biryani records.
+- The previous Atlas TLS alert was resolved after the owner updated the current public IP allowlist. No mock fallback was used.
+- Public dataset handling: redistribution permission was not found in the local archive README or official competition rules. The public-release path therefore downloads the organizer archive at build time instead of committing it; hosted download/use remains subject to organizer terms.
+
+## Requirement coverage
+
+| Group | Status                                                                 |
+| ----- | ---------------------------------------------------------------------- |
+| M1–M3 | Implemented; prior Atlas/MCP evidence retained                         |
+| M4    | Real first attempt 31/40; corrected unique-intent result 37/40; ambiguity regression passed |
+| M5    | Focused adversarial suite 9/9 and real six injection records 6/6 passed |
+| M6    | All 40 unique real intents executed; 37/40 corrected result; runtime gate passed |
+| G1    | Browser-verified responsive chat, SSE, and readable tool trace         |
+| G2    | Profile-safe order-history recommendations implemented locally         |
+| G3    | Owner-isolated order SSE and accessible lifecycle timeline implemented |
+
+## Git and deployment
+
+- Git: local `master`; latest Phase 7.0 preparation checkpoint is `c90e7d6` (`Prepare Phase 7 production deployment`). `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Deployment: not deployed; no public URL, publication, or paid resource created. Render Free Web Service is documented as the recommended zero-budget target, pending owner account/repository approval.
+
+## External dependencies and blockers
+
+- Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
+- Gemini quota evidence is owner-confirmed; Render account approval and Atlas outbound CIDR approval remain external dependencies. GitHub authentication is verified. The official competition rules require a repository and live link but do not establish redistribution permission for the supplied dataset; dataset publication therefore remains blocked pending owner/organizer confirmation. No secrets belong in this file.
+
+## Recommended next task
+
+Confirm whether the supplied dataset may be included in a public repository, then explicitly approve `https://github.com/MHKRathod/twiggy-genie` for public creation before publication.
+
+## Phase 6.1 evidence addendum
+
+- Commands: `npx tsx scripts/evaluate.ts --mode=real --batch-size=5 --output=evaluation-results/real-full.json --checkpoint=evaluation-results/real-checkpoint.json`; targeted real correction run for IDs 4, 11, 18, 25, 32, 39; `npx tsx scripts/injection-evaluation.ts --mode=real`; `npm run lint`; `npm run format:check`; `npm test -- --reporter=verbose`; `npm run build`; `npm run seed:check`; `npm audit --omit=dev --audit-level=high`; `npm run atlas:verify` twice.
+- Actual results: real first attempt 31/40, targeted correction 6/6, corrected unique result 37/40, real injection 6/6, full automated suite 30/30, and Atlas recovery 19/19 with HTTP 200 MongoDB health. Earlier TLS alert 80 / `ReplicaSetNoPrimary` is historical evidence.
+- Gemini budget: 46 outbound attempts recorded, 40 full-evaluation calls plus 6 real injection calls; hard cap 250; minimum interval 10 seconds; actual cost INR 0.
+- Eval-token contract: dedicated regression passed with HTTP 201, exact response keys `["token"]`, distinct fresh user IDs, supplied profile preservation, and empty isolated carts for both users.
+- Phase 6.2 runtime: real MongoDB backend started, health returned HTTP 200 with 120 restaurants and 3,000 dishes, Vite served on port 5173, and sanitized browser SSE showed `provider: gemini` with MCP `search_restaurants`; no mock fallback was used.
+- Phase 7.0 preparation: production static serving, fail-closed environment validation, graceful shutdown and chat rate limiting were implemented and locally rehearsed.
+- Failure analysis: ambiguity guard fixed model selection for “something nice” and context-free “make it two.” Intents 5, 15 and 29 remain truthful no-match failures because the original dataset has no Biryani records in Pune or Delhi.
