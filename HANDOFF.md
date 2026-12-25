@@ -1,7 +1,7 @@
 # Project Handoff
 
 **Last updated:** 2026-12-26 01:10 +05:30
-**Current phase:** Phase 9 bonus foundations; runtime commit `33e45b2` passed focused smoke and the latest public documentation head is `cd85410`.
+**Current phase:** Phase 9 bonus foundations; runtime commit `33e45b2` passed focused smoke and the latest public documentation head is `c987e39`.
 
 ## Phase 9 bonus foundations — current milestone
 
