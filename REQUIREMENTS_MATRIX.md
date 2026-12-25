@@ -8,7 +8,7 @@
 - **G3:** Public order tracking, cancellation, owner isolation and cross-user rejection passed.
 - **MCP:** Official SDK initialization over public HTTPS discovered exactly eight mandatory tools; unauthenticated initialization returned HTTP 401.
 - **Safety:** Jain/allergen/budget filtering, preview and explicit-confirmation enforcement passed publicly. No mock fallback or credential leakage observed.
-- **Release checkpoint:** Render runtime is live on `f08e6a9426ccf03411061dda943991566331913a`; latest public documentation head is `72ccbfc`; public health HTTP 200 with MongoDB and 120/3,000 dataset.
+- **Release checkpoint:** Render runtime is live on `f08e6a9426ccf03411061dda943991566331913a`; public `main` includes the acceptance documentation; public health HTTP 200 with MongoDB and 120/3,000 dataset.
 
 Statuses below reflect the latest audit evidence; external verification remains explicitly labeled.
 
