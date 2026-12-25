@@ -200,6 +200,14 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Repairs: safe clarification for vague cravings/incomplete budgets; `remove one` now preserves quantity one. Full quality gate passed **46/46 tests**, typecheck, lint, format and build.
 - Known evidence limitation: several extension failures reveal setup/context continuity weaknesses and remain recorded rather than hidden.
 - Next task: review failed catalogue rows, fix general context continuity, rerun affected and unseen real journeys within quota, then dataset-safe publish only after local acceptance.
+
+### Public rollout evidence
+
+- Dataset-safe public checkpoint: **0b73dcf**, Render Free/Oregon, Live.
+- Render build verified the organizer dataset (120 restaurants, 3,000 dishes, 40 intents), production build and MongoDB startup.
+- Public `/health`: HTTP 200, MongoDB persistence, 120 restaurants and 3,000 dishes.
+- Controlled public real-Gemini smoke: passed search → `add_to_cart` with tool evidence; no mock fallback observed.
+- Public broad catalogue acceptance remains unclaimed; local real coverage is 50 unique rows and 100 primary rows remain unexecuted.
 -
 ## Phase 10.1 final acceptance — 2026-12-26
 

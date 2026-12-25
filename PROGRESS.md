@@ -271,3 +271,5 @@ a
 - **Fixed:** vague craving and incomplete-budget clarification; quantity-one removal regression.
 - **Verified:** 46/46 tests, typecheck, lint, format check and production build.
 - **Remaining:** 100 catalogue rows are not executed in real mode; ten real continuous journeys were not achieved; extension context failures remain for general repair. Do not claim comprehensive acceptance or 150 real scenarios.
+
+- **Public:** Dataset-safe commit `0b73dcf` is Live on Render. Public build, MongoDB startup, `/health` HTTP 200 with 120/3,000 counts, and one controlled real-Gemini search → add-to-cart smoke passed.
