@@ -4,14 +4,14 @@
 
 ## Verdict
 
-**CONDITIONAL PASS.** The application is competition-ready from the verified engineering and deployment evidence. The competition form is not submitted automatically. The final repair checkpoint still requires one dataset-excluded publication and focused post-deploy smoke.
+**CONDITIONAL PASS.** The application is competition-ready from the verified engineering and deployment evidence. The competition form is not submitted automatically. Physical microphone hardware, Telugu coverage, genuine token-delta streaming and group ordering remain unverified/deferred.
 
 ## Public deployment evidence
 
 - Application: https://twiggy-genie-j7xc.onrender.com
 - MCP: https://twiggy-genie-j7xc.onrender.com/mcp
 - Render service: Free/Oregon, dashboard status Live.
-- Latest verified public runtime before final repair publication: `783fbed`.
+- Latest verified public source/runtime checkpoint: `2a0c1af` (Render auto-deploy succeeded; `783fbed` is retained only as the prior deployment record).
 - `/health`: HTTP 200, MongoDB persistence, 120 restaurants and 3,000 dishes.
 - `POST /api/eval/token`: HTTP 201, exact response keys `token`, fresh tokens distinct.
 - Unauthorized MCP initialization: HTTP 401.
@@ -38,6 +38,7 @@
 - Real Gemini local journey: provider `gemini`; typoed `i wnat biryani`; authenticated MCP search; add first result; set quantity to two.
 - Browser local desktop Discover: profile defaults Bengaluru/veg/₹500; quantity controls visible; clicking plus produced quantity 1 and sidebar Cart 1.
 - Browser mobile inspection: microphone icon visible and no horizontal overflow in the existing 390px check.
+- Post-deploy public smoke: `/health` HTTP 200 with MongoDB and 120/3,000 counts; evaluator token HTTP 201 with exact `token` response; unauthorized MCP HTTP 401; authenticated MCP discovery returned exactly eight tools; public chat HTTP 200 with `provider: gemini`, `search_restaurants` and no error.
 
 ## Evaluation and compliance
 
@@ -50,7 +51,6 @@
 
 ## Limitations
 
-- Final repair checkpoint requires post-publication Render smoke after auto-deploy.
 - Physical microphone hardware testing was not performed.
 - Telugu support, genuine token-delta streaming, secure group ordering and weather integration remain deferred.
 - Free Render instances may cold-start with delays.
