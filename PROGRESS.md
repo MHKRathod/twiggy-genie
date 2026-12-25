@@ -214,7 +214,7 @@ a
 - **Implemented:** Browser-native voice input/output in the React chat. Speech recognition places editable text into the composer and never sends or confirms automatically; speech synthesis is opt-in with stop controls and English/Hindi locale choices.
 - **Implemented:** General Hinglish normalization before intent extraction for common food, budget, diet, cart and quantity terms. The original user message remains persisted and all actions still pass through the authenticated eight-tool MCP boundary.
 - **Implemented:** `GET /api/suggestions` returns time-of-day recommendations from actual open, city-matched, profile-safe dataset records using the browser timezone, with Asia/Kolkata fallback.
-- **Verified:** Focused Phase 9 suite 5/5, full suite **40/40**, typecheck, lint, format check and production build passed. Real local MongoDB health returned HTTP 200 with 120 restaurants/3,000 dishes; browser signup and real Gemini dosa search passed.
+- **Verified:** Focused Phase 9 suite 4/4 (Phase 9 plus search relevance 12/12), full suite **40/40**, typecheck, lint, format check and production build passed. Real local MongoDB health returned HTTP 200 with 120 restaurants/3,000 dishes; browser signup and real Gemini dosa search passed.
 - **Fixed:** Vite development proxy used `localhost`, which resolved to IPv6 `::1` while the backend listened on IPv4. It now targets `127.0.0.1`; browser signup/chat recovered. Mobile 390px smoke reported no horizontal overflow.
 - **Deferred:** Secure group ordering and genuine token-delta streaming remain deferred; current SSE complete assistant messages and tool progress remain accurate and safe.
 
