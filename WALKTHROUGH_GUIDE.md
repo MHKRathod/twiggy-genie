@@ -95,3 +95,9 @@ The evaluator now persists after every intent and shares a request-attempt budge
 ## Phase 7.0 deployment walkthrough
 
 The production server is a single Node process. It serves the compiled React files and keeps `/api`, `/health` and `/mcp` routed to Express. `render.yaml` supplies non-secret defaults, while secrets remain in the hosting provider's environment manager. Interview question: why not allow memory mode in production? Because MongoDB is the authoritative persistence layer and silently using process-local memory would lose users, carts and conversations on restart.
+
+## Phase 7.2.2 public acceptance walkthrough
+
+`apps/server/src/mcp.ts` now awaits `store.persistence.persistCart` after a successful MCP cart mutation. This matters because the preview response can be produced from the process cache, but MongoDB atomic checkout independently validates the cart snapshot. The public deployment exposed this difference as `STALE_CONFIRMATION`; the regression test proves the persistence hook runs before the MCP tool returns.
+
+Interview questions: Why does checkout re-read MongoDB instead of trusting the model/tool response? How can a successful cart response become stale? Why is awaiting persistence safer than adding a retry at checkout? What evidence proves the public Gemini flow used the real provider rather than the deterministic provider?

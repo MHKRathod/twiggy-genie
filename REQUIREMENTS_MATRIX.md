@@ -1,5 +1,15 @@
 # Requirements Traceability Matrix
 
+## Phase 7.2.2 public deployment evidence
+
+- **M1–M6:** Existing local and evaluation evidence retained; public runtime now verified on Render.
+- **G1:** Public frontend HTTP 200; public SSE chat and order-tracking stream returned HTTP 200 with data.
+- **G2:** Public signup/profile persistence and Mongo-backed conversation continuity were exercised; real Gemini chat used authenticated profile constraints.
+- **G3:** Public order tracking, cancellation, owner isolation and cross-user rejection passed.
+- **MCP:** Official SDK initialization over public HTTPS discovered exactly eight mandatory tools; unauthenticated initialization returned HTTP 401.
+- **Safety:** Jain/allergen/budget filtering, preview and explicit-confirmation enforcement passed publicly. No mock fallback or credential leakage observed.
+- **Release checkpoint:** Render live on `ebdb824f6d518baf3158422190f2b2b420133acb`; public health HTTP 200 with MongoDB and 120/3,000 dataset.
+
 Statuses below reflect the latest audit evidence; external verification remains explicitly labeled.
 
 | ID / scoring           | Component               | Acceptance criteria                                                                                                               | Planned tests                                                      | Deployment evidence                                       | Status                                                                                |

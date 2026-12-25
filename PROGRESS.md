@@ -186,6 +186,14 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Render verification after the EXDEV fix reached dataset installation successfully, then failed at TypeScript because production-mode `npm ci` omitted devDependencies. Updated `render.yaml` and deployment instructions to use `npm ci --include=dev`.
 - Fresh dataset-excluded publication verification passed after the build-command correction: dataset absent before setup, verified 120/3,000/40 installation, production build passed, and temporary workspace cleanup completed.
 - Public clean release `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70` was pushed to `main`; Render auto-deploy confirmed Node 22.12.0, dataset installation and build completion.
-- Render runtime remains blocked externally: startup reached MongoDB but failed with `ReplicaSetNoPrimary` and TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` for the Atlas hosts, then exited before opening a port. Atlas Network Access must include the approved Render Oregon shared outbound CIDRs; TLS must remain enabled.
-- Current checkpoint: local `a9ff5ff3237ac359edfddf0bc113f3ab05d19c54`; public `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70`. No credentials or dataset files were published.
+- Historical Render runtime blocker: startup reached MongoDB but failed with `ReplicaSetNoPrimary` and TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` before Atlas egress approval. This was resolved by the owner-approved Oregon CIDRs; TLS remains enabled.
+- Current checkpoint before public acceptance: local `a9ff5ff`; public `afe1a23`; superseded by the Phase 7.2.2 checkpoint below.
+
+## Phase 7.2.2 — Public deployment acceptance
+
+- Render is live at `https://twiggy-genie-j7xc.onrender.com` on Free/Oregon, public commit `ebdb824`. `/health` returned HTTP 200 with MongoDB persistence and dataset counts 120/3,000; frontend returned HTTP 200.
+- Signup/login/profile, exact evaluator-token keys, distinct fresh users and isolated carts passed. Official MCP SDK initialization over HTTPS discovered exactly eight tools; unauthorized initialization returned 401.
+- Public Jain/allergen/budget filtering, safe cart addition, budget rejection, preview, explicit-consent rejection, placement, tracking, cancellation, cross-user rejection and order SSE HTTP 200 passed.
+- Controlled public real Gemini flow passed four turns: search → cart → preview → explicit placement. Provider events identified `gemini`; the test order was cancelled afterward and no mock fallback or credential leakage was observed.
+- Fixed MCP `add_to_cart` to await Mongo persistence before returning. Targeted MCP regression 4/4, typecheck, lint, format and production build passed.
 a

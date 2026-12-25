@@ -129,3 +129,9 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added production `npm start`, dynamic host/port binding, SPA serving, graceful shutdown, production fail-closed validation and chat rate limiting.
 - Added `render.yaml` and `DEPLOYMENT_GUIDE.md` for the zero-budget Render deployment candidate.
 - Rehearsed compiled production server, health, eval-token, MCP discovery and real Gemini/MCP SSE interaction locally.
+
+## 2026-12-25 — Phase 7.2.2 public deployment acceptance
+
+- Accepted the live Render deployment at `https://twiggy-genie-j7xc.onrender.com` with MongoDB health, dataset counts, authentication, evaluator isolation, MCP discovery and safety evidence.
+- Fixed MCP `add_to_cart` to await Mongo persistence, preventing a stale Mongo checkout snapshot after a successful cart mutation.
+- Verified public real Gemini search → cart → preview → explicit placement, tracking, cancellation, cross-user isolation and order SSE. Test order was cancelled after verification.

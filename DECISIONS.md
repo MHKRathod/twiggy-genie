@@ -104,3 +104,8 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Select Render Free Web Service for the first public deployment candidate because it supports the existing Node/Express process, public HTTPS/TLS, Git-based deploys, dynamic ports and long-lived HTTP/SSE/MCP handling under one origin. Vercel Functions are not selected for the combined service because their Hobby duration cap is unsuitable for this long-running server; Fly.io is not selected under the strict zero-budget/card constraint.
 - Keep MongoDB Atlas external and persistent. Do not use Render local storage or a second database service. Shared Render outbound CIDRs require explicit owner approval before Atlas changes.
 - Add production fail-closed checks and same-service SPA serving without changing the eight-tool MCP contract or provider safety boundary.
+
+## Phase 7.2.2 public acceptance decision
+
+- **MCP cart persistence:** `add_to_cart` must await the shared persistence hook before returning success. The public Mongo deployment proved why: preview reads the current process state, while atomic checkout revalidates Mongo state. Returning early created a false-success/stale-checkout boundary. The fix preserves the eight-tool contract and adds regression coverage; trusting in-memory state was rejected.
+- **Render Atlas access:** use only the owner-approved Oregon shared CIDRs `74.220.48.0/24` and `74.220.56.0/24`; keep TLS and credentials unchanged. Dedicated egress was rejected because it violates the zero-budget constraint.

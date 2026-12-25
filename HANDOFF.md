@@ -1,7 +1,18 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 23:25 +05:30
-**Current phase:** Phase 7.2.1 Render build repair; dataset/build fixes verified, Render startup is blocked by Atlas egress allowlisting.
+**Last updated:** 2026-12-25 23:55 +05:30
+**Current phase:** Phase 7.2.2 public deployment acceptance; Render is live on the corrected MCP persistence build.
+
+## Phase 7.2.2 public acceptance
+
+- Public service: `https://twiggy-genie-j7xc.onrender.com`; public MCP: `https://twiggy-genie-j7xc.onrender.com/mcp`; Render Oregon Free instance is live on public commit `ebdb824f6d518baf3158422190f2b2b420133acb`.
+- Public `GET /health`: HTTP 200, `persistence: mongodb`, dataset counts 120 restaurants and 3,000 dishes. Frontend `/`: HTTP 200.
+- Exact `POST /api/eval/token`: HTTP 201 with only the `token` key; two fresh users received distinct tokens and isolated profiles/carts. Signup/login/profile persistence: HTTP 201/200/200.
+- Official MCP SDK: initialization succeeded; exactly eight mandatory tools discovered. Missing bearer MCP initialization returned HTTP 401.
+- Safety: Jain Bengaluru search returned eight safe results; representative dish price was ₹343, Jain-compatible and allergen-free. Budget rejection passed. Explicit placement without consent was rejected; explicit placement succeeded after preview.
+- Order lifecycle: owner tracking, cross-user `ORDER_NOT_FOUND`, cancellation and authenticated order SSE HTTP 200 all passed.
+- Real Gemini public flow: four turns passed with provider `gemini`: search, add first dish, preview, and explicit placement. The test order was cancelled after verification. No mock fallback or credential leakage was observed.
+- Regression fix: MCP `add_to_cart` now awaits `persistCart`; targeted MCP suite is 4/4, typecheck, lint, format and production build pass. This fixed the public `STALE_CONFIRMATION` caused by Mongo lagging behind the in-memory MCP cart.
 
 ## Completed functionality
 
@@ -85,7 +96,7 @@
 - Natural-language cart language is still narrower than the full requested remove/replace/cheaper vocabulary; direct UI quantity/removal works safely through REST.
 - Preference memory is intentionally lightweight: order-history cuisine ranking, not a full personalization model.
 - Tracking SSE reflects current state and does not replay missed historical events; progression remains driven by the existing order simulator/status API.
-- Public deployment and public smoke remain pending. Focused adversarial, six-record injection, and deterministic 40-intent evaluation evidence is now present.
+- Historical before Atlas recovery: public deployment and public smoke were pending. Phase 7.2.2 public acceptance is recorded above.
 - All 40 unique real-Gemini intents have now run; the corrected unique-intent result is 37/40. Three no-match failures are preserved for unavailable Delhi/Pune Biryani records.
 - The previous Atlas TLS alert was resolved after the owner updated the current public IP allowlist. No mock fallback was used.
 - Public dataset handling: redistribution permission was not found in the local archive README or official competition rules. The public-release path therefore downloads the organizer archive at build time instead of committing it; hosted download/use remains subject to organizer terms.
@@ -104,8 +115,8 @@
 
 ## Git and deployment
 
-- Git: local `master`; latest local checkpoint is `ea663a8faf1334df23872991020ca12b387add4c`. Public release history is separate on GitHub `main` at `46f10eb107785b227b9c3f143836bfc5dde90454`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
-- Deployment: Render Free Web Service exists in Oregon/Free at `https://twiggy-genie-j7xc.onrender.com`. The EXDEV dataset failure and omitted-devDependencies build failure are fixed; startup then failed on MongoDB TLS/Atlas access before the port bound. No credentials, billing or paid resource changes were made.
+- Git: local `master`; latest local checkpoint is `96645c2c7cad4893c382bbb4ce1f700957e3c392`. Public release history is separate on GitHub `main` at `ebdb824f6d518baf3158422190f2b2b420133acb`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Deployment: Render Free Web Service is live in Oregon at `https://twiggy-genie-j7xc.onrender.com` on `ebdb824`; public acceptance passed. No credentials, billing or paid resource changes were made.
 
 ## External dependencies and blockers
 
@@ -121,7 +132,7 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Fresh dataset-excluded publication verification passed after the build-command fix: no dataset before setup, `npm ci --include=dev`, verified dataset installation (120 restaurants, 3,000 dishes, 40 intents), production build, and temporary-workspace cleanup.
 - Public clean release commit `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70` was pushed to `main`; Render auto-deploy used that commit. Render logs confirm Node `22.12.0`, verified dataset installation, and completed production build.
 - Render startup failed externally with `ReplicaSetNoPrimary` and TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` from the Atlas hosts, followed by no open port and process exit status 1. This does not justify weakening TLS or changing credentials.
-- Current checkpoint: local `a9ff5ff3237ac359edfddf0bc113f3ab05d19c54`; public `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70`. Local unrelated `.vscode/settings.json` and `evaluation-results/one.json` remain unstaged.
+- Current checkpoint at the prior repair stage: local `a9ff5ff`, public `afe1a23`; superseded by the Phase 7.2.2 checkpoints above.
 
 ## Phase 6.1 evidence addendum
 

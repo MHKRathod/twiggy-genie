@@ -117,3 +117,11 @@ Use Render's dashboard rollback to the last known-good deploy. Do not alter Atla
 The public Render service is `https://twiggy-genie-j7xc.onrender.com` in Oregon on the Free instance. Destination-side dataset staging resolved the original `EXDEV` failure. The follow-up build issue caused by `NODE_ENV=production` omitting development type dependencies was resolved by using `npm ci --include=dev`; Render confirmed dataset installation and production build on public commit `afe1a23`.
 
 The current startup blocker is external Atlas access. Render logs show `ReplicaSetNoPrimary` and TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` for the Atlas hosts, followed by process exit before a port was opened. Obtain the exact shared Oregon outbound CIDRs from Render and add only those approved ranges to Atlas Network Access. Do not disable TLS, use `0.0.0.0/0`, or alter credentials. After approval, restart/allow auto-deploy and run the smoke checklist above.
+
+## Phase 7.2.2 acceptance result
+
+Atlas Network Access now includes the approved Render Oregon ranges `74.220.48.0/24` and `74.220.56.0/24`. The service is live at `https://twiggy-genie-j7xc.onrender.com` on public commit `ebdb824`.
+
+Verified publicly: frontend HTTP 200; `/health` HTTP 200 with MongoDB and 120/3,000 dataset counts; signup/login/profile; exact eval-token response and fresh-user isolation; official SDK MCP initialization with exactly eight tools; unauthorized MCP rejection; Jain/allergen/budget enforcement; preview and explicit confirmation; tracking, cancellation, cross-user isolation and order SSE; and a controlled four-turn real Gemini flow through search, cart, preview and placement. No secrets or mock fallback were observed.
+
+The public deployment uncovered and fixed one production-only defect: MCP `add_to_cart` returned before awaiting Mongo cart persistence, allowing checkout’s atomic Mongo validation to see a stale cart. The fix is in `ebdb824` and covered by the MCP persistence regression test.
