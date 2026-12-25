@@ -148,3 +148,5 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Completed:** 50 unique real-Gemini rows (47 first-attempt passes), plus a 10-row extension; request budget recorded at 161/250 and INR 0.
 - **Completed:** 46/46 full automated tests, typecheck, lint, format and build.
 - **Pending:** 100 primary rows still need real-Gemini execution; ten real multi-turn journeys were not achieved; four extension context failures require general repair. Do not call the catalogue comprehensive.
+
+- **Public rollout:** `0b73dcf` is Live; public health and one controlled real-Gemini search → add-to-cart smoke passed. Broad public catalogue execution remains pending.

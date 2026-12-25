@@ -88,3 +88,10 @@ The reusable runner is [scripts/customer-catalogue-evaluate.ts](./scripts/custom
 ### Final local quality gate
 
 **46/46 automated tests across 11 files**, typecheck, lint, format check and production build passed. This milestone does not claim 150 real scenarios, 40/40, or comprehensive conversational acceptance.
+
+### Public deployment evidence
+
+- Dataset-safe public commit **0b73dcf** deployed successfully to Render Free/Oregon.
+- Public build logs show verified dataset installation (120 restaurants, 3,000 dishes, 40 intents), production build success, MongoDB startup and Live status.
+- Public `/health` returned HTTP 200 with MongoDB persistence and 120/3,000 counts.
+- One controlled public real-Gemini journey passed with tools `search_restaurants` then `add_to_cart`; no mock fallback was observed. This is focused smoke evidence, not broad public catalogue acceptance.
