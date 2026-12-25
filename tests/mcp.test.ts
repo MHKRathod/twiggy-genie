@@ -69,6 +69,34 @@ describe("MCP Streamable HTTP", () => {
     await client.close();
   });
 
+  it("persists MCP cart mutations before returning success", async () => {
+    const store = new MemoryStore(loadDataset());
+    const persistedCarts: Array<{ version: number; items: unknown[] }> = [];
+    store.persistence = {
+      persistCart: async (cart) => {
+        persistedCarts.push(structuredClone({ version: cart.version, items: cart.items }));
+      },
+    };
+    const app = createApp(store);
+    attachMcp(app, store);
+    const server = app.listen(0);
+    servers.push(server);
+    await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("Test server did not bind to a port");
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+    const evalToken = await request(app).post("/api/eval/token").send({ diet: "veg", allergens: [], city: "Bengaluru" }).expect(201);
+    const transport = new StreamableHTTPClientTransport(new URL(`${baseUrl}/mcp`), {
+      requestInit: { headers: { Authorization: `Bearer ${evalToken.body.token}` } },
+    });
+    const client = new Client({ name: "mcp-persistence-test", version: "1.0.0" });
+    await client.connect(transport);
+    const added = await client.callTool({ name: "add_to_cart", arguments: { dishId: "D0001", quantity: 1 } });
+    expect(added.isError).not.toBe(true);
+    expect(persistedCarts.at(-1)).toMatchObject({ version: 1, items: [{ dishId: "D0001", quantity: 1 }] });
+    await client.close();
+  });
+
   it("rejects missing and invalid bearer tokens before MCP initialization", async () => {
     const store = new MemoryStore(loadDataset());
     const app = createApp(store);

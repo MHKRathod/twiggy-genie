@@ -143,6 +143,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
       const budgetResult = checkBudget(profile, cartTotal(cart), cart.budgetOverride);
       if (!budgetResult.ok) return failure(budgetResult.code, budgetResult.message, budgetResult.details);
       store.saveCart(cart);
+      await store.persistence?.persistCart?.(cart);
       return result({ cart: cartView(store, profile, cart) });
     },
   );
