@@ -1093,9 +1093,11 @@ function AppShell({ token, onLogout }: { token: string; onLogout: () => void }) 
       })
       .catch(() => undefined);
   useEffect(() => {
-    void api<{ user: User }>("/api/profile", token).then((value) => setUser(value.user));
+    void api<{ user: User }>("/api/profile", token)
+      .then((value) => setUser(value.user))
+      .catch(() => onLogout());
     refreshCart();
-  }, []);
+  }, [token]);
   const titles: Record<Tab, string> = { genie: "Genie", discover: "Discover", cart: "Cart", orders: "Orders", profile: "Profile" };
   if (!user) return <div className="loading-screen">Loading your profile…</div>;
   return (

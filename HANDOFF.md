@@ -220,6 +220,7 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - **Safety evidence:** separate Bengaluru/₹1,000 biryani request returned a truthful no-match and did not add an unrelated item. No mock fallback or secret/token values were retained.
 - **Remaining:** broad 150-scenario execution, full 40-intent rerun, physical microphone, Telugu, genuine token-delta streaming, group ordering and manual competition submission.
 - **Latest checkpoints:** local documentation checkpoint `58bf4a1`; public documentation checkpoint is being finalized from `d6324fe`.
+- **Additional repair:** expired profile tokens now clear the session and return to the sign-in screen instead of leaving the shell indefinitely on profile loading. Full 45/45 suite, typecheck, lint, format and production build passed after this repair.
 
 - **Status:** Local implementation and focused acceptance passed; public deployment is pending this checkpoint.
 - **Catalogue:** 150 customer scenarios across 50 categories created in `CUSTOMER_CONVERSATION_TEST_MATRIX.md`.
