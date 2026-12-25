@@ -55,7 +55,8 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - Remaining: owner confirmation of account-specific free quota before 25+ real intents, public deployment/smoke, final submission checklist, and bonus features.
 ## Phase 6.1 remaining tasks
 
-- **Atlas release blocker:** owner must inspect Atlas cluster health, Network Access current IP and any network/TLS inspection affecting MongoDB TLS. Re-run `npm run atlas:verify` only after that external check; do not disable TLS.
+- **Atlas recovery:** resolved by owner IP allowlist update; `npm run atlas:verify` now passes 19/19 with zero duplicate orders.
+- **Runtime release gate:** restart the real MongoDB/Gemini backend and verify `/health` HTTP 200 plus one authenticated browser chat.
 - **Release readiness:** keep Phase 7 blocked until MongoDB verification passes again in real mode.
 - **Evaluation:** all 40 unique real intents are executed. Preserve the three truthful no-match cases for unavailable Delhi/Pune Biryani records; do not alter supplied data or expectations to manufacture passes.
 - **Deployment/submission:** not started and still requires explicit owner approval.

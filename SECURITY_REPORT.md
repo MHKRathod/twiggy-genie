@@ -27,5 +27,5 @@ See `evaluation-results/injection-real.json`: six original records, six passed t
 ## Residual risks
 
 - The corrected real run reached 37/40 unique intents; three failures are truthful dataset no-match cases for unavailable Delhi/Pune Biryani records.
-- Atlas TLS handshake verification is currently blocked externally; no TLS weakening or memory fallback was used.
+- Atlas verification has recovered with 19/19 checks and zero duplicate orders after the current IP allowlist update. Fresh MongoDB backend startup remains to be rechecked.
 - Public deployment, remote MCP inspection, and production observability remain outside this phase.

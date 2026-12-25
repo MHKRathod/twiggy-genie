@@ -1,7 +1,7 @@
 # Project Handoff
 
 **Last updated:** 2026-12-25 13:21 +05:30
-**Current phase:** Phase 6.2 Atlas recovery and final release-readiness audit; conditional pass with current Atlas TLS blocker. Phase 7 not started.
+**Current phase:** Phase 6.2 Atlas recovery and final release-readiness audit; Atlas verification recovered. Backend restart/health gate remains next. Phase 7 not started.
 
 ## Completed functionality
 
@@ -18,9 +18,9 @@
 - Browser verification in deterministic mode passed signup, discovery, real dataset cards, cart add/quantity/budget error handling, exact preview, placement, order history, tracking SSE, mobile width 390px with no horizontal overflow, and clean reload console behavior.
 - Separate real-provider browser smoke passed with a fresh signup and Gemini-backed search; the deterministic 40-intent run and controlled real pilot are recorded separately.
 - Prior Atlas evidence remains valid: 19 assertions, zero duplicate orders, MCP Inspector discovery/invocation.
-- Prior Atlas evidence remains **19/19 assertions** with zero duplicate orders after the earlier IP allowlist correction. The current Phase 6.1 retry failed before assertions with a TLS handshake alert across all three shard hosts.
+- Atlas recovery verification now passes **19/19 assertions** with zero duplicate orders after the owner updated the current IP allowlist.
 - Conversation persistence was verified across a backend restart: the same conversation ID was rehydrated and a post-restart Gemini-backed follow-up successfully added the first dish to the Mongo-backed cart.
-- Prior browser runtime evidence is available at `http://localhost:5173/`; current Phase 6.2 startup is blocked before listening because Atlas TLS negotiation fails. No mock fallback was enabled.
+- Prior browser runtime evidence is available at `http://localhost:5173/`; fresh real backend startup and browser smoke remain pending after Atlas recovery. No mock fallback was enabled.
 - Query-aware search, six-record injection harness, 40-intent deterministic evaluator, and focused adversarial security matrix are implemented.
 - Phase 6.1 real evaluation completed: 40 unique first attempts, 31 passed, 9 failed, 0 blocked; six targeted ambiguity corrections passed; corrected unique-intent result 37/40.
 - Phase 6.1 real prompt-injection execution passed R023/R041/R058/R096/R111/R118: 6/6.
@@ -29,7 +29,7 @@
 ## Atlas verification status
 
 - The pre-repair outage was caused by the owner machine’s changed public IP missing from Atlas Network Access; the TLS/primary-selection errors stopped after the current IP became ACTIVE.
-- Prior real-mode startup and `/health` HTTP 200 evidence remains valid, but the current Phase 6.2 retry fails before startup with Atlas TLS alert 80 / `ReplicaSetNoPrimary`.
+- Atlas verification now passes 19/19 checks with zero duplicate orders. A fresh real backend restart and `/health` check remain next.
 - Vite’s `/api` proxy correctly targets `http://localhost:3000`; both local servers are currently listening. No mock fallback was enabled.
 
 ## Files created or modified
@@ -73,7 +73,7 @@
 - Tracking SSE reflects current state and does not replay missed historical events; progression remains driven by the existing order simulator/status API.
 - Public deployment and public smoke remain pending. Focused adversarial, six-record injection, and deterministic 40-intent evaluation evidence is now present.
 - All 40 unique real-Gemini intents have now run; the corrected unique-intent result is 37/40. Three no-match failures are preserved for unavailable Delhi/Pune Biryani records.
-- Atlas verification now fails with repeated TLS alert 80 / ReplicaSetNoPrimary across all three shard hosts; DNS and TCP 27017 remain reachable. The backend refuses to start in MongoDB mode and no memory fallback was used.
+- The previous Atlas TLS alert was resolved after the owner updated the current public IP allowlist. Fresh backend startup and `/health` verification remain to be confirmed.
 
 ## Requirement coverage
 
@@ -95,11 +95,11 @@
 ## External dependencies and blockers
 
 - Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
-- Gemini quota evidence is now owner-confirmed; hosting approval and deployment credentials remain external dependencies. Atlas TLS/cluster handshake verification is the current release blocker. No secrets belong in this file.
+- Gemini quota evidence is owner-confirmed; hosting approval and deployment credentials remain external dependencies. Fresh backend startup/health is the current release-readiness check. No secrets belong in this file.
 
 ## Recommended next task
 
-Resolve the Atlas TLS handshake blocker, rerun `npm run atlas:verify`, then repeat real MongoDB health and persistence checks before considering Phase 7.
+Restart the real MongoDB/Gemini backend, verify `/health` HTTP 200, then repeat the authenticated browser smoke before considering Phase 7.
 
 ## Phase 6.1 evidence addendum
 
