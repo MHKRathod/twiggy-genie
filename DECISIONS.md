@@ -130,3 +130,9 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Persist a bounded structured result set with IDs, prices and display order so follow-ups use authoritative results rather than stale single-item state.
 - A remove request with quantity decrements units; omission retains legacy whole-line removal, preserving all eight MCP tools.
 - Hide raw restaurant descriptions in customer cards because catalogue text is untrusted and may contain prompt injection.
+-
+## 2026-12-26 — Phase 10.1 final acceptance decisions
+
+- Discover cart replacement requires an explicit UI choice and a server-side `replaceCart` flag. Automatic replacement was rejected because it could silently discard a user’s cart.
+- Profile coordinates more than 50 km from the selected city are treated as stale. The city center is used as a transparent reference; no travel distance is fabricated.
+- Fresh order-history questions reuse the existing authenticated `track_order` tool with optional order ID and latest-owned-order lookup rather than adding a ninth tool.

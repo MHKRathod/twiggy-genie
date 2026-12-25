@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 9 bonus foundations are deployed on public commit `33e45b2` after dataset-excluded publication and focused public smoke. Verification includes **40 automated tests**, browser-native voice controls, Hinglish search/cart normalization, time-aware safe suggestions, MCP natural cart mutations, automatic order lifecycle progression through `DELIVERED`, MongoDB production health, and real Gemini browser search/add/clear with no mock fallback. Historical evaluation evidence remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made.
+Phase 10.1 final acceptance is deployed on public commit `783fbed` after dataset-excluded publication. Verification includes **43 automated tests**, browser-native voice controls, typo-tolerant search, structured conversational follow-ups, Discover quantity controls, explicit cross-restaurant replacement, automatic lifecycle progression, MongoDB production health, and controlled real Gemini search/cart journeys with no mock fallback. Historical evaluation evidence remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made.
 
 ## Dataset evidence
 
@@ -32,6 +32,17 @@ Real mode loads the existing private `.env`, refuses mock fallback, and must onl
 ## Deployment preparation
 
 See `DEPLOYMENT_GUIDE.md` and `render.yaml` for the zero-budget Render Web Service configuration. GitHub publication and focused Phase 9 public acceptance are complete on the existing Render Free/Oregon service. No billing or paid service is required.
+
+## AI usage log
+
+- Gemini is used as a bounded semantic planner for food search, cart mutations and conversational follow-ups.
+- Deterministic backend policy and authenticated MCP tools remain authoritative for identity, diet, allergens, budgets, prices, confirmations and orders.
+- Production mode fails closed if Gemini is unavailable; it never silently switches to the deterministic provider.
+- Free-tier operation is maintained at INR 0; no paid APIs or billing are required.
+
+## Final acceptance
+
+See `FINAL_ACCEPTANCE.md` for the Phase 10.1 evidence, deployed checkpoint, limitations and submission-readiness verdict.
 ### Phase 6.1 evaluation status
 
 The real Gemini run completed 40 unique first attempts (31 passed, 9 failed, 0 blocked). After a backend ambiguity correction, 37/40 unique intents passed; the three remaining failures are truthful no-match cases for unavailable Delhi/Pune Biryani records. Six real prompt-injection cases passed. Evaluation is resumable and quota-gated at 250 attempts with a 10-second interval. Atlas recovery subsequently passed 19/19 checks and the real MongoDB/Gemini browser smoke; no fallback or TLS weakening is used.

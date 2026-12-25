@@ -1,0 +1,63 @@
+# Twiggy Genie — Phase 10.1 Final Acceptance
+
+**Date:** 2026-12-26
+
+## Verdict
+
+**CONDITIONAL PASS.** The application is competition-ready from the verified engineering and deployment evidence. The competition form is not submitted automatically. The final repair checkpoint still requires one dataset-excluded publication and focused post-deploy smoke.
+
+## Public deployment evidence
+
+- Application: https://twiggy-genie-j7xc.onrender.com
+- MCP: https://twiggy-genie-j7xc.onrender.com/mcp
+- Render service: Free/Oregon, dashboard status Live.
+- Latest verified public runtime before final repair publication: `783fbed`.
+- `/health`: HTTP 200, MongoDB persistence, 120 restaurants and 3,000 dishes.
+- `POST /api/eval/token`: HTTP 201, exact response keys `token`, fresh tokens distinct.
+- Unauthorized MCP initialization: HTTP 401.
+- Authenticated MCP initialization: HTTP 200; `tools/list`: exactly eight names: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`.
+
+## Implemented repairs
+
+- Discover minus/current/plus controls use server-authoritative cart state and update the sidebar count.
+- Cross-restaurant cart conflicts explain the issue and require an explicit “Replace cart and add” choice.
+- Stale profile coordinates more than 50 km from the selected city fall back to the city reference for ETA calculation.
+- Fresh-conversation tracking and order-history questions can resolve the authenticated user’s latest order through `track_order`.
+- Catalogue-aware typo tolerance, structured result-set follow-ups and natural cart mutation behavior remain enabled.
+- Voice controls use recognizable SVG microphone/speaker icons, editable speech drafts, denial handling and no automatic order confirmation.
+- INR output was audited in browser rendering and source; no remaining tracked mojibake currency literal was found in the repaired paths.
+
+## Actual verification
+
+- `npm test`: **43/43 tests, 11 files passed**.
+- `npm run typecheck`: passed.
+- `npm run lint`: passed.
+- `npm run format:check`: passed.
+- `npm run build`: passed.
+- Real MongoDB local health: HTTP 200, 120/3,000 dataset counts.
+- Real Gemini local journey: provider `gemini`; typoed `i wnat biryani`; authenticated MCP search; add first result; set quantity to two.
+- Browser local desktop Discover: profile defaults Bengaluru/veg/₹500; quantity controls visible; clicking plus produced quantity 1 and sidebar Cart 1.
+- Browser mobile inspection: microphone icon visible and no horizontal overflow in the existing 390px check.
+
+## Evaluation and compliance
+
+- Historical real evaluation: 31/40 first attempt, 37/40 corrected unique intents. No 40/40 claim is made.
+- Six prompt-injection records: 6/6 historical pass evidence retained.
+- Dataset remains excluded from the public repository and is downloaded through the pinned, validated setup script.
+- No credentials, tokens, raw evaluation users or local editor settings were published.
+- AI budget remains INR 0; no billing or paid fallback was enabled.
+- The eight-tool MCP contract is preserved.
+
+## Limitations
+
+- Final repair checkpoint requires post-publication Render smoke after auto-deploy.
+- Physical microphone hardware testing was not performed.
+- Telugu support, genuine token-delta streaming, secure group ordering and weather integration remain deferred.
+- Free Render instances may cold-start with delays.
+
+## Submission links
+
+- Public repository: https://github.com/MHKRathod/twiggy-genie
+- Public application: https://twiggy-genie-j7xc.onrender.com
+- Public MCP: https://twiggy-genie-j7xc.onrender.com/mcp
+- Submission form: intentionally not submitted by automation.

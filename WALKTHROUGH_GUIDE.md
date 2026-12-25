@@ -135,3 +135,11 @@ Interview questions: Why preserve eight tools instead of adding remove/replace t
 The search module tolerates small catalog term typos while safety words remain deterministic. Genie stores a bounded list of latest safe results with IDs and prices, so “show the cheapest” uses actual prior results. The eight-tool MCP surface is unchanged; remove-with-quantity decrements a line and omission preserves whole-line removal. Discover uses the authenticated profile and does not render raw catalogue descriptions.
 
 Interview questions: Why is fuzzy matching not used for allergens? How are model prices prevented from becoming authoritative? How does an old MCP client retain compatible removal behavior?
+-
+## Phase 10.1 final acceptance walkthrough
+
+Discover reads the authenticated cart after every mutation, so minus/current/plus controls and the sidebar count reflect the same server-authoritative state. If a new dish belongs to another restaurant, the user must explicitly choose whether to replace the cart; the server still recomputes safety, prices and budget.
+
+ETA uses the user’s coordinates only when they are consistent with the selected city. Stale coordinates are ignored in favor of the city reference. A fresh “where is my order?” request uses the authenticated latest order through the existing tracking tool without exposing another user’s history.
+
+Interview questions: Why is cart replacement explicit? How is a stale address detected? Why can `track_order` safely omit an order ID? What proves the browser sidebar and Discover use the same cart?

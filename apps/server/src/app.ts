@@ -457,7 +457,11 @@ export function createApp(store = new MemoryStore(loadDataset())) {
     catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
-      const input = parseOrBad(cartItemSchema.extend({ budget: z.number().int().positive().max(100000).optional() }), req.body, res);
+      const input = parseOrBad(
+        cartItemSchema.extend({ budget: z.number().int().positive().max(100000).optional(), replaceCart: z.boolean().optional() }),
+        req.body,
+        res,
+      );
       if (!input) return;
       const dish = store.dataset.dishesById.get(input.dishId);
       if (!dish) return errorResponse(res, 404, "DISH_NOT_FOUND", "Dish not found.");
@@ -466,8 +470,13 @@ export function createApp(store = new MemoryStore(loadDataset())) {
       const safety = checkDish(user, dish);
       if (!safety.ok) return errorResponse(res, 409, safety.code, safety.message, safety.details);
       const cart = structuredClone(store.getCart(user.id));
-      if (cart.restaurantId && cart.restaurantId !== restaurant.id)
+      if (cart.restaurantId && cart.restaurantId !== restaurant.id && !input.replaceCart)
         return errorResponse(res, 409, "MULTI_RESTAURANT_CART", "Cart can contain items from one restaurant at a time.");
+      if (cart.restaurantId && cart.restaurantId !== restaurant.id && input.replaceCart) {
+        cart.items = [];
+        cart.restaurantId = undefined;
+        cart.budgetOverride = undefined;
+      }
       cart.restaurantId = restaurant.id;
       cart.budgetOverride = input.budget ?? cart.budgetOverride;
       const existing = cart.items.find((item) => item.dishId === dish.id);

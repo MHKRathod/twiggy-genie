@@ -645,6 +645,29 @@ nav {
   align-items: center;
   gap: 5px;
 }
+.dish-quantity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: transparent;
+  font-size: 0;
+}
+.dish-quantity > span {
+  color: #4a3c32;
+  min-width: 1ch;
+  text-align: center;
+  font-size: 1rem;
+}
+.quantity-button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ead8ca;
+  border-radius: 8px;
+  color: #8b513b;
+  background: #fff8f2;
+  font-weight: 700;
+  font-size: 1rem;
+}
 .send-button {
   width: 42px;
   border: 0;

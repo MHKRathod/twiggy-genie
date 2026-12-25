@@ -156,3 +156,10 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added conservative typo-tolerant search, structured result-set follow-ups and quantity-aware cart decrement.
 - Fixed duplicate chat failure presentation, profile-driven Discover defaults and raw catalogue-description rendering.
 - Added Phase 10 regression coverage; full local suite is now 42/42.
+-
+## 2026-12-26 — Phase 10.1 final product acceptance
+
+- Added Discover quantity controls synchronized with authoritative cart state and sidebar count.
+- Added explicit cross-restaurant replacement choice with server validation.
+- Corrected stale-coordinate ETA behavior and enabled fresh-conversation latest-order tracking.
+- Public contract checks and local final quality gate recorded: 43/43 tests passed.

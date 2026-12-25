@@ -141,8 +141,10 @@ class RuleBasedProvider implements Provider {
     const lower = text.toLowerCase();
     const affirmative = /^(yes|yeah|yep|confirm|place it|do it|go ahead|okay|ok)\b/.test(lower);
     if (lower.includes("cancel") && conversation.lastOrderId) return { type: "cancel", arguments: { orderId: conversation.lastOrderId } };
-    if ((lower.includes("track") || lower.includes("where is") || lower.includes("status")) && conversation.lastOrderId)
-      return { type: "track", arguments: { orderId: conversation.lastOrderId } };
+    if (lower.includes("track") || lower.includes("where is") || lower.includes("status") || lower.includes("where's"))
+      return { type: "track", arguments: conversation.lastOrderId ? { orderId: conversation.lastOrderId } : {} };
+    if (lower.includes("what did i order") || lower.includes("last order") || lower.includes("previous order"))
+      return { type: "track", arguments: conversation.lastOrderId ? { orderId: conversation.lastOrderId } : {} };
     if (affirmative && conversation.pendingConfirmationId) {
       if (conversation.pendingRequiresHighValueApproval && !conversation.approvalNonce)
         return {
@@ -762,7 +764,7 @@ export class GenieAgent {
       conversation.lastCart = {
         items: (value.cart?.items ?? []).map((item: any) => ({ dishId: item.dishId, name: item.name, quantity: item.quantity })),
       };
-      return `Cart updated. Your authoritative cart total is â‚¹${value.cart?.total ?? 0}.`;
+      return `Cart updated. Your total is \u20b9${value.cart?.total ?? 0}.`;
     }
     if (false)
       return `Added the item to your cart. Your authoritative cart total is ₹${value.cart?.total ?? "unavailable"}. Say ‘preview my order’ when ready.`;
@@ -786,7 +788,12 @@ export class GenieAgent {
       conversation.pendingRequiresHighValueApproval = undefined;
       return `Order placed successfully. Your order ID is ${value.order?.id ?? "unavailable"}, with an estimated ETA of ${value.order?.etaMinutes ?? "unavailable"} minutes.`;
     }
-    if (tool === "track_order") return `Your order status is ${value.order?.status ?? "unavailable"}.`;
+    if (tool === "track_order") {
+      const order = value.order;
+      if (!order) return "I could not find an order for this account yet. Once you place one, I can track its status here.";
+      const itemText = (order.items ?? []).map((item: any) => `${item.quantity} × ${item.name}`).join(", ");
+      return `Your latest order is ${order.status?.toLowerCase().replaceAll("_", " ") ?? "in progress"}. ${itemText ? `It includes ${itemText}. ` : ""}Estimated arrival: ${order.etaMinutes ?? "unavailable"} minutes.`;
+    }
     if (tool === "cancel_order") return value.cancelled ? "Your order was cancelled successfully." : "The order was not cancelled.";
     return "Done.";
   }

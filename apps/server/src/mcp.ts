@@ -321,11 +321,15 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
 
   server.registerTool(
     "track_order",
-    { description: "Track an order owned by the authenticated user.", inputSchema: { orderId: z.string().uuid() }, outputSchema },
+    {
+      description: "Track the authenticated user's most recent order or a supplied owned order.",
+      inputSchema: { orderId: z.string().uuid().optional() },
+      outputSchema,
+    },
     async ({ orderId }) => {
       const profile = authenticated();
       if (!profile) return failure("UNAUTHORIZED", "Authentication is required.");
-      const order = store.getOrderForUser(profile.id, orderId);
+      const order = orderId ? store.getOrderForUser(profile.id, orderId) : store.getOrdersForUser(profile.id)[0];
       return order ? result({ order }) : failure("ORDER_NOT_FOUND", "Order not found.");
     },
   );
