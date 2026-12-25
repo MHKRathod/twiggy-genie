@@ -67,7 +67,7 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Hosting:** Render Free Web Service recommended; owner must approve account/repository linking and accept free-tier cold starts.
 - **Atlas egress:** owner must obtain Render regional outbound CIDRs and explicitly approve adding those shared ranges to Atlas Network Access. Do not use `0.0.0.0/0`.
 - **Publication:** GitHub CLI is installed and authenticated; no remote exists, and repository visibility/destination require owner approval.
-- **Public smoke:** pending actual deployment; no public URL is claimed.
+- **Public smoke:** pending successful startup after Atlas egress approval; the assigned public URL is `https://twiggy-genie-j7xc.onrender.com`, but it must not be treated as healthy until `/health` returns HTTP 200.
 
 ## Phase 7.1 publication preparation
 
