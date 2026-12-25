@@ -81,4 +81,7 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 
 - **Blocked:** Render Blueprint form requires private values for `LLM_MODEL`, `LLM_API_KEY`, `MONGODB_URI` and `CORS_ORIGINS`. Values must be entered directly in Render; no credentials should be sent through chat.
 - **Ready after secure entry:** Create the Free Node web service from `main` using `render.yaml`; obtain actual Render outbound CIDRs; request Atlas approval; deploy and run public smoke tests.
+- **Completed:** Fixed Render `EXDEV` dataset installation failure by staging beside `DATASET_DIR`; added regression coverage and pinned Node 22.12.0.
+- **Verified:** Targeted regression 1/1, typecheck, lint, format and production build passed.
+- **Pending:** Push clean public `main`, verify Render redeploy/build, then obtain outbound CIDRs and complete Atlas-approved public smoke testing.
 - **Completed:** Dataset-safe release path is ready: `scripts/setup-dataset.mjs` and `scripts/prepare-public-release.mjs`; clean workspace build and download/setup verification passed. Hosted dataset download/use still requires organizer-term confirmation.

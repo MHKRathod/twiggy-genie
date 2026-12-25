@@ -176,4 +176,11 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Render CLI is not installed. GitHub OAuth completed in the Render dashboard; the Blueprint form recognizes the public repository on `main` and requests four private values.
 - No Render service, production secrets, billing, paid resources or deployment were created.
 - Next gate: owner enters private Blueprint values directly in Render; then Render outbound CIDRs must be presented for explicit Atlas approval before any allowlist change.
+
+## Phase 7.2.1 — Render build repair
+
+- Root cause verified: dataset setup used `mkdtemp` under the OS temp directory and then renamed the extracted dataset into the Render project directory, causing `EXDEV` across filesystems.
+- Fix: staging prefix now uses the parent of `DATASET_DIR`, so extraction and final rename remain on the same filesystem; existing validation, SHA-256 pinning, path safety, no-overwrite behavior and cleanup remain intact.
+- Added a regression test asserting destination-side staging and pinned Node to `22.12.0` with `.node-version`.
+- Targeted gate passed: dataset regression 1/1, typecheck, lint, format, and production build.
 a

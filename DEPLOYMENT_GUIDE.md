@@ -4,7 +4,7 @@
 
 Use one Render **Free Web Service** for the Express backend and compiled React SPA. This keeps `/api`, `/health`, `/mcp`, SSE and static frontend traffic same-origin and avoids a second paid or independently configured service. Render officially supports Node.js web services, public HTTPS/TLS, GitHub deployment, dynamic `PORT`, and `0.0.0.0` binding.
 
-This is a zero-budget recommendation. GitHub OAuth is connected and the Blueprint form is ready; no Render service has been created because private environment values must be entered securely. Render Free services spin down after 15 minutes of inactivity, may take about a minute to wake, have ephemeral filesystems, share 750 instance-hours per workspace/month, and are not guaranteed always-on. MongoDB Atlas remains the persistent database; no local filesystem persistence is used.
+This is a zero-budget deployment. GitHub OAuth is connected and the Render Free Web Service exists in Oregon. Its first build exposed an EXDEV cross-filesystem dataset rename, now fixed by destination-side staging. Render Free services spin down after 15 minutes of inactivity, may take about a minute to wake, have ephemeral filesystems, share 750 instance-hours per workspace/month, and are not guaranteed always-on. MongoDB Atlas remains the persistent database; no local filesystem persistence is used.
 
 Official constraints reviewed:
 
@@ -52,6 +52,8 @@ npm start
 ```
 
 The server binds to `0.0.0.0` and uses the platform-provided `PORT`. The built SPA is served from `apps/web/dist`; API, health and MCP paths are excluded from SPA fallback.
+
+Node is pinned to `22.12.0` in `package.json` and `.node-version`, matching the verified local environment.
 
 ## Required environment variables
 
