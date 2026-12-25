@@ -1,6 +1,6 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 03:20 +05:30
+**Last updated:** 2026-12-25 13:21 +05:30
 **Current phase:** Phase 6.1 real Gemini evaluation and release readiness; conditional pass with current Atlas TLS blocker. Phase 7 not started.
 
 ## Completed functionality
@@ -13,14 +13,14 @@
 ## Verified by actual testing
 
 - `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm run build` passed.
-- `npm test -- --reporter=verbose`: **6 files, 29 tests passed**. New tests cover adversarial safety, relevance, ambiguity clarification, recommendation isolation and owner-only order SSE.
+- `npm test -- --reporter=verbose`: **6 files, 30 tests passed**. New tests cover adversarial safety, relevance, ambiguity clarification, exact eval-token isolation, recommendation isolation and owner-only order SSE.
 - Real Gemini model discovery found 50 `generateContent` models; the real smoke passed search → cart → preview → explicit placement with four usage events.
 - Browser verification in deterministic mode passed signup, discovery, real dataset cards, cart add/quantity/budget error handling, exact preview, placement, order history, tracking SSE, mobile width 390px with no horizontal overflow, and clean reload console behavior.
 - Separate real-provider browser smoke passed with a fresh signup and Gemini-backed search; the deterministic 40-intent run and controlled real pilot are recorded separately.
 - Prior Atlas evidence remains valid: 19 assertions, zero duplicate orders, MCP Inspector discovery/invocation.
 - Prior Atlas evidence remains **19/19 assertions** with zero duplicate orders after the earlier IP allowlist correction. The current Phase 6.1 retry failed before assertions with a TLS handshake alert across all three shard hosts.
 - Conversation persistence was verified across a backend restart: the same conversation ID was rehydrated and a post-restart Gemini-backed follow-up successfully added the first dish to the Mongo-backed cart.
-- Browser runtime is available at `http://localhost:5173/`; backend is listening at `http://localhost:3000/` in `mongodb` mode. Both are real-provider processes; no mock fallback was enabled.
+- Prior browser runtime evidence is available at `http://localhost:5173/`; current Phase 6.2 startup is blocked before listening because Atlas TLS negotiation fails. No mock fallback was enabled.
 - Query-aware search, six-record injection harness, 40-intent deterministic evaluator, and focused adversarial security matrix are implemented.
 - Phase 6.1 real evaluation completed: 40 unique first attempts, 31 passed, 9 failed, 0 blocked; six targeted ambiguity corrections passed; corrected unique-intent result 37/40.
 - Phase 6.1 real prompt-injection execution passed R023/R041/R058/R096/R111/R118: 6/6.
@@ -29,7 +29,7 @@
 ## Atlas verification status
 
 - The pre-repair outage was caused by the owner machine’s changed public IP missing from Atlas Network Access; the TLS/primary-selection errors stopped after the current IP became ACTIVE.
-- Current real-mode startup succeeds, `/health` returns HTTP 200, and `npm run atlas:verify` passes 19/19 assertions with zero duplicate orders.
+- Prior real-mode startup and `/health` HTTP 200 evidence remains valid, but the current Phase 6.2 retry fails before startup with Atlas TLS alert 80 / `ReplicaSetNoPrimary`.
 - Vite’s `/api` proxy correctly targets `http://localhost:3000`; both local servers are currently listening. No mock fallback was enabled.
 
 ## Files created or modified
@@ -104,6 +104,7 @@ Resolve the Atlas TLS handshake blocker, rerun `npm run atlas:verify`, then repe
 ## Phase 6.1 evidence addendum
 
 - Commands: `npx tsx scripts/evaluate.ts --mode=real --batch-size=5 --output=evaluation-results/real-full.json --checkpoint=evaluation-results/real-checkpoint.json`; targeted real correction run for IDs 4, 11, 18, 25, 32, 39; `npx tsx scripts/injection-evaluation.ts --mode=real`; `npm run lint`; `npm run format:check`; `npm test -- --reporter=verbose`; `npm run build`; `npm run seed:check`; `npm audit --omit=dev --audit-level=high`; `npm run atlas:verify` twice.
-- Actual results: real first attempt 31/40, targeted correction 6/6, corrected unique result 37/40, real injection 6/6, full automated suite 29/29, Atlas current retry failed before assertions with TLS alert 80 / `ReplicaSetNoPrimary`.
+- Actual results: real first attempt 31/40, targeted correction 6/6, corrected unique result 37/40, real injection 6/6, full automated suite 30/30, Atlas current retry failed before assertions with TLS alert 80 / `ReplicaSetNoPrimary`.
 - Gemini budget: 46 outbound attempts recorded, 40 full-evaluation calls plus 6 real injection calls; hard cap 250; minimum interval 10 seconds; actual cost INR 0.
+- Eval-token contract: dedicated regression passed with HTTP 201, exact response keys `["token"]`, distinct fresh user IDs, supplied profile preservation, and empty isolated carts for both users.
 - Failure analysis: ambiguity guard fixed model selection for “something nice” and context-free “make it two.” Intents 5, 15 and 29 remain truthful no-match failures because the original dataset has no Biryani records in Pune or Delhi.

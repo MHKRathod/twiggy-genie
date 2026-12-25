@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 6.1 is conditionally passing locally. All 40 unique intents ran through real Gemini, with 31 first-attempt passes and 37/40 corrected unique-intent passes; six real prompt-injection records and 29 automated tests passed. Current release readiness is blocked by an external Atlas TLS handshake failure; no deployment has occurred.
+Phase 6.1 is conditionally passing locally. All 40 unique intents ran through real Gemini, with 31 first-attempt passes and 37/40 corrected unique-intent passes; six real prompt-injection records and 30 automated tests passed. Current release readiness is blocked by an external Atlas TLS handshake failure; no deployment has occurred.
 
 ## Dataset evidence
 

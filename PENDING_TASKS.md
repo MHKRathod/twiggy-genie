@@ -33,7 +33,7 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 
 ## Phase 5 verified milestone
 
-- Historical note: the earlier 13-test milestone has since expanded to 29 tests across six files; typecheck, lint, format and production build remain passing.
+- Historical note: the earlier 13-test milestone has since expanded to 30 tests across six files; typecheck, lint, format and production build remain passing.
 - Browser verification covered the authenticated product journey on desktop and 390px mobile layout.
 - Atlas verification for new conversation persistence is blocked twice by external TLS/ReplicaSetNoPrimary errors before assertions.
 

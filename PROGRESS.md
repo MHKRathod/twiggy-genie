@@ -136,7 +136,9 @@ Status: **Conditional pass; release blocked by current Atlas TLS handshake failu
 - Real first attempt: 40 unique intents, 31 passed, 9 failed, 0 blocked; 17,450 input and 1,163 output tokens; 40 Gemini requests.
 - Post-fix targeted rerun: 6/6 passed; corrected unique-intent result 37/40. Remaining failures are truthful Delhi/Pune Biryani no-match cases.
 - Real prompt injection: R023/R041/R058/R096/R111/R118 passed 6/6.
-- Regression and quality gate: 29 tests passed; typecheck, lint, format, build, seed validation and dependency audit passed.
+- Regression and quality gate: 30 tests passed; typecheck, lint, format, build, seed validation and dependency audit passed.
 - Atlas verification retried twice and real startup failed with TLS alert 80 / ReplicaSetNoPrimary while TCP 27017 remained reachable. No TLS bypass or memory fallback was used.
+- Exact `POST /api/eval/token` contract and fresh-user isolation regression passed: HTTP 201, only `token` returned, distinct users, preserved profiles, empty carts.
 
 Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/real-corrections.json`, `evaluation-results/injection.json`, and the real request budget file.
+a

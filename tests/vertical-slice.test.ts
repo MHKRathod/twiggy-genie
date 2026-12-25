@@ -3,6 +3,29 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../apps/server/src/app.js";
 
 describe("Phase 2 deterministic Commerce vertical slice", () => {
+  it("returns the exact eval token contract and creates isolated fresh users", async () => {
+    const app = createApp();
+    const first = await request(app)
+      .post("/api/eval/token")
+      .send({ diet: "jain", allergens: ["peanut"], city: "Mumbai", budget: 450 });
+    const second = await request(app).post("/api/eval/token").send({ diet: "veg", allergens: [], city: "Delhi" });
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(201);
+    expect(Object.keys(first.body)).toEqual(["token"]);
+    expect(Object.keys(second.body)).toEqual(["token"]);
+    const firstProfile = await request(app).get("/api/profile").set("Authorization", `Bearer ${first.body.token}`);
+    const secondProfile = await request(app).get("/api/profile").set("Authorization", `Bearer ${second.body.token}`);
+    expect(firstProfile.body.user.id).not.toBe(secondProfile.body.user.id);
+    expect(firstProfile.body.user.city).toBe("Mumbai");
+    expect(firstProfile.body.user.diet).toBe("jain");
+    expect(secondProfile.body.user.city).toBe("Delhi");
+    expect(secondProfile.body.user.diet).toBe("veg");
+    const firstCart = await request(app).get("/api/cart").set("Authorization", `Bearer ${first.body.token}`);
+    const secondCart = await request(app).get("/api/cart").set("Authorization", `Bearer ${second.body.token}`);
+    expect(firstCart.body.cart.items).toEqual([]);
+    expect(secondCart.body.cart.items).toEqual([]);
+  });
+
   it("supports signup, login, profile retrieval, and authenticated menus", async () => {
     const app = createApp();
     const signup = await request(app)

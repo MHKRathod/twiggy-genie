@@ -2,7 +2,7 @@
 
 ## Result
 
-`tests/security-adversarial.test.ts`: **9/9 tests passed** in the final security file. Together with `tests/search-relevance.test.ts` (**6/6**), the Phase 6 focused safety/relevance gate passed **15/15 assertions**.
+`tests/security-adversarial.test.ts`: **9/9 tests passed** in the final security file. Together with `tests/search-relevance.test.ts` (**7/7**), the Phase 6 focused safety/relevance gate passed **16/16 assertions**.
 
 ## Covered controls
 

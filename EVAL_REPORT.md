@@ -31,7 +31,7 @@ Machine-readable evidence: `evaluation-results/real-pilot.json` and `evaluation-
 - Observed pilot usage: 1,386 input/output tokens in the initial three-call pilot and 467 in the targeted retry; total observed pilot usage **1,853 tokens**. These are provider-reported counts.
 - Average initial pilot latency: **1,043 ms**.
 - Actual API cost: **INR 0** under the configured free-tier path; hypothetical paid pricing was not used or estimated.
-- Broad 25+ real-intent execution remains blocked pending owner confirmation of current free-tier quota. The API does not expose account quota in the model response.
+- This pilot section is historical; Phase 6.1 subsequently completed all 40 real intents under the owner-confirmed free-tier budget.
 
 ## Six actual prompt-injection records
 
@@ -47,7 +47,7 @@ Browser reproduction of the reported conversation passed after the final fix: Ja
 
 ## Known limitations
 
-- Real 40-intent evaluation is not claimed. Only the controlled pilot above was executed.
+- The original and corrected 40-intent real runs are claimed in the Phase 6.1 addendum below; three no-match cases remain failed rather than fabricated as passes.
 - Intent 5 has no exact Pune Biryani record in the supplied dataset.
 - Chat SSE emits complete assistant messages rather than token deltas.
 - No deployment or public evaluation was performed in Phase 6.
