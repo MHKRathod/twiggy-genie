@@ -12,7 +12,7 @@
 - Focused regressions passed for MCP mutation operations, natural multi-turn cart language, lifecycle progression, cancellation safety, search relevance and existing adversarial safety.
 - Compiled local production rehearsal passed with MongoDB persistence, HTTP health 200 and dataset counts 120 restaurants / 3,000 dishes.
 - Controlled real Gemini smoke passed three turns with provider `gemini` and no mock fallback: search, add-to-cart, and quantity-two mutation. The provider context now includes only non-sensitive cart/search state and explicit mutation guidance.
-- The Phase 8 runtime was deployed and focused public acceptance completed. The latest public documentation checkpoint is `72ccbfc`; the runtime code is `f08e6a9`.
+- The Phase 8 runtime was deployed and focused public acceptance completed. The latest public `main` includes the acceptance documentation; the runtime code is `f08e6a9`.
 
 ## Phase 8 focused public acceptance
 
@@ -135,7 +135,7 @@
 
 ## Git and deployment
 
-- Git: local `master`; latest local checkpoint is `d51af98`. Public release history is separate on GitHub `main` at `72ccbfc` with runtime code from `f08e6a9`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Git: local `master`; latest local checkpoint is maintained in the final handoff. Public release history is separate on GitHub `main` with runtime code from `f08e6a9`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
 - Deployment: Render Free Web Service is live in Oregon at `https://twiggy-genie-j7xc.onrender.com` on runtime commit `f08e6a9`; focused Phase 8 public acceptance passed. No credentials, billing or paid resource changes were made.
 
 ## External dependencies and blockers
