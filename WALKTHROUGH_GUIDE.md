@@ -92,3 +92,6 @@ Interview questions: Why is query extraction deterministic even with Gemini? Why
 ## Phase 6.1 walkthrough
 
 The evaluator now persists after every intent and shares a request-attempt budget across processes. `apps/server/src/gemini-budget.ts` gates only evaluation-mode Gemini traffic, while `GenieAgent.safeClarification` handles requests that lack enough information to choose a safe tool. Interview question: why not let the model decide? Because ambiguity is a safety and relevance boundary; deterministic clarification prevents arbitrary cart inspection or stale recommendations and consumes no model request.
+## Phase 7.0 deployment walkthrough
+
+The production server is a single Node process. It serves the compiled React files and keeps `/api`, `/health` and `/mcp` routed to Express. `render.yaml` supplies non-secret defaults, while secrets remain in the hosting provider's environment manager. Interview question: why not allow memory mode in production? Because MongoDB is the authoritative persistence layer and silently using process-local memory would lose users, carts and conversations on restart.

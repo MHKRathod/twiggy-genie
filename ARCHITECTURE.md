@@ -142,3 +142,9 @@ The evaluator is separated into deterministic and real-provider modes. `scripts/
 
 - Gemini evaluation requests pass through a shared file-backed budget gate when evaluation mode is enabled. It enforces a 250-attempt cap, a 10-second minimum interval, resumable checkpoints and a process lock without changing production provider behavior.
 - Ambiguous context-free requests are resolved by a backend clarification guard before model/tool execution. This preserves the trust boundary and prevents the model from inspecting an empty cart or inventing a target dish.
+## Phase 7.0 deployment architecture addendum
+
+- Recommended topology is one Render Free Web Service serving the compiled React SPA and Express API/MCP endpoint from the same origin. This avoids cross-origin browser configuration and keeps SSE/Streamable HTTP on one long-running Node process.
+- Production startup requires MongoDB persistence and Gemini; explicit memory or mock configuration fails closed when `NODE_ENV=production`.
+- The server binds to the platform `PORT` on `0.0.0.0`, serves `apps/web/dist`, and excludes `/api`, `/health` and `/mcp` from SPA fallback. A per-user chat rate limit protects the free Gemini quota.
+- Render Free uses shared outbound IP ranges and ephemeral filesystems. MongoDB Atlas remains the persistent store; owner approval is required before allowlisting Render CIDRs.

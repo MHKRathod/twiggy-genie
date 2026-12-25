@@ -176,6 +176,9 @@ export function validateCart(store: MemoryStore, user: User, cart: Cart) {
 
 export function createApp(store = new MemoryStore(loadDataset())) {
   const app = express();
+  const chatWindowMs = 60_000;
+  const chatLimit = Math.max(1, Number(process.env.CHAT_RATE_LIMIT_PER_MINUTE ?? 30));
+  const chatRequests = new Map<string, { startedAt: number; count: number }>();
   const genie = new GenieAgent(
     (userId, conversationId) => store.getConversation(userId, conversationId),
     (userId) => store.getUser(userId),
@@ -242,6 +245,15 @@ export function createApp(store = new MemoryStore(loadDataset())) {
     catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (!user) return;
+      const nowMs = Date.now();
+      const current = chatRequests.get(user.id);
+      const window = !current || nowMs - current.startedAt >= chatWindowMs ? { startedAt: nowMs, count: 0 } : current;
+      if (window.count >= chatLimit) {
+        res.set("Retry-After", "60");
+        return errorResponse(res, 429, "CHAT_RATE_LIMITED", "Chat rate limit reached. Please wait before retrying.");
+      }
+      window.count += 1;
+      chatRequests.set(user.id, window);
       const input = parseOrBad(chatSchema, req.body, res);
       if (!input) return;
       const token = req.header("authorization")?.slice(7);

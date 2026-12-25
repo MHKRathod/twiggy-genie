@@ -120,3 +120,8 @@ All entries are chronological and describe verified workspace changes. No creden
 - Verified Atlas 19/19 checks with zero duplicate orders after the current IP allowlist update.
 - Restarted the real MongoDB/Gemini backend; health returned HTTP 200 with 120 restaurants and 3,000 dishes.
 - Verified a fresh Jain/Bengaluru/₹500 browser conversation through Gemini and authenticated MCP search.
+## 2026-12-25 — Phase 7.0 deployment preparation
+
+- Added production `npm start`, dynamic host/port binding, SPA serving, graceful shutdown, production fail-closed validation and chat rate limiting.
+- Added `render.yaml` and `DEPLOYMENT_GUIDE.md` for the zero-budget Render deployment candidate.
+- Rehearsed compiled production server, health, eval-token, MCP discovery and real Gemini/MCP SSE interaction locally.

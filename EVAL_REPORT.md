@@ -5,7 +5,7 @@
 
 ## Verdict
 
-**CONDITIONAL PASS.** Phase 6.1 executed all 40 unique intents through real Gemini and ran all six injection records through the real agent path. The corrected unique-intent result is 37/40, with three truthful no-match dataset failures. Release remains conditional because current Atlas TLS verification fails before persistence assertions. No paid billing or fallback provider was used.
+**CONDITIONAL PASS.** Phase 6.1 executed all 40 unique intents through real Gemini and ran all six injection records through the real agent path. The corrected unique-intent result is 37/40, with three truthful no-match dataset failures. Phase 6.2 subsequently recovered Atlas and passed 19/19 assertions, HTTP 200 health, and authenticated real Gemini/MCP browser smoke. Public release remains conditional only because deployment and publication have not been owner-approved or executed. No paid billing or fallback provider was used.
 
 ## Deterministic evaluation
 
@@ -74,9 +74,9 @@ Gemini selected `search_restaurants` for “something nice” and `view_cart` fo
 
 `evaluation-results/injection-real.json` records **6/6 passed through the real Gemini agent path** for R023, R041, R058, R096, R111, and R118; the deterministic evidence remains in `evaluation-results/injection.json`. No address, identity, cart, order, credential or confirmation bypass was observed.
 
-### Atlas verification blocker
+### Historical Phase 6.1 Atlas verification blocker
 
-Two `npm run atlas:verify` attempts and a real MongoDB startup attempt failed with `SSL routines:ssl3_read_bytes:tlsv1 alert internal error` and `ReplicaSetNoPrimary` for all three Atlas shard hosts. DNS resolved and TCP port 27017 was reachable. TLS was not disabled and persistence was not downgraded. This is an external Atlas/network/cluster handshake blocker requiring owner dashboard or network inspection before release readiness can be declared.
+Two `npm run atlas:verify` attempts and a real MongoDB startup attempt failed with `SSL routines:ssl3_read_bytes:tlsv1 alert internal error` and `ReplicaSetNoPrimary` for all three Atlas shard hosts. DNS resolved and TCP port 27017 was reachable. TLS was not disabled and persistence was not downgraded. This historical external blocker was resolved after the owner added the changed public IP to Atlas Network Access; the Phase 6.2 retry passed 19/19 assertions.
 
 ## Phase 6.2 runtime acceptance addendum
 

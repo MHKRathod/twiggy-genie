@@ -82,7 +82,7 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 
 ## Phase 4 - Genie AI agent vertical slice
 
-- **Status:** Conditional pass for local implementation; real-model and public evidence pending.
+- **Status:** Historical Phase 1 planning status; superseded by later real-provider and runtime evidence.
 - Implemented provider abstraction, deterministic offline provider, optional OpenAI-compatible provider, authenticated conversation state, SSE chat API, real MCP-client tool execution, confirmation-aware agent loop, and React signup/login/chat UI.
 - Verified with 10 tests across REST/MCP/Genie, typecheck, lint, formatting, and production backend/frontend build.
 - Verified flow: authenticated user → search → safe cart addition → preview → explicit confirmation → order placement; cross-user conversation IDs are rejected.
@@ -90,7 +90,7 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 
 ## Phase 4.1 - Free Gemini real-provider preparation
 
-- **Status:** Local implementation complete; real-provider smoke gate pending private key and quota verification.
+- **Status:** Historical Phase 4.1 preparation status; superseded by the completed real-provider smoke and evaluation evidence.
 - Added native Gemini `generateContent` function calling with the exact eight tool declarations, usage metadata events, bounded retries for rate limits/transient failures, redacted/bounded context, and fail-closed provider selection.
 - Selected `gemini-3.5-flash-lite` for the no-budget path. Official documentation supports function calling and lists free-of-charge standard input/output; exact active quota must be checked in the owner’s AI Studio account.
 - Configured ignored `.env` for `LLM_PROVIDER=gemini`, the Gemini base URL, selected model, and a private API-key placeholder. Existing MongoDB/JWT settings were preserved; `.env` remains untracked/ignored.
@@ -122,7 +122,7 @@ Correction: the earlier Phase 2 planning placeholder stating implementation had 
 
 ## Phase 6 - Evaluation, adversarial security, and agent hardening
 
-- **Status:** Conditional pass; real broad evaluation remains quota-gated.
+- **Status:** Historical Phase 6 entry status; superseded by the completed 40-intent real run and corrected 37/40 result.
 - Fixed the reported stale recommendation bug with shared query-aware search, spelling/plural normalization, profile-city enforcement, current-turn constraints, and no-match stale-state clearing. `tests/search-relevance.test.ts`: 6/6 passed.
 - Added `tests/security-adversarial.test.ts`: 9/9 passed, including auth, isolation, diet/allergens/Jain, budget, confirmation, concurrency, injection, and rate-limit behavior. Focused Phase 6 gate: 15/15 passed.
 - Added `scripts/evaluate.ts` and `scripts/injection-evaluation.ts`. Deterministic: 40/40 executed, 39 passed, 1 genuine no-Pune-Biryani dataset failure, 0 blocked. Injection harness: 6/6 passed.
@@ -137,7 +137,7 @@ Status: **Conditional pass; Phase 6.2 runtime acceptance completed.**
 - Post-fix targeted rerun: 6/6 passed; corrected unique-intent result 37/40. Remaining failures are truthful Delhi/Pune Biryani no-match cases.
 - Real prompt injection: R023/R041/R058/R096/R111/R118 passed 6/6.
 - Regression and quality gate: 30 tests passed; typecheck, lint, format, build, seed validation and dependency audit passed.
-- Atlas verification retried twice and real startup failed with TLS alert 80 / ReplicaSetNoPrimary while TCP 27017 remained reachable. No TLS bypass or memory fallback was used.
+- Historical Atlas outage: verification retried twice and startup failed with TLS alert 80 / ReplicaSetNoPrimary while TCP 27017 remained reachable. The outage was resolved after the owner updated the current IP allowlist; later Atlas verification passed 19/19 with no TLS bypass or memory fallback.
 - Exact `POST /api/eval/token` contract and fresh-user isolation regression passed: HTTP 201, only `token` returned, distinct users, preserved profiles, empty carts.
 
 ### Phase 6.2 runtime acceptance
@@ -146,6 +146,15 @@ Status: **Conditional pass; Phase 6.2 runtime acceptance completed.**
 - Vite frontend served at `http://localhost:5173/`.
 - Fresh authenticated browser chat with Jain/Bengaluru/₹500 constraints returned a ₹343 Jain-safe Idli Sambar recommendation.
 - Sanitized SSE evidence confirmed `provider: gemini` and MCP `search_restaurants`; no mock fallback was used.
+
+## Phase 7.0 — public release and deployment preparation
+
+- **Status:** Production-ready locally; publication/deployment pending explicit owner approval.
+- Selected Render Free Web Service for a single same-origin Node/Express + compiled React deployment. Render documentation was reviewed for free-tier spin-down, dynamic ports, TLS, outbound IP ranges and ephemeral filesystems.
+- Added production start command, `0.0.0.0` binding, SPA fallback, production fail-closed Mongo/Gemini validation, graceful shutdown, chat rate limiting, `render.yaml`, and `DEPLOYMENT_GUIDE.md`.
+- Production rehearsal passed: SPA HTTP 200, health HTTP 200 with MongoDB and 120/3,000 data, exact eval-token contract, official SDK MCP discovery with eight tools, and sanitized real Gemini/MCP SSE interaction.
+- Secret scan: zero working-tree/history hits for API keys, MongoDB SRV credentials or bearer tokens. GitHub CLI is unavailable and no remote exists.
+- Remaining owner actions: approve repository destination/visibility, authenticate GitHub, create/link Render service, obtain Render outbound CIDRs, and approve Atlas allowlisting for those CIDRs.
 
 Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/real-corrections.json`, `evaluation-results/injection.json`, and the real request budget file.
 a

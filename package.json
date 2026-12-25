@@ -9,6 +9,7 @@
   "scripts": {
     "dev:server": "tsx apps/server/src/server.ts",
     "dev:web": "vite --config apps/web/vite.config.ts",
+    "start": "node dist/apps/server/src/server.js",
     "build": "npm run build:server && npm run build:web",
     "build:server": "tsc -p tsconfig.server.json",
     "build:web": "vite build --config apps/web/vite.config.ts",

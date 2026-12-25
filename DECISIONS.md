@@ -99,3 +99,8 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Keep the original 40-intent definitions unchanged. Three real failures remain documented as truthful no-match outcomes because Delhi and Pune have no Biryani records; changing the expected intent would manufacture a pass.
 - Use a shared evaluator budget file and process lock rather than relying on operator discipline. This prevents concurrent runs from bypassing the 250-request cap while preserving exact request-attempt evidence.
 - Handle genuinely ambiguous phrases in the application before Gemini tool planning. This is safer and cheaper than allowing a model to select `view_cart` or an arbitrary search for “something nice” or context-free “make it two.”
+## Phase 7.0 deployment decisions
+
+- Select Render Free Web Service for the first public deployment candidate because it supports the existing Node/Express process, public HTTPS/TLS, Git-based deploys, dynamic ports and long-lived HTTP/SSE/MCP handling under one origin. Vercel Functions are not selected for the combined service because their Hobby duration cap is unsuitable for this long-running server; Fly.io is not selected under the strict zero-budget/card constraint.
+- Keep MongoDB Atlas external and persistent. Do not use Render local storage or a second database service. Shared Render outbound CIDRs require explicit owner approval before Atlas changes.
+- Add production fail-closed checks and same-service SPA serving without changing the eight-tool MCP contract or provider safety boundary.

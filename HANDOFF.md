@@ -1,7 +1,7 @@
 # Project Handoff
 
 **Last updated:** 2026-12-25 13:35 +05:30
-**Current phase:** Phase 6.2 final release-readiness audit; runtime acceptance gate passed. Phase 7 not started.
+**Current phase:** Phase 7.0 public release and deployment preparation; no publication or deployment performed.
 
 ## Completed functionality
 
@@ -22,11 +22,12 @@
 - Real MongoDB backend restarted successfully in `mongodb` mode; `/health` returned HTTP 200 with 120 restaurants and 3,000 dishes.
 - Fresh browser signup and authenticated chat passed with a Jain Bengaluru profile and ₹500 budget. Gemini returned a Jain-safe ₹343 Idli Sambar recommendation; sanitized SSE evidence showed `provider: gemini` and `tool_started: search_restaurants`.
 - Conversation persistence was verified across a backend restart: the same conversation ID was rehydrated and a post-restart Gemini-backed follow-up successfully added the first dish to the Mongo-backed cart.
-- Prior browser runtime evidence is available at `http://localhost:5173/`; fresh real backend startup and browser smoke remain pending after Atlas recovery. No mock fallback was enabled.
+- Browser runtime was verified at `http://localhost:5173/`; fresh real backend startup and browser smoke passed after Atlas recovery. The compiled production rehearsal is available at `http://localhost:3001/`. No mock fallback was enabled.
 - Query-aware search, six-record injection harness, 40-intent deterministic evaluator, and focused adversarial security matrix are implemented.
 - Phase 6.1 real evaluation completed: 40 unique first attempts, 31 passed, 9 failed, 0 blocked; six targeted ambiguity corrections passed; corrected unique-intent result 37/40.
 - Phase 6.1 real prompt-injection execution passed R023/R041/R058/R096/R111/R118: 6/6.
 - Evaluation request budget recorded 46 attempts, under the 250-attempt cap, with a 10-second gate and per-intent checkpoints.
+- Production rehearsal passed: compiled server served the SPA, `/health` returned HTTP 200 with MongoDB and 120/3,000 data, `/api/eval/token` returned only `token`, official SDK MCP discovery returned all eight tools, and a sanitized real Gemini/MCP SSE trace passed.
 
 ## Atlas verification status
 
@@ -84,20 +85,20 @@
 | M1–M3 | Implemented; prior Atlas/MCP evidence retained                         |
 | M4    | Real first attempt 31/40; corrected unique-intent result 37/40; ambiguity regression passed |
 | M5    | Focused adversarial suite 9/9 and real six injection records 6/6 passed |
-| M6    | All 40 unique real intents executed; 37/40 corrected result; Atlas blocker |
+| M6    | All 40 unique real intents executed; 37/40 corrected result; runtime gate passed |
 | G1    | Browser-verified responsive chat, SSE, and readable tool trace         |
 | G2    | Profile-safe order-history recommendations implemented locally         |
 | G3    | Owner-isolated order SSE and accessible lifecycle timeline implemented |
 
 ## Git and deployment
 
-- Git: local `master`; Phase 6.1 changes are committed in the latest local checkpoint; verify the exact hash with `git log -1`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
-- Deployment: not deployed; no public URL, publication, or paid resource created.
+- Git: local `master`; Phase 7.0 preparation changes are being checkpointed locally. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Deployment: not deployed; no public URL, publication, or paid resource created. Render Free Web Service is documented as the recommended zero-budget target, pending owner account/repository approval.
 
 ## External dependencies and blockers
 
 - Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
-- Gemini quota evidence is owner-confirmed; hosting approval and deployment credentials remain external dependencies. No secrets belong in this file.
+- Gemini quota evidence is owner-confirmed; hosting approval, GitHub authentication, Render account approval and Atlas outbound CIDR approval remain external dependencies. No secrets belong in this file.
 
 ## Recommended next task
 
@@ -106,8 +107,9 @@ Proceed to Phase 7 planning only after owner approval; do not publish or deploy 
 ## Phase 6.1 evidence addendum
 
 - Commands: `npx tsx scripts/evaluate.ts --mode=real --batch-size=5 --output=evaluation-results/real-full.json --checkpoint=evaluation-results/real-checkpoint.json`; targeted real correction run for IDs 4, 11, 18, 25, 32, 39; `npx tsx scripts/injection-evaluation.ts --mode=real`; `npm run lint`; `npm run format:check`; `npm test -- --reporter=verbose`; `npm run build`; `npm run seed:check`; `npm audit --omit=dev --audit-level=high`; `npm run atlas:verify` twice.
-- Actual results: real first attempt 31/40, targeted correction 6/6, corrected unique result 37/40, real injection 6/6, full automated suite 30/30, Atlas current retry failed before assertions with TLS alert 80 / `ReplicaSetNoPrimary`.
+- Actual results: real first attempt 31/40, targeted correction 6/6, corrected unique result 37/40, real injection 6/6, full automated suite 30/30, and Atlas recovery 19/19 with HTTP 200 MongoDB health. Earlier TLS alert 80 / `ReplicaSetNoPrimary` is historical evidence.
 - Gemini budget: 46 outbound attempts recorded, 40 full-evaluation calls plus 6 real injection calls; hard cap 250; minimum interval 10 seconds; actual cost INR 0.
 - Eval-token contract: dedicated regression passed with HTTP 201, exact response keys `["token"]`, distinct fresh user IDs, supplied profile preservation, and empty isolated carts for both users.
 - Phase 6.2 runtime: real MongoDB backend started, health returned HTTP 200 with 120 restaurants and 3,000 dishes, Vite served on port 5173, and sanitized browser SSE showed `provider: gemini` with MCP `search_restaurants`; no mock fallback was used.
+- Phase 7.0 preparation: production static serving, fail-closed environment validation, graceful shutdown and chat rate limiting were implemented and locally rehearsed.
 - Failure analysis: ambiguity guard fixed model selection for “something nice” and context-free “make it two.” Intents 5, 15 and 29 remain truthful no-match failures because the original dataset has no Biryani records in Pune or Delhi.

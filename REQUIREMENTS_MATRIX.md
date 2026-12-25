@@ -34,7 +34,7 @@ Statuses below reflect the latest audit evidence; external verification remains 
 
 - M4 provider integration is implemented locally for native Gemini function calling, with explicit configuration failure, bounded retries, sanitized context, and usage accounting. Real Gemini tool-calling and multi-turn ordering remain **unverified** until the owner supplies a key and free quota is observed.
 - M4 real-provider smoke is now verified: model discovery succeeded and the authenticated search → cart → preview → placement flow passed through MCP with four usage events. Broad intent coverage remains unverified.
-- M6 deterministic execution is complete: 40/40 ran with 39 passes and one truthful dataset-availability failure. Real Gemini pilot evidence exists; 25+ real execution remains quota-gated.
+- M6 deterministic execution is complete: 40/40 ran with 39 passes and one truthful dataset-availability failure. Real Gemini execution is also complete: 40 unique first attempts and 37/40 corrected unique result, with three truthful no-match failures preserved.
 
 ## Phase 6 evaluation addendum
 
@@ -46,9 +46,9 @@ Statuses below reflect the latest audit evidence; external verification remains 
 ## Phase 5 product experience addendum
 
 - G1: **Implemented locally and browser-verified.** Responsive authenticated chat, readable tool trace, loading/error/empty states, and SSE parsing are present. Assistant messages are complete-message SSE events, not token deltas; this is documented behavior.
-- G2: **Implemented locally.** Profile-safe recommendations use authenticated persisted order history; current diet/allergens remain authoritative. Broad preference ranking and Atlas verification after the new conversation persistence hook remain pending.
+- G2: **Implemented locally.** Profile-safe recommendations use authenticated persisted order history; current diet/allergens remain authoritative. Broad preference ranking remains lightweight; Atlas persistence verification passed during Phase 6.2.
 - G3: **Implemented locally and tested.** Authenticated order history and order SSE are owner-isolated with an accessible lifecycle timeline. No GPS or fabricated driver location is shown.
-- M2/M4 persistence change: Mongo conversation collection/index/hydration hooks are implemented, but targeted Atlas verification was blocked twice by external TLS/ReplicaSetNoPrimary errors before assertions.
+- M2/M4 persistence change: Mongo conversation collection/index/hydration hooks are implemented and Atlas verification passed 19/19 during Phase 6.2. Earlier TLS/ReplicaSetNoPrimary failures remain historical evidence only.
 
 ## Required evidence inventory
 
@@ -63,3 +63,9 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 - M5: Security suite 9/9 and real six-record injection path 6/6; no unauthorized state mutation observed.
 - M6: All 40 unique real intents executed, with resumable checkpoints, shared 250-attempt budget, 10-second gate, token and latency evidence. Three failures are dataset no-match cases.
 - Atlas recovery: `npm run atlas:verify` passes 19/19 checks with zero duplicate orders; MongoDB backend `/health` returns HTTP 200 with the expected 120/3,000 dataset; real Gemini/MCP browser chat passed.
+
+## Phase 7.0 release-preparation evidence
+
+- Production build/start path is implemented and locally rehearsed with SPA fallback, dynamic `PORT`, `0.0.0.0` binding, Mongo/Gemini fail-closed validation, graceful shutdown and chat rate limiting.
+- Render Free Web Service is the selected zero-budget target; deployment remains unexecuted pending owner approval and Atlas outbound CIDR approval.
+- Production local checks: SPA HTTP 200, `/health` HTTP 200, exact eval-token response, official MCP SDK discovery with all eight tools, and sanitized real Gemini/MCP SSE sequence.
