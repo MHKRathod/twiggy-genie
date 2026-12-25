@@ -1,7 +1,7 @@
 # Project Handoff
 
 **Last updated:** 2026-12-26 00:20 +05:30
-**Current phase:** Phase 8 core product intelligence and reliability; local acceptance passed, public redeploy pending checkpoint publication.
+**Current phase:** Phase 8 core product intelligence and reliability; local and focused public acceptance passed on public commit `f08e6a9`.
 
 ## Phase 8 verified milestone
 
@@ -13,6 +13,15 @@
 - Compiled local production rehearsal passed with MongoDB persistence, HTTP health 200 and dataset counts 120 restaurants / 3,000 dishes.
 - Controlled real Gemini smoke passed three turns with provider `gemini` and no mock fallback: search, add-to-cart, and quantity-two mutation. The provider context now includes only non-sensitive cart/search state and explicit mutation guidance.
 - No public deployment was changed in this milestone; the last known-good public runtime remains the Phase 7.2.2 deployment until the clean publication checkpoint is pushed and focused public acceptance completes.
+
+## Phase 8 focused public acceptance
+
+- Public Render auto-deploy completed successfully on `f08e6a9426ccf03411061dda943991566331913a`; service remains Free/Oregon at `https://twiggy-genie-j7xc.onrender.com` and MCP remains `https://twiggy-genie-j7xc.onrender.com/mcp`.
+- Public frontend returned HTTP 200. `/health` returned HTTP 200 with `persistence: mongodb`, 120 restaurants and 3,000 dishes.
+- Exact evaluator-token response and authenticated profile retrieval passed. Official MCP SDK initialization/discovery passed with exactly eight mandatory tools.
+- Controlled real Gemini public flow passed search, add-to-cart and set-quantity across three turns; each returned HTTP 200, provider evidence was `gemini`, and no mock fallback was observed.
+- Public lifecycle order poll observed all states: `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, `DELIVERED`. No credential leakage was detected in sanitized results.
+- Public build/deploy did not change the Atlas allowlist, TLS, credentials, provider or service plan.
 
 ## Phase 7.2.2 public acceptance
 

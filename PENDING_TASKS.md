@@ -101,5 +101,5 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Completed locally:** Natural-language cart mutations through the existing eight-tool MCP contract; regression coverage includes quantity changes, indexed/name removal and clear-cart.
 - **Completed locally:** Automatic persisted order lifecycle with cancellation safety and restart catch-up; `ORDER_LIFECYCLE_INTERVAL_MS` defaults to 10 seconds for demonstrations.
 - **Verified locally:** 36/36 automated tests, typecheck, lint, format, production build, MongoDB production health and controlled real Gemini multi-turn smoke.
-- **Pending:** dataset-excluded public checkpoint, Render auto-deploy and focused public acceptance of Phase 8 changes.
+- **Completed:** dataset-excluded public checkpoint `f08e6a9`, Render auto-deploy and focused public acceptance. Public lifecycle reached `DELIVERED`; real Gemini cart mutations passed without mock fallback.
 - **Preserved limitations:** broad preference memory remains lightweight; chat emits complete assistant messages rather than token deltas; full 40-intent evaluation is not being rerun for this phase; bonus features remain pending.
