@@ -262,3 +262,12 @@ a
 - Preserved structured MCP error reasons and added user-isolation and remount regressions.
 - Verification: focused 5/5, full 45/45 across 11 files, typecheck, lint, format check and production build passed. Real local Gemini/Mongo owner flow passed with actual `D0091` cart persistence.
 - Public Phase 11 deployment and broad catalogue execution remain pending; historical 31/40 and 37/40 evaluation scores are unchanged.
+
+## Phase 11.1 — customer catalogue execution (2026-12-26)
+
+- **Completed:** Executed all 150 existing catalogue rows through the deterministic HTTP/SSE app path and updated every matrix row with an actual status.
+- **Completed:** Executed 50 unique real-Gemini rows plus a 10-row extension. Primary result: 47/50 first attempt; repair result for IDs 8, 11 and 48: 2/3; extension: 6/10.
+- **Completed:** Added resumable evaluator checkpoints with tool names, arguments, latency, provider request counts and persisted state evidence.
+- **Fixed:** vague craving and incomplete-budget clarification; quantity-one removal regression.
+- **Verified:** 46/46 tests, typecheck, lint, format check and production build.
+- **Remaining:** 100 catalogue rows are not executed in real mode; ten real continuous journeys were not achieved; extension context failures remain for general repair. Do not claim comprehensive acceptance or 150 real scenarios.

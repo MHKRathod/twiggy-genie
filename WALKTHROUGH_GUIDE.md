@@ -150,4 +150,10 @@ Genie stores ordered search results plus the latest selected comparison result. 
 
 `GET /api/conversations/latest` is authenticated and user-filtered. The React chat loads that snapshot whenever Genie mounts, including after switching to Cart and back or refreshing the browser. MongoDB stores the conversation, while the backend remains authoritative for identity and commerce state.
 
+## Phase 11.1 catalogue runner
+
+`scripts/customer-catalogue-evaluate.ts` reads the existing matrix. Deterministic mode builds the in-memory app and uses the HTTP/SSE boundary; real mode uses `/api/eval/token` and the configured Gemini provider. Each row records tools, arguments, turns, latency, assistant/error text and cart/conversation state, then writes a resumable checkpoint.
+
+Interview questions: Why are deterministic passes not real-AI evidence? What proves an action changed state? Why are 100 real rows still unexecuted? How does the ten-second request gate protect the free quota? Why should a safe no-order response remain visible as failure evidence?
+
 Interview questions: Why is generated text insufficient for references? How does the selected dish survive a refresh? How is another user’s conversation excluded? Why should structured MCP error messages be preserved instead of replaced with one generic failure?

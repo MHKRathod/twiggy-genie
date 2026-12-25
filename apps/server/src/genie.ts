@@ -576,7 +576,9 @@ export class GenieAgent {
       const planned = await this.provider.plan({ message, conversation });
       plan = planned.plan;
       const contextual = this.contextualResultSetResponse(message, conversation);
-      if (contextual) plan = { type: "respond", message: contextual };
+      const contextualAction = this.contextualActionPlan(message, conversation);
+      if (contextualAction) plan = contextualAction;
+      else if (contextual) plan = { type: "respond", message: contextual };
       if (planned.usage) emit({ type: "usage", ...planned.usage });
     } catch (error) {
       const rateLimited = error instanceof Error && error.message === "LLM_RATE_LIMITED";
@@ -645,8 +647,13 @@ export class GenieAgent {
 
   private safeClarification(message: string, conversation: ConversationState) {
     const normalized = normalizeHinglish(message).replace(/[!?.,]+$/, "");
-    if (["something nice", "anything nice", "surprise me"].includes(normalized) && !conversation.lastSearch?.dishId)
+    if (
+      (["something nice", "anything nice", "surprise me"].includes(normalized) || normalized.includes("surprise me")) &&
+      !conversation.lastSearch?.dishId
+    )
       return "What would you like today—such as biryani, dosa, pizza, a dessert, or a cuisine? I can then find a safe option for your profile.";
+    if (/\b(?:under|below|within|less than)\s*$/.test(normalized))
+      return "What budget should I use for that search? For example, say ‘biryani under ₹500’.";
     if (["make it two", "make it 2", "two please", "add two"].includes(normalized) && !conversation.lastSearch?.dishId)
       return "Which dish should I make two of? Please choose a dish or ask me to search first.";
     return undefined;
@@ -670,6 +677,38 @@ export class GenieAgent {
       }
       return `The most affordable safe option is ${cheapest.name} at \u20b9${cheapest.price}. Say "add the cheapest one" if you want it in your cart.`;
     }
+    return undefined;
+  }
+
+  private contextualActionPlan(message: string, conversation: ConversationState): Plan | undefined {
+    const text = normalizeHinglish(message);
+    const lower = text.toLowerCase();
+    const results = conversation.lastSearch?.results ?? [];
+    const selected = conversation.lastSearch?.selectedDishId ?? conversation.lastSearch?.dishId;
+    const indexed = /\b(second|2nd)\b/.test(lower)
+      ? results[1]?.dishId
+      : /\b(first|1st|pehla)\b/.test(lower)
+        ? results[0]?.dishId
+        : undefined;
+    const cheapest = /\b(cheapest|lowest price|most affordable)\b/.test(lower)
+      ? [...results].sort((left, right) => left.price - right.price)[0]?.dishId
+      : undefined;
+    const referenced = indexed ?? cheapest ?? selected ?? conversation.lastCart?.items[0]?.dishId;
+    if (/\b(clear|empty)\s+(my\s+)?cart\b/.test(lower)) return { type: "add", arguments: { operation: "clear" } };
+    if (/\b(add|put|take)\b/.test(lower) && referenced)
+      return { type: "add", arguments: { operation: "add", dishId: referenced, quantity: quantityFrom(lower) } };
+    if (/(?:make\s+it|set\s+(?:the\s+)?quantity|reduce\s+it)/.test(lower) && referenced)
+      return { type: "add", arguments: { operation: "set_quantity", dishId: referenced, quantity: quantityFrom(lower) } };
+    if (/\b(remove|delete|take off)\b/.test(lower) && (conversation.lastCart?.items.length || indexed))
+      return {
+        type: "add",
+        arguments: {
+          operation: "remove",
+          ...(indexed ? { dishId: indexed } : {}),
+          ...(!indexed && referenced ? { dishId: referenced } : {}),
+          ...(/\b(one|1)\b/.test(lower) ? { quantity: 1 } : {}),
+        },
+      };
     return undefined;
   }
 

@@ -141,3 +141,10 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Completed locally:** cheapest comparison selection, “add it” cart execution, authenticated conversation hydration, navigation/refresh continuity and structured MCP error propagation.
 - **Evidence:** 150-scenario catalogue; focused 5/5; full 45/45; real local Gemini/Mongo flow added the actual cheapest dish and browser restoration returned persisted messages.
 - **Pending:** dataset-safe publication and public Phase 11 smoke; broad catalogue execution, full 40-intent rerun, physical microphone, Telugu, genuine token-delta streaming, group ordering and manual competition submission.
+
+## Phase 11.1 catalogue evidence
+
+- **Completed:** deterministic execution of all 150 matrix rows; every row now has a recorded status.
+- **Completed:** 50 unique real-Gemini rows (47 first-attempt passes), plus a 10-row extension; request budget recorded at 161/250 and INR 0.
+- **Completed:** 46/46 full automated tests, typecheck, lint, format and build.
+- **Pending:** 100 primary rows still need real-Gemini execution; ten real multi-turn journeys were not achieved; four extension context failures require general repair. Do not call the catalogue comprehensive.
