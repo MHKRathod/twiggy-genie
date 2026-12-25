@@ -81,7 +81,7 @@ Render Free services use shared regional outbound IP ranges; they do not provide
 
 1. Owner installs GitHub CLI or uses the GitHub web UI and authenticates.
 2. Owner selects the destination repository and visibility after reviewing the secret scan.
-3. Owner confirms that the supplied dataset may be downloaded and used by the hosting service under the competition rules. It is not committed to the public repository.
+3. Owner confirms that the supplied dataset may be downloaded and used by the hosting service under the competition rules. It is not committed to the public repository. The current archive SHA-256 is pinned in `scripts/setup-dataset.mjs`.
 4. Owner creates the remote and pushes the approved branch.
 5. Owner links that repository to Render and selects the Free Web Service defined by `render.yaml`.
 

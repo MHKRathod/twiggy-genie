@@ -75,3 +75,4 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Completed:** Targeted tracked-file/history secret scan found zero credential-pattern hits; `.env` remains ignored; unrelated local files were preserved.
 - **Completed:** `MHKRathod/twiggy-genie` existence check returned no repository.
 - **Blocked:** Public creation/push awaits explicit owner approval and confirmation that the supplied competition dataset may be redistributed publicly. Official rules reviewed require a repository and live link but do not answer the dataset licensing question.
+- **Completed:** Dataset-safe release path is ready: `scripts/setup-dataset.mjs` and `scripts/prepare-public-release.mjs`; clean workspace build and download/setup verification passed. Hosted dataset download/use still requires organizer-term confirmation.

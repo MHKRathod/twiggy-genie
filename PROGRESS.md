@@ -165,4 +165,6 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Proposed repository `https://github.com/MHKRathod/twiggy-genie` was checked and does not exist; no remote or publication was created.
 - Targeted secret scan: zero credential-pattern hits in tracked files and Git history; `.env` is ignored. Unrelated `.vscode/settings.json` and `evaluation-results/one.json` remain untouched.
 - Official India AI Open rules require a repository and live link but do not specify redistribution rights for the supplied dataset. Dataset publication permission is unresolved and blocks public creation until confirmed.
+- Dataset-safe release implemented and verified: pinned archive SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f`, safe ZIP extraction, path traversal rejection, six-file allowlist, count/ID/orphan validation, and clean-public-workspace generation.
+- Clean publication workspace verification passed with zero dataset/evaluation/environment files before setup, followed by verified dataset setup and production build. Temporary workspace was removed.
 a

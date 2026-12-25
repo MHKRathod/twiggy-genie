@@ -31,6 +31,8 @@
 - GitHub CLI 2.108.0 is installed. Authentication verified as `MHKRathod` after removing stale proxy variables; the CLI uses HTTPS and its Git credential helper.
 - Target repository check: `MHKRathod/twiggy-genie` does not currently exist. No remote or publication was created.
 - Targeted publication audit found zero credential hits in tracked files or history, `.env` remains ignored, and only the known unrelated local files are untracked.
+- Dataset-safe public release tooling is implemented: `npm run dataset:setup` verifies the organizer archive SHA-256, safely extracts it and validates 120 restaurants, 3,000 dishes and 40 intents; `npm run publication:prepare -- <empty-directory>` excludes the dataset, evaluation artifacts, environment files, editor settings and generated output from a fresh release workspace.
+- Temporary clean-public-release verification passed: 62 tracked files copied, zero dataset/evaluation/environment files before setup, verified dataset download/setup, and production build passed. The temporary workspace was removed.
 
 ## Atlas verification status
 
@@ -80,6 +82,7 @@
 - Public deployment and public smoke remain pending. Focused adversarial, six-record injection, and deterministic 40-intent evaluation evidence is now present.
 - All 40 unique real-Gemini intents have now run; the corrected unique-intent result is 37/40. Three no-match failures are preserved for unavailable Delhi/Pune Biryani records.
 - The previous Atlas TLS alert was resolved after the owner updated the current public IP allowlist. No mock fallback was used.
+- Public dataset handling: redistribution permission was not found in the local archive README or official competition rules. The public-release path therefore downloads the organizer archive at build time instead of committing it; hosted download/use remains subject to organizer terms.
 
 ## Requirement coverage
 
