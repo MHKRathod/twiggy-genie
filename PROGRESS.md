@@ -238,3 +238,11 @@ a
 - Final local gate passed: **43/43 tests across 11 files**, typecheck, lint, format and production build.
 - Controlled real Gemini/Mongo smoke passed typoed search, cart addition and quantity mutation; no mock fallback was observed.
 - Next: publish this final repair checkpoint using the dataset-excluded workflow, verify Render auto-deploy and run focused public smoke. Do not submit the competition form automatically.
+
+### Phase 10.1 post-deploy evidence
+
+- Public dataset-safe checkpoint `2a0c1af` was pushed and Render’s newest deploy succeeded. Historical `783fbed` remains visible only as the preceding deployment record.
+- Public `/health` returned HTTP 200 with MongoDB persistence and 120 restaurants/3,000 dishes. Evaluator-token contract returned HTTP 201 with only `token`.
+- Public MCP rejected unauthenticated initialization with HTTP 401 and authenticated `tools/list` exposed exactly the eight mandatory tool names.
+- Controlled public chat returned HTTP 200 using `provider: gemini` and invoked `search_restaurants` for a typoed request; no error and no mock fallback were observed.
+- Acceptance remains conditional for deferred/non-verified capabilities: physical microphone hardware, Telugu testing, genuine token-delta streaming and group ordering. The competition form is intentionally not submitted.

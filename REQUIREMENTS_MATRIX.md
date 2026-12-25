@@ -117,5 +117,5 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | Cross-restaurant cart conflict | Implemented and tested | Explicit replacement route and 43-test suite |
 | ETA coordinate consistency | Implemented and tested | Stale coordinates fall back to city center; regression assertion |
 | Fresh-conversation order history/tracking | Implemented locally | Optional latest-order lookup through authenticated `track_order` |
-| Public Render acceptance | Verified on prior public checkpoint | Live `783fbed`, health 200, MongoDB 120/3,000, MCP 8 tools |
-| Final repair public rollout | Pending | Must follow final dataset-excluded publication |
+| Public Render acceptance | Verified on final public checkpoint | `2a0c1af` deploy succeeded; health 200, MongoDB 120/3,000, evaluator-token contract, MCP auth and 8 tools passed |
+| Final repair public rollout | Verified | Dataset-safe public `main` pushed; controlled real Gemini chat returned provider `gemini` and `search_restaurants` |

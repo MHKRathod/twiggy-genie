@@ -200,3 +200,12 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - **Verification:** full suite **43/43 across 11 files**, typecheck, lint, format check and production build passed. Real MongoDB/Gemini smoke passed typoed biryani search, MCP search, add-to-cart and set-quantity. Browser verified Discover controls, current quantity `1`, sidebar count `1`, profile defaults and voice icon at desktop/mobile widths.
 - **Latest Git:** local checkpoint is pending the final repair commit; public checkpoint is `783fbed` before these final repairs. Public rollout must be updated after the new checkpoint.
 - **Limitations:** physical microphone hardware was not tested; Telugu support, genuine token-delta streaming and group ordering remain unverified/deferred. Historical evaluation remains 31/40 first attempt and 37/40 corrected unique intents.
+
+## Phase 10.1 post-deploy verification — 2026-12-26
+
+- **Current status:** Conditional pass; public acceptance evidence is complete. Competition form remains owner-controlled.
+- **Render:** newest dataset-safe public commit `2a0c1af` deployed successfully on Free/Oregon. The dashboard’s prior-deployment summary still shows `783fbed`; the newest deploy record is `2a0c1af` and succeeded.
+- **Public evidence:** `/health` HTTP 200, MongoDB persistence, 120 restaurants and 3,000 dishes; evaluator token HTTP 201 with exact `token` key; unauthorized MCP HTTP 401; authenticated discovery returned the exact eight mandatory tools.
+- **Real Gemini:** public authenticated chat HTTP 200 for typoed `i wnat biryani under 500`; SSE events included `provider: gemini`, `search_restaurants`, `assistant_message` and `done`, with no error or mock fallback.
+- **Final local evidence:** `npm test` 43/43 across 11 files, typecheck, lint, format check and production build passed. Public release excludes `.env`, dataset, evaluation artifacts, editor settings and secrets.
+- **Recommended next task:** manually complete the competition submission form. Do not claim unsupported Telugu, hardware microphone, token-delta streaming or group-ordering functionality.

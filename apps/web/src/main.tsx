@@ -696,7 +696,6 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
                       >
                         +
                       </button>
-                      ＋
                     </div>
                   </div>
                 ))}

@@ -125,6 +125,7 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 
 - **Completed:** public health, evaluator isolation, MCP authorization and exact eight-tool discovery verified on Render `783fbed`.
 - **Completed locally:** Discover quantity controls/sidebar synchronization, explicit replacement choice, ETA stale-coordinate fallback, fresh latest-order tracking, voice visibility and INR audit.
-- **Pending:** publish the final repair checkpoint and re-verify the public deployment after auto-deploy.
+- **Completed:** public dataset-safe checkpoint `2a0c1af` deployed successfully; public health, evaluator-token contract, MCP authorization/discovery and real Gemini chat smoke were re-verified.
+- **Remaining:** manually submit the competition form; physical microphone hardware, Telugu coverage, genuine token-delta streaming and secure group ordering remain deferred/unverified.
 - **Owner-controlled:** competition form submission and any organizer-specific final declaration.
 - **Deferred:** physical microphone testing, Telugu verification, genuine token-delta streaming, group ordering and weather integration.
