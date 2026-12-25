@@ -206,4 +206,5 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - **Verified:** Compiled local production rehearsal used MongoDB and returned HTTP 200 health with 120 restaurants and 3,000 dishes.
 - **Verified:** Controlled real Gemini smoke passed search, add-to-cart and set-quantity follow-up with `provider: gemini`; no mock fallback observed.
 - **Next:** publish through the dataset-excluded release workflow, allow Render auto-deploy, then run focused public cart/lifecycle acceptance. Do not rerun the full 40-intent evaluation.
+- **Completed after publication:** dataset-excluded public commit `f08e6a9` deployed successfully. Focused public HTTPS acceptance passed frontend, MongoDB health 120/3,000, exact eval-token/profile, official eight-tool MCP discovery, real Gemini search/add/set-quantity, complete automatic lifecycle and no credential leakage.
 a

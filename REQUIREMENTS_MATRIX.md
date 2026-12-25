@@ -80,6 +80,7 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 - Automatic order lifecycle: implemented with configurable interval, persisted timestamps, conditional Mongo transitions, restart catch-up and cancellation protection; lifecycle tests passed.
 - Gemini context: bounded current cart/search summary is supplied for follow-up mutations without credentials or tokens; controlled real smoke used Gemini for search, add and set-quantity.
 - Release gate: local typecheck, lint, format check and production build passed. Public redeploy remains pending the dataset-excluded checkpoint.
+- Public acceptance: `f08e6a9` passed frontend/health, MongoDB dataset counts, exact evaluator isolation, eight-tool MCP discovery, real Gemini search/add/set-quantity, full lifecycle progression and credential-leak scan.
 
 ## Phase 7.0 release-preparation evidence
 
