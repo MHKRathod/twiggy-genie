@@ -134,3 +134,7 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | Structured failure explanations | Implemented locally | MCP error code/message retained safely; related full suite passed |
 | Customer conversation catalogue | Created | 150 scenarios across 50 categories in `CUSTOMER_CONVERSATION_TEST_MATRIX.md` |
 | Phase 11 public rollout | Pending | Requires dataset-safe publication and focused public smoke |
+| Phase 11.1 catalogue runner | Implemented | `scripts/customer-catalogue-evaluate.ts` supports real/deterministic modes, selected IDs, checkpoints, resume, tool/argument capture and matrix updates |
+| Phase 11.1 deterministic catalogue | Partially verified | 150/150 executed; 111 passed, 39 failed; failures remain documented |
+| Phase 11.1 real Gemini catalogue | Partially verified | 50 unique rows executed; 47 first-attempt passes; 100 primary rows remain unexecuted |
+| Phase 11.1 quality gate | Verified | 46/46 tests, typecheck, lint, format and production build passed |

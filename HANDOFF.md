@@ -190,6 +190,16 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Pending: physical microphone hardware testing and Render rollout/public smoke for this checkpoint. Token-delta streaming and Telugu verification remain unclaimed.
 - Git: local `7ea8b82`; public dataset-excluded `main` `cd096cf`. Pre-existing `.vscode/settings.json` and `evaluation-results/one.json` remain unrelated and unstaged. No credentials or dataset files are part of this work.
 - Recommended next task: controlled real-Gemini multi-turn journeys and browser UI checks, then dataset-excluded release only after acceptance.
+
+## Phase 11.1 catalogue execution checkpoint — 2026-12-26
+
+- Reusable runner created: [scripts/customer-catalogue-evaluate.ts](./scripts/customer-catalogue-evaluate.ts). It supports deterministic/real modes, selected IDs, resumable checkpoints, tool/argument capture, state checks and matrix updates.
+- Actual evidence: deterministic **150/150 executed, 111 passed, 39 failed**; primary real Gemini **50 unique rows, 47 passed first attempt, 3 failed**; repair IDs 8/11/48 **2 passed, 1 safe no-order failure**; extension **10 rows, 6 passed, 4 failed**.
+- Gemini budget: **161 recorded attempts / 250 cap**, INR 0, ten-second gate, no mock fallback in real mode.
+- Matrix: all 150 rows have statuses; 100 primary rows remain unexecuted with real Gemini. Ten real multi-turn journeys were not achieved. Comprehensive acceptance is not claimed.
+- Repairs: safe clarification for vague cravings/incomplete budgets; `remove one` now preserves quantity one. Full quality gate passed **46/46 tests**, typecheck, lint, format and build.
+- Known evidence limitation: several extension failures reveal setup/context continuity weaknesses and remain recorded rather than hidden.
+- Next task: review failed catalogue rows, fix general context continuity, rerun affected and unseen real journeys within quota, then dataset-safe publish only after local acceptance.
 -
 ## Phase 10.1 final acceptance — 2026-12-26
 

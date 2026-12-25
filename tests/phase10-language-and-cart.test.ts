@@ -93,6 +93,15 @@ describe("Phase 10 language and cart regressions", () => {
     expect(cart.body.cart.items[0].quantity).toBe(1);
   });
 
+  it("clarifies vague cravings and incomplete budget constraints", async () => {
+    const { app, token } = await fixture();
+    const surprise = await chat(app, token, "hungry, surprise me");
+    expect(surprise.assistant).toContain("What would you like today");
+    const incomplete = await chat(app, token, "biryani under");
+    expect(incomplete.assistant).toContain("What budget should I use");
+    expect(incomplete.body).not.toContain('"tool":"search_restaurants"');
+  });
+
   it("requires explicit replacement for a cross-restaurant cart and rejects stale city coordinates", async () => {
     const store = new MemoryStore(loadDataset());
     const app = createApp(store);

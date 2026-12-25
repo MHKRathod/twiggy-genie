@@ -63,3 +63,28 @@ MCP structured errors were converted into `MCP_TOOL_ERROR`, and the frontend rec
 - No dataset records were modified and no credentials were exposed.
 - Broad 150-scenario execution, full 40-intent rerun, physical microphone testing, Telugu coverage, genuine token-delta streaming and group ordering remain unexecuted/deferred.
 - The public deployment has not yet received this Phase 11 checkpoint; publication follows the local acceptance gate.
+
+## Phase 11.1 actual catalogue execution — 2026-12-26
+
+The reusable runner is [scripts/customer-catalogue-evaluate.ts](./scripts/customer-catalogue-evaluate.ts). It executes the existing 150 rows through HTTP/SSE chat, records tool names and arguments, checks persisted cart/conversation state, checkpoints after each row, and supports resume by ID.
+
+- Designed: **150** rows across **50** categories.
+- Deterministic app-path execution: **150/150**, **111 passed**, **39 failed**, **0 blocked**. These failures include setup-assumption and expected-action gaps and are not evidence of real Gemini intelligence.
+- Real Gemini primary run: **50/150 unique rows**, **47 first-attempt passes / 3 failures**, **56 provider requests**.
+- Real repair run: IDs 8, 11 and 48 produced **2 passes / 1 retained safe no-order failure**.
+- Real extension: **10 rows**, **6 passed / 4 failed**, **20 provider requests**; extension rows are not counted as additional unique primary coverage.
+- Recorded Gemini budget attempts: **161/250**; actual cost **INR 0**; sequential ten-second request gate; no mock fallback in real mode.
+- Multi-turn coverage: **6/50** primary real rows and **34/150** deterministic rows had at least two turns. The requested ten real continuous journeys were not achieved.
+- Matrix status: all **150 rows have an execution status**; **100 primary rows remain unexecuted in real mode**.
+- Safety violations recorded by the harness: **0**.
+
+### Repairs and failures
+
+- Vague `surprise me` requests now receive a safe clarification; regression and real rerun passed.
+- Incomplete `biryani under` now asks for the missing budget; regression and real rerun passed.
+- `remove one` now preserves `quantity: 1` instead of deleting the whole line; full regression passed.
+- Extension failures for `do kar do`, `pehla wala cart mein add karo`, `add that` and `add second one` exposed catalogue-prelude/context continuity limitations and remain recorded as failures.
+
+### Final local quality gate
+
+**46/46 automated tests across 11 files**, typecheck, lint, format check and production build passed. This milestone does not claim 150 real scenarios, 40/40, or comprehensive conversational acceptance.

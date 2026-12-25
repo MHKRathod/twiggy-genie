@@ -172,3 +172,10 @@ All entries are chronological and describe verified workspace changes. No creden
 - Preserved structured MCP failure reasons and added regressions; full suite increased to 45/45.
 - Dataset-safe public deployment `d6324fe` verified Live with HTTP 200 MongoDB health, fresh evaluator-token creation, conversation persistence and real Gemini search → cheapest → add-it smoke.
 - Expired profile sessions now recover to sign-in instead of leaving the application on an indefinite loading screen; post-fix suite remains 45/45.
+
+## 2026-12-26 — Phase 11.1 customer catalogue
+
+- Added resumable deterministic/real customer catalogue evaluator with tool, argument, latency, request and persisted-state evidence.
+- Executed all 150 rows deterministically and 50 unique rows with real Gemini; preserved incomplete real coverage and failed-row evidence.
+- Fixed vague-craving and incomplete-budget clarification and quantity-one removal semantics.
+- Full local quality gate now passes 46/46 tests, typecheck, lint, format and production build.

@@ -143,3 +143,10 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Use authenticated `GET /api/conversations/latest` for Mongo-backed remount/refresh hydration, filtered by user ID; client-only state was rejected because navigation made persisted conversations appear to disappear.
 - Preserve structured MCP error messages at the Genie boundary while keeping backend validation authoritative.
 - Publish Phase 11 only through the dataset-excluded clone; public `d6324fe` is verified Live. Broad scenarios and deferred voice/Telugu/token-streaming/group-ordering work remain unclaimed.
+
+## 2026-12-26 — Phase 11.1 catalogue evidence
+
+- Keep deterministic and real-Gemini catalogue results separate. Deterministic execution covers safety/state paths but is not evidence of model intelligence.
+- Require observable tool calls and persisted state in the reusable runner; HTTP success or plausible prose alone cannot pass a customer scenario.
+- Preserve failed real scenarios and setup/context limitations instead of adding phrase-specific branches. Current evidence is 50 unique real rows, not all 150.
+- Keep the ten-second Gemini interval and 250-attempt hard budget. Recorded total is 161 attempts at INR 0.
