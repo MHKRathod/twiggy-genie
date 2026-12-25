@@ -122,6 +122,10 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 
 ## Phase 11 conversational intelligence status — 2026-12-26
 
+### Public acceptance correction
+
+| Phase 11 public rollout | Verified | Dataset-safe `d6324fe` is Live; public health, evaluator token, conversation persistence and real Gemini cheapest → add-it smoke passed |
+
 | Requirement | Status | Evidence |
 | --- | --- | --- |
 | Selected comparison reference | Implemented and tested | Persisted `selectedDishId`; real owner flow added actual cheapest `D0091` after “add it” |

@@ -11,6 +11,14 @@
 - Continuous browser journey: **passed** for authenticated search, visible response, Genie → Cart → Genie, refresh hydration and MongoDB conversation restoration.
 - Public Phase 10.1 evidence remains historical and separate: public runtime `068559e` is the previous release before this Phase 11 implementation.
 
+## Public Phase 11 acceptance addendum
+
+- Render reports dataset-safe public commit `d6324fe` as Live on Free/Oregon.
+- Public `/health` returned HTTP 200 with `persistence: mongodb`, 120 restaurants and 3,000 dishes.
+- A fresh isolated evaluator user was created successfully; authenticated `GET /api/conversations/latest` returned the six-message conversation after the smoke journey.
+- Real Gemini public journey passed in Hyderabad: `I want biryani` invoked `search_restaurants`; `Show me the cheapest one` selected Hyderabadi Chicken Biryani (Combo) at ₹228; `Add it to my cart` invoked `add_to_cart` and returned `Cart updated. Your total is ₹228.`
+- A separate Bengaluru/₹1,000 journey truthfully returned no safe match and did not add an unrelated dish. No mock fallback was observed and temporary token/output files were deleted.
+
 ## Root causes
 
 ### Cheapest selection was not persisted

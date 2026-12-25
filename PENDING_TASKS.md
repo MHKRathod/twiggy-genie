@@ -132,6 +132,11 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 
 ## Phase 11 current gate
 
+### Public acceptance correction — 2026-12-26
+
+- **Completed:** Dataset-safe public commit `d6324fe` deployed Live. Public health, evaluator token creation, conversation persistence and real Gemini search → cheapest → add-it smoke passed.
+- **Pending:** broad catalogue execution, full 40-intent rerun, physical microphone, Telugu, genuine token-delta streaming, group ordering and manual competition submission. Do not claim 40/40.
+
 - **Completed locally:** cheapest comparison selection, “add it” cart execution, authenticated conversation hydration, navigation/refresh continuity and structured MCP error propagation.
 - **Evidence:** 150-scenario catalogue; focused 5/5; full 45/45; real local Gemini/Mongo flow added the actual cheapest dish and browser restoration returned persisted messages.
 - **Pending:** dataset-safe publication and public Phase 11 smoke; broad catalogue execution, full 40-intent rerun, physical microphone, Telugu, genuine token-delta streaming, group ordering and manual competition submission.

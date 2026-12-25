@@ -212,6 +212,14 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 
 ## Phase 11 conversational intelligence — current milestone
 
+### Public acceptance correction — 2026-12-26
+
+- **Status:** Conditional pass; local and focused public acceptance passed on dataset-safe public commit `d6324fe`.
+- **Render:** Dashboard reports `d6324fe` as the last successfully deployed commit and Live.
+- **Public evidence:** `/health` HTTP 200 with MongoDB and 120/3,000 data; fresh evaluator token creation; authenticated conversation hydration; real Gemini Hyderabad search → cheapest selection → `add_to_cart`, with final total ₹228.
+- **Safety evidence:** separate Bengaluru/₹1,000 biryani request returned a truthful no-match and did not add an unrelated item. No mock fallback or secret/token values were retained.
+- **Remaining:** broad 150-scenario execution, full 40-intent rerun, physical microphone, Telugu, genuine token-delta streaming, group ordering and manual competition submission.
+
 - **Status:** Local implementation and focused acceptance passed; public deployment is pending this checkpoint.
 - **Catalogue:** 150 customer scenarios across 50 categories created in `CUSTOMER_CONVERSATION_TEST_MATRIX.md`.
 - **Root causes fixed:** comparison selection was display-only, so “add it” lacked a stable cheapest dish ID; ChatView remounted with a greeting because no authenticated conversation hydration endpoint existed; structured MCP errors were collapsed into a generic message.
