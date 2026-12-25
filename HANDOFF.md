@@ -1,7 +1,7 @@
 # Project Handoff
 
 **Last updated:** 2026-12-25 23:25 +05:30
-**Current phase:** Phase 7.2.1 Render build repair; EXDEV fix verified, redeploy pending.
+**Current phase:** Phase 7.2.1 Render build repair; dataset/build fixes verified, Render startup is blocked by Atlas egress allowlisting.
 
 ## Completed functionality
 
@@ -105,7 +105,7 @@
 ## Git and deployment
 
 - Git: local `master`; latest local checkpoint is `810008f` (`Record public repository publication`). Public release history is separate on GitHub `main` at `1550d7b0b7f185294f2808482be026bee94b1515`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
-- Deployment: Render Free Web Service exists in Oregon/Free, but the first build failed during dataset setup with EXDEV. No credentials, billing or paid resource changes were made; redeploy is pending the fix push.
+- Deployment: Render Free Web Service exists in Oregon/Free at `https://twiggy-genie-j7xc.onrender.com`. The EXDEV dataset failure and omitted-devDependencies build failure are fixed; startup then failed on MongoDB TLS/Atlas access before the port bound. No credentials, billing or paid resource changes were made.
 
 ## External dependencies and blockers
 
@@ -114,7 +114,14 @@
 
 ## Recommended next task
 
-Push the EXDEV/Node repair to the clean public `main`, allow Render auto-deploy, inspect the new build, then obtain outbound CIDRs, approve the restricted Atlas allowlist, and run public smoke tests.
+Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add only those CIDRs to Atlas Network Access, then allow Render to restart and run public smoke tests. Do not use `0.0.0.0/0` or disable TLS.
+
+## Phase 7.2.1 observed deployment result
+
+- Fresh dataset-excluded publication verification passed after the build-command fix: no dataset before setup, `npm ci --include=dev`, verified dataset installation (120 restaurants, 3,000 dishes, 40 intents), production build, and temporary-workspace cleanup.
+- Public clean release commit `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70` was pushed to `main`; Render auto-deploy used that commit. Render logs confirm Node `22.12.0`, verified dataset installation, and completed production build.
+- Render startup failed externally with `ReplicaSetNoPrimary` and TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` from the Atlas hosts, followed by no open port and process exit status 1. This does not justify weakening TLS or changing credentials.
+- Current checkpoint: local `a9ff5ff3237ac359edfddf0bc113f3ab05d19c54`; public `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70`. Local unrelated `.vscode/settings.json` and `evaluation-results/one.json` remain unstaged.
 
 ## Phase 6.1 evidence addendum
 
