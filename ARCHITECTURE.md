@@ -28,6 +28,14 @@ The LLM is an orchestrator, never an authority. The server owns identity, prices
 - `order-lifecycle.ts` is a server worker that derives due lifecycle stages from authoritative `createdAt`, then applies conditional Mongo transitions. It uses `ORDER_LIFECYCLE_INTERVAL_MS` for demonstration timing, skips cancelled/terminal orders, and catches up safely after restart.
 - Gemini receives a bounded, non-sensitive summary of the current last search and cart items to resolve follow-up mutations; it never receives credentials, JWTs or hidden reasoning. Tool results remain authoritative.
 
+## Phase 10.1 acceptance additions
+
+- Search uses conservative catalogue-aware edit-distance matching only for food entity terms; safety constraints remain exact and deterministic.
+- Conversation state stores a bounded latest result set with dish IDs, prices, ratings and display order for grounded “all”, “cheapest”, comparison and positional follow-ups.
+- Discover uses authenticated cart state for quantity controls. Cross-restaurant replacement requires an explicit user-facing choice and a server-validated `replaceCart` request; the eight MCP tools are unchanged.
+- ETA coordinates are validated against the selected city. Stale coordinates more than 50 km from the city center are ignored in favor of the documented city reference, avoiding fabricated cross-city travel times.
+- `track_order` accepts an optional order ID for backward-compatible latest-order lookup, while ownership is still enforced by the authenticated MCP context.
+
 ## Selected repository and runtime shape
 
 Use one TypeScript monorepo. The frontend, backend, shared contracts/policy, seed tooling, and tests ship together so API, MCP, and Genie cannot silently diverge. Proposed tree:

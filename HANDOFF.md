@@ -190,3 +190,13 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Pending: physical microphone hardware testing and Render rollout/public smoke for this checkpoint. Token-delta streaming and Telugu verification remain unclaimed.
 - Git: local `7ea8b82`; public dataset-excluded `main` `cd096cf`. Pre-existing `.vscode/settings.json` and `evaluation-results/one.json` remain unrelated and unstaged. No credentials or dataset files are part of this work.
 - Recommended next task: controlled real-Gemini multi-turn journeys and browser UI checks, then dataset-excluded release only after acceptance.
+-
+## Phase 10.1 final acceptance — 2026-12-26
+
+- **Verdict:** CONDITIONAL PASS. Local implementation and public deployment gates passed; competition form submission remains owner-controlled.
+- **Public runtime:** Render dashboard reports Live on `783fbed`; public `/health` returns HTTP 200 with MongoDB persistence and 120 restaurants/3,000 dishes.
+- **Public contract:** evaluator token returned HTTP 201 with only `token`; fresh tokens differed; unauthenticated MCP returned 401; authenticated initialization and `tools/list` returned exactly eight required names.
+- **Repairs:** Discover synchronized quantity controls and sidebar count; explicit cross-restaurant replacement; city-consistent ETA fallback; fresh-conversation latest-order tracking; final INR/source audit; voice SVG visibility.
+- **Verification:** full suite **43/43 across 11 files**, typecheck, lint, format check and production build passed. Real MongoDB/Gemini smoke passed typoed biryani search, MCP search, add-to-cart and set-quantity. Browser verified Discover controls, current quantity `1`, sidebar count `1`, profile defaults and voice icon at desktop/mobile widths.
+- **Latest Git:** local checkpoint is pending the final repair commit; public checkpoint is `783fbed` before these final repairs. Public rollout must be updated after the new checkpoint.
+- **Limitations:** physical microphone hardware was not tested; Telugu support, genuine token-delta streaming and group ordering remain unverified/deferred. Historical evaluation remains 31/40 first attempt and 37/40 corrected unique intents.

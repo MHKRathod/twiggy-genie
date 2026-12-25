@@ -537,6 +537,12 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
   const [results, setResults] = useState<SearchResult[]>([]);
   const [recommendation, setRecommendation] = useState<{ reason: string }>();
   const [error, setError] = useState("");
+  const [cart, setCart] = useState<Cart>();
+  const [replacement, setReplacement] = useState<{ dishId: string; name: string }>();
+  const refreshDiscoverCart = async () => {
+    const value = await api<{ cart: Cart }>("/api/cart", token);
+    setCart(value.cart);
+  };
   const search = async () => {
     try {
       setError("");
@@ -551,17 +557,26 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
     void api<{ reason: string }>("/api/recommendations", token)
       .then(setRecommendation)
       .catch(() => undefined);
+    void refreshDiscoverCart().catch(() => undefined);
     void search();
   }, [user.city, user.diet, user.budget]);
-  const add = async (dishId: string) => {
+  const mutateQuantity = async (dishId: string, quantity: number) => {
     try {
-      await api("/api/cart/items", token, {
-        method: "POST",
-        body: JSON.stringify({ dishId, quantity: 1, budget: budget ? Number(budget) : undefined }),
-      });
+      if (quantity <= 0) await api(`/api/cart/items/${dishId}`, token, { method: "DELETE" });
+      else if (cart?.items.some((item) => item.dishId === dishId))
+        await api(`/api/cart/items/${dishId}`, token, { method: "PATCH", body: JSON.stringify({ quantity }) });
+      else
+        await api("/api/cart/items", token, {
+          method: "POST",
+          body: JSON.stringify({ dishId, quantity, budget: budget ? Number(budget) : undefined }),
+        });
+      await refreshDiscoverCart();
       onCartChange();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not add to cart");
+      const message = err instanceof Error ? err.message : "Could not update cart";
+      const dish = results.flatMap((result) => result.matchingDishes).find((item) => item.id === dishId);
+      if (message.includes("one restaurant") && dish) setReplacement({ dishId, name: dish.name });
+      else setError(message);
     }
   };
   return (
@@ -599,6 +614,36 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
         </section>
       )}
       {error && <p className="error-text">{error}</p>}
+      {replacement && (
+        <div className="confirm-banner" role="alertdialog" aria-label="Replace cart confirmation">
+          <p>Your cart contains dishes from another restaurant. Replace it with {replacement.name} and continue?</p>
+          <button
+            className="button button-primary"
+            onClick={() => {
+              void api("/api/cart/items", token, {
+                method: "POST",
+                body: JSON.stringify({
+                  dishId: replacement.dishId,
+                  quantity: 1,
+                  replaceCart: true,
+                  budget: budget ? Number(budget) : undefined,
+                }),
+              })
+                .then(async () => {
+                  setReplacement(undefined);
+                  await refreshDiscoverCart();
+                  onCartChange();
+                })
+                .catch((err) => setError(err instanceof Error ? err.message : "Could not replace cart"));
+            }}
+          >
+            Replace cart and add
+          </button>
+          <button className="button button-ghost" onClick={() => setReplacement(undefined)}>
+            Keep current cart
+          </button>
+        </div>
+      )}
       <div className="restaurant-grid">
         {results.map((result) => (
           <article className="restaurant-card" key={result.restaurant.id}>
@@ -628,9 +673,31 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
                         ₹{dish.price} · {dish.prep_minutes} min
                       </small>
                     </div>
-                    <button className="add-button" onClick={() => void add(dish.id)} aria-label={`Add ${dish.name}`}>
+                    <div className="dish-quantity" aria-label={`${dish.name} quantity controls`}>
+                      <button
+                        className="quantity-button"
+                        onClick={() =>
+                          void mutateQuantity(
+                            dish.id,
+                            Math.max(0, (cart?.items.find((item) => item.dishId === dish.id)?.quantity ?? 0) - 1),
+                          )
+                        }
+                        aria-label={`Decrease ${dish.name}`}
+                      >
+                        −
+                      </button>
+                      <span>{cart?.items.find((item) => item.dishId === dish.id)?.quantity ?? 0}</span>
+                      <button
+                        className="quantity-button"
+                        onClick={() =>
+                          void mutateQuantity(dish.id, (cart?.items.find((item) => item.dishId === dish.id)?.quantity ?? 0) + 1)
+                        }
+                        aria-label={`Increase ${dish.name}`}
+                      >
+                        +
+                      </button>
                       ＋
-                    </button>
+                    </div>
                   </div>
                 ))}
               </div>

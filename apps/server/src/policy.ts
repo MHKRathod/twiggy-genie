@@ -33,8 +33,12 @@ export function checkDish(user: User, dish: Dish): SafetyResult {
 }
 
 export function getReferenceCoordinates(user: User): [number, number] {
-  if (user.latitude !== undefined && user.longitude !== undefined) return [user.latitude, user.longitude];
-  return CITY_COORDS[user.city] ?? [0, 0];
+  const cityCenter = CITY_COORDS[user.city];
+  if (user.latitude === undefined || user.longitude === undefined) return cityCenter ?? [0, 0];
+  if (!cityCenter) return [user.latitude, user.longitude];
+  // Profile coordinates can outlive a city change. Do not calculate a cross-country
+  // ETA from stale coordinates; use the selected city's documented center instead.
+  return haversineKm(user.latitude, user.longitude, cityCenter[0], cityCenter[1]) <= 50 ? [user.latitude, user.longitude] : cityCenter;
 }
 
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {

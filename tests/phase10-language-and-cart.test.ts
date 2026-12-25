@@ -4,6 +4,8 @@ import { createApp } from "../apps/server/src/app.js";
 import { attachMcp } from "../apps/server/src/mcp.js";
 import { loadDataset } from "../apps/server/src/data.js";
 import { MemoryStore } from "../apps/server/src/store.js";
+import { getReferenceCoordinates } from "../apps/server/src/policy.js";
+import type { User } from "../apps/server/src/types.js";
 
 const servers: Array<ReturnType<ReturnType<typeof createApp>["listen"]>> = [];
 afterEach(async () => Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve())))));
@@ -56,5 +58,44 @@ describe("Phase 10 language and cart regressions", () => {
     expect(removed.body).toContain('"operation":"remove"');
     const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
     expect(cart.body.cart.items[0].quantity).toBe(1);
+  });
+
+  it("requires explicit replacement for a cross-restaurant cart and rejects stale city coordinates", async () => {
+    const store = new MemoryStore(loadDataset());
+    const app = createApp(store);
+    attachMcp(app, store);
+    const server = app.listen(0);
+    servers.push(server);
+    await new Promise<void>((resolve) => server.once("listening", resolve));
+    const token = (await request(app).post("/api/eval/token").send({ city: "Bengaluru", diet: "veg", allergens: [], budget: 100000 })).body
+      .token;
+    const veg = store.dataset.dishes.filter((dish) => dish.veg_type === "veg");
+    const first = veg[0];
+    const second = veg.find((dish) => dish.restaurant_id !== first.restaurant_id)!;
+    await request(app).post("/api/cart/items").set("authorization", `Bearer ${token}`).send({ dishId: first.id, quantity: 1 });
+    const conflict = await request(app)
+      .post("/api/cart/items")
+      .set("authorization", `Bearer ${token}`)
+      .send({ dishId: second.id, quantity: 1 });
+    expect(conflict.status).toBe(409);
+    expect(conflict.body.error.code).toBe("MULTI_RESTAURANT_CART");
+    const replaced = await request(app)
+      .post("/api/cart/items")
+      .set("authorization", `Bearer ${token}`)
+      .send({ dishId: second.id, quantity: 1, replaceCart: true });
+    expect(replaced.status).toBe(201);
+    expect(replaced.body.cart.items).toHaveLength(1);
+    const stale = {
+      id: "u",
+      email: "u@example.com",
+      passwordHash: "",
+      city: "Bengaluru",
+      diet: "veg",
+      allergens: [],
+      latitude: 28.6,
+      longitude: 77.2,
+      createdAt: new Date().toISOString(),
+    } as User;
+    expect(getReferenceCoordinates(stale)).toEqual([12.9716, 77.5946]);
   });
 });

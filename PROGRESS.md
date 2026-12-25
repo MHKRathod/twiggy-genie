@@ -230,3 +230,11 @@ a
 - Implemented shared catalog-aware conservative typo tolerance, structured latest-result memory, positional/cheapest follow-ups, quantity-aware cart decrement, single-path chat errors, profile-driven Discover defaults, and raw catalogue-description isolation.
 - Verified `npm test`: **42/42 tests across 11 files**; typecheck, lint, format check and production build also passed.
 - Pending: controlled real-Gemini journeys, browser usability screenshots/voice checks, and dataset-safe public deployment of this checkpoint. The known-good public runtime remains unchanged.
+-
+## Phase 10.1 final acceptance — current milestone
+
+- Public Render was verified Live on `783fbed`; `/health` returned HTTP 200 with MongoDB and 120/3,000 dataset counts; eval-token and eight-tool MCP contract passed.
+- Fixed Discover quantity synchronization, explicit cross-restaurant replacement, stale-coordinate ETA handling and fresh-conversation order tracking.
+- Final local gate passed: **43/43 tests across 11 files**, typecheck, lint, format and production build.
+- Controlled real Gemini/Mongo smoke passed typoed search, cart addition and quantity mutation; no mock fallback was observed.
+- Next: publish this final repair checkpoint using the dataset-excluded workflow, verify Render auto-deploy and run focused public smoke. Do not submit the competition form automatically.

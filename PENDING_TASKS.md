@@ -120,3 +120,11 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - Perform desktop/mobile browser inspection of voice controls, INR rendering, Discover quantity controls and error states.
 - Publish through the dataset-excluded workflow only after local real-provider and browser acceptance.
 - Genuine token-delta streaming, Telugu verification and secure group ordering remain deferred.
+-
+## Phase 10.1 final gate
+
+- **Completed:** public health, evaluator isolation, MCP authorization and exact eight-tool discovery verified on Render `783fbed`.
+- **Completed locally:** Discover quantity controls/sidebar synchronization, explicit replacement choice, ETA stale-coordinate fallback, fresh latest-order tracking, voice visibility and INR audit.
+- **Pending:** publish the final repair checkpoint and re-verify the public deployment after auto-deploy.
+- **Owner-controlled:** competition form submission and any organizer-specific final declaration.
+- **Deferred:** physical microphone testing, Telugu verification, genuine token-delta streaming, group ordering and weather integration.

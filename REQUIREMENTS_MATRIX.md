@@ -108,3 +108,14 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | Profile-consistent Discover defaults | Implemented locally | Source inspection, typecheck and build |
 | Real Gemini Phase 10 journeys | Pending | Requires private provider configuration |
 | Public deployment of Phase 10 | Pending | Known-good deployment preserved |
+-
+## Phase 10.1 final acceptance status — 2026-12-26
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Discover minus/current/plus controls and synchronized count | Implemented and browser-verified locally | Desktop Discover showed controls, quantity 1 and sidebar Cart 1 |
+| Cross-restaurant cart conflict | Implemented and tested | Explicit replacement route and 43-test suite |
+| ETA coordinate consistency | Implemented and tested | Stale coordinates fall back to city center; regression assertion |
+| Fresh-conversation order history/tracking | Implemented locally | Optional latest-order lookup through authenticated `track_order` |
+| Public Render acceptance | Verified on prior public checkpoint | Live `783fbed`, health 200, MongoDB 120/3,000, MCP 8 tools |
+| Final repair public rollout | Pending | Must follow final dataset-excluded publication |
