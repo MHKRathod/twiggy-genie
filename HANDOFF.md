@@ -1,7 +1,7 @@
 # Project Handoff
 
 **Last updated:** 2026-12-26 01:58 +05:30
-**Current phase:** Phase 10 comprehensive product repair; local implementation checkpoint pending controlled real-provider and browser acceptance. Known-good public runtime remains unchanged.
+**Current phase:** Phase 10 comprehensive product repair; local acceptance passed and the dataset-excluded public source checkpoint was pushed. Render rollout verification is pending.
 
 ## Phase 9 bonus foundations — current milestone
 
@@ -186,6 +186,7 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Current phase: Phase 10 comprehensive product repair, local checkpoint.
 - Completed: typo-tolerant search, structured result memory, all/cheapest/positional follow-ups, quantity-aware decrement, single customer-facing errors, profile-driven Discover defaults, and raw description isolation.
 - Verified: `npm test` **42/42 across 11 files**, typecheck, lint, format check and production build passed. New regression file `tests/phase10-language-and-cart.test.ts` is 2/2.
-- Pending: real Gemini Phase 10 journeys, browser screenshots/voice hardware checks, and public deployment of this checkpoint. Token-delta streaming and Telugu verification remain unclaimed.
-- Git: latest inspected commit `20680aa`; pre-existing `.vscode/settings.json` and `evaluation-results/one.json` remain unrelated and unstaged. No credentials or dataset files are part of this work.
+- Verified real Gemini: MongoDB-backed local HTTP 200; provider reported `gemini`; typoed biryani search and cheapest result-set follow-up passed. Browser mobile 390px inspection showed the recognizable microphone SVG and no horizontal overflow.
+- Pending: physical microphone hardware testing and Render rollout/public smoke for this checkpoint. Token-delta streaming and Telugu verification remain unclaimed.
+- Git: local `7ea8b82`; public dataset-excluded `main` `cd096cf`. Pre-existing `.vscode/settings.json` and `evaluation-results/one.json` remain unrelated and unstaged. No credentials or dataset files are part of this work.
 - Recommended next task: controlled real-Gemini multi-turn journeys and browser UI checks, then dataset-excluded release only after acceptance.
