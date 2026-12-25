@@ -224,3 +224,9 @@ a
 - Public health returned HTTP 200 with MongoDB persistence and 120 restaurants/3,000 dishes.
 - Public browser signup, time-aware suggestions, real Gemini search, first-result cart addition and clear-cart mutation passed. No mock fallback was observed.
 - The release workspace privately downloaded/validated the dataset, ran the focused 12/12 regressions and build, then removed the dataset and generated output before commit.
+-
+## Phase 10 comprehensive repair — current milestone (2026-12-26)
+
+- Implemented shared catalog-aware conservative typo tolerance, structured latest-result memory, positional/cheapest follow-ups, quantity-aware cart decrement, single-path chat errors, profile-driven Discover defaults, and raw catalogue-description isolation.
+- Verified `npm test`: **42/42 tests across 11 files**; typecheck, lint, format check and production build also passed.
+- Pending: controlled real-Gemini journeys, browser usability screenshots/voice checks, and dataset-safe public deployment of this checkpoint. The known-good public runtime remains unchanged.

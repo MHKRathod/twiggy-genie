@@ -36,6 +36,8 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 type Activity = { id: string; tool: string; status: "running" | "done" | "failed" };
 type Tab = "genie" | "discover" | "cart" | "orders" | "profile";
 type TimeSuggestion = { timeOfDay: string; reason: string; results: Array<{ dish: Dish; restaurant: Restaurant }> };
+const formatInr = (value: number | undefined) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value ?? 0);
 type BrowserSpeechRecognition = {
   lang: string;
   interimResults: boolean;
@@ -378,7 +380,12 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
           }
           if (type === "error") {
             setActivities((current) => current.map((item) => (item.status === "running" ? { ...item, status: "failed" } : item)));
-            setMessages((current) => [...current, { role: "assistant", content: value.message }]);
+            setMessages((current) => {
+              const last = current.at(-1);
+              return last?.role === "assistant" && last.content === value.message
+                ? current
+                : [...current, { role: "assistant", content: value.message }];
+            });
           }
           if (type === "done") setConversationId(value.conversationId);
         }
@@ -466,7 +473,16 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
             onClick={isListening ? stopListening : startListening}
             disabled={busy}
           >
-            {isListening ? "■" : "●"}
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="control-icon">
+              {isListening ? (
+                <path d="M6 6h12v12H6z" />
+              ) : (
+                <>
+                  <rect x="8" y="3" width="8" height="12" rx="4" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+                </>
+              )}
+            </svg>
           </button>
           <input
             aria-label="Message Genie"
@@ -493,7 +509,12 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
         </div>
         <div className="voice-controls">
           <label>
-            <input type="checkbox" checked={speakReplies} onChange={(e) => setSpeakReplies(e.target.checked)} /> Read replies aloud
+            <input type="checkbox" checked={speakReplies} onChange={(e) => setSpeakReplies(e.target.checked)} />
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="control-icon">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" />
+              <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />
+            </svg>
+            Read replies aloud
           </label>
           {speakReplies && (
             <button type="button" onClick={() => window.speechSynthesis?.cancel()}>
@@ -509,10 +530,10 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
   );
 }
 
-function DiscoverView({ token, onCartChange }: { token: string; onCartChange: () => void }) {
-  const [city, setCity] = useState("Bengaluru");
-  const [diet, setDiet] = useState("veg");
-  const [budget, setBudget] = useState("500");
+function DiscoverView({ token, user, onCartChange }: { token: string; user: User; onCartChange: () => void }) {
+  const [city, setCity] = useState(user.city);
+  const [diet, setDiet] = useState(user.diet);
+  const [budget, setBudget] = useState(user.budget ? String(user.budget) : "");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [recommendation, setRecommendation] = useState<{ reason: string }>();
   const [error, setError] = useState("");
@@ -531,7 +552,7 @@ function DiscoverView({ token, onCartChange }: { token: string; onCartChange: ()
       .then(setRecommendation)
       .catch(() => undefined);
     void search();
-  }, []);
+  }, [user.city, user.diet, user.budget]);
   const add = async (dishId: string) => {
     try {
       await api("/api/cart/items", token, {
@@ -595,7 +616,9 @@ function DiscoverView({ token, onCartChange }: { token: string; onCartChange: ()
                 </div>
                 <span className="open-badge">Open</span>
               </div>
-              <p className="card-description">{result.restaurant.description}</p>
+              <p className="card-description">
+                {result.restaurant.cuisine} menu with safety-filtered dishes and server-verified availability.
+              </p>
               <div className="dish-list">
                 {result.matchingDishes.slice(0, 3).map((dish) => (
                   <div className="dish-row" key={dish.id}>
@@ -1046,7 +1069,7 @@ function AppShell({ token, onLogout }: { token: string; onLogout: () => void }) 
             }}
           />
         )}
-        {tab === "discover" && <DiscoverView token={token} onCartChange={refreshCart} />}
+        {tab === "discover" && <DiscoverView token={token} user={user} onCartChange={refreshCart} />}
         {tab === "cart" && <CartView token={token} cart={cart} refresh={refreshCart} onOrderPlaced={() => setTab("orders")} />}
         {tab === "orders" && <OrdersView token={token} />}
         {tab === "profile" && <ProfileView token={token} user={user} onUser={setUser} />}

@@ -145,7 +145,12 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
         cart.budgetOverride = undefined;
       } else if (operation === "remove") {
         if (!selected) return failure("CART_ITEM_NOT_FOUND", "That dish is not in the cart.");
-        cart.items = cart.items.filter((item) => item.dishId !== selected.dishId);
+        if (quantity !== undefined && quantity < selected.quantity) {
+          selected.quantity -= quantity;
+          selected.price = selected.unitPrice * selected.quantity;
+        } else {
+          cart.items = cart.items.filter((item) => item.dishId !== selected.dishId);
+        }
         if (!cart.items.length) cart.restaurantId = undefined;
       } else if (operation === "set_quantity") {
         if (!selected) return failure("CART_ITEM_NOT_FOUND", "That dish is not in the cart.");

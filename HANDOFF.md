@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-26 01:10 +05:30
-**Current phase:** Phase 9 bonus foundations; runtime commit `33e45b2` passed focused smoke. The latest public documentation head is the verified GitHub `main` checkpoint reported at handoff.
+**Last updated:** 2026-12-26 01:58 +05:30
+**Current phase:** Phase 10 comprehensive product repair; local implementation checkpoint pending controlled real-provider and browser acceptance. Known-good public runtime remains unchanged.
 
 ## Phase 9 bonus foundations — current milestone
 
@@ -180,3 +180,12 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Phase 6.2 runtime: real MongoDB backend started, health returned HTTP 200 with 120 restaurants and 3,000 dishes, Vite served on port 5173, and sanitized browser SSE showed `provider: gemini` with MCP `search_restaurants`; no mock fallback was used.
 - Phase 7.0 preparation: production static serving, fail-closed environment validation, graceful shutdown and chat rate limiting were implemented and locally rehearsed.
 - Failure analysis: ambiguity guard fixed model selection for “something nice” and context-free “make it two.” Intents 5, 15 and 29 remain truthful no-match failures because the original dataset has no Biryani records in Pune or Delhi.
+-
+## Phase 10 repair checkpoint — 2026-12-26
+
+- Current phase: Phase 10 comprehensive product repair, local checkpoint.
+- Completed: typo-tolerant search, structured result memory, all/cheapest/positional follow-ups, quantity-aware decrement, single customer-facing errors, profile-driven Discover defaults, and raw description isolation.
+- Verified: `npm test` **42/42 across 11 files**, typecheck, lint, format check and production build passed. New regression file `tests/phase10-language-and-cart.test.ts` is 2/2.
+- Pending: real Gemini Phase 10 journeys, browser screenshots/voice hardware checks, and public deployment of this checkpoint. Token-delta streaming and Telugu verification remain unclaimed.
+- Git: latest inspected commit `20680aa`; pre-existing `.vscode/settings.json` and `evaluation-results/one.json` remain unrelated and unstaged. No credentials or dataset files are part of this work.
+- Recommended next task: controlled real-Gemini multi-turn journeys and browser UI checks, then dataset-excluded release only after acceptance.

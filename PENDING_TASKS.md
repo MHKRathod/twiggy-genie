@@ -113,3 +113,10 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Verified locally:** 36/36 automated tests, typecheck, lint, format, production build, MongoDB production health and controlled real Gemini multi-turn smoke.
 - **Completed:** dataset-excluded public checkpoint `f08e6a9`, Render auto-deploy and focused public acceptance. Public lifecycle reached `DELIVERED`; real Gemini cart mutations passed without mock fallback.
 - **Preserved limitations:** broad preference memory remains lightweight; chat emits complete assistant messages rather than token deltas; full 40-intent evaluation is not being rerun for this phase; bonus features remain pending.
+-
+## Phase 10 follow-up
+
+- Run controlled real-Gemini typo, result-set, cart, Hinglish and order-history journeys within the free quota.
+- Perform desktop/mobile browser inspection of voice controls, INR rendering, Discover quantity controls and error states.
+- Publish through the dataset-excluded workflow only after local real-provider and browser acceptance.
+- Genuine token-delta streaming, Telugu verification and secure group ordering remain deferred.
