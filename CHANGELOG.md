@@ -170,3 +170,4 @@ All entries are chronological and describe verified workspace changes. No creden
 - Persisted comparison selections so “show the cheapest” followed by “add it” adds the actual cheapest dish.
 - Added authenticated conversation hydration for navigation, refresh and Mongo-backed continuity with user isolation.
 - Preserved structured MCP failure reasons and added regressions; full suite increased to 45/45.
+- Dataset-safe public deployment `d6324fe` verified Live with HTTP 200 MongoDB health, fresh evaluator-token creation, conversation persistence and real Gemini search → cheapest → add-it smoke.
