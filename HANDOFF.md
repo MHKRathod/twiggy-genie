@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-26 01:00 +05:30
-**Current phase:** Phase 9 bonus foundations; Phase 8 local and focused public acceptance passed on public commit `f08e6a9`.
+**Last updated:** 2026-12-26 01:10 +05:30
+**Current phase:** Phase 9 bonus foundations; dataset-excluded public deployment on `33e45b2` passed focused smoke.
 
 ## Phase 9 bonus foundations — current milestone
 
@@ -11,6 +11,14 @@
 - **Fixed and verified:** `apps/web/vite.config.ts` now proxies to `127.0.0.1:3000`. Browser diagnosis proved the previous `localhost` target resolved to `::1` while the backend listened on IPv4, causing signup/chat proxy failures. Signup and real Gemini search now pass through the browser.
 - **Actual verification:** `npm test` = **10 files / 40 tests passed**; focused Phase 9 = **5/5**; typecheck, lint, format check and production build passed. Local built backend health = HTTP 200, MongoDB persistence, 120 restaurants and 3,000 dishes. Browser desktop signup + real Gemini dosa search passed. Mobile 390px check reported `scrollWidth <= innerWidth` with no horizontal overflow. Speech APIs were present in the verification browser.
 - **Deferred with rationale:** Secure group ordering would require new multi-user authorization, invitation, shared-cart and checkout invariants beyond a bounded safe change. Genuine Gemini token-delta streaming is also deferred; current SSE complete assistant messages plus tool progress are not represented as token streaming.
+
+## Phase 9 focused public acceptance
+
+- Render auto-deployed public commit `33e45b24d4373954689d4b5be783c2a0bb98f8a5`; dashboard shows Live on the existing Free/Oregon service.
+- Public `GET /health` returned HTTP 200 with MongoDB persistence and 120 restaurants / 3,000 dishes.
+- Public browser signup/profile initialization passed. The chat rendered time-aware safe suggestions from actual records.
+- Controlled public real Gemini flow passed search → add first result → clear cart. Responses were relevant and totals came from the authoritative backend; no mock fallback was observed.
+- Public release workspace installed and validated the organizer dataset privately, passed focused regressions 12/12 and production build, then removed the dataset and build output before commit. Global publication-workspace format check still reports historical formatting warnings in unchanged baseline files; all Phase 9 changed source/test files passed the local format check.
 
 ## Phase 8 verified milestone
 

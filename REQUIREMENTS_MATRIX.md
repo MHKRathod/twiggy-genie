@@ -8,6 +8,7 @@
 - **G1 streaming:** Complete assistant SSE messages and tool-progress events remain implemented and verified. Genuine token-delta streaming is explicitly deferred; no fake splitting is used.
 - **B3 group orders:** Deferred because secure shared-cart identity, invitation expiry and checkout permission invariants require a larger safety review.
 - **Current quality evidence:** 10 test files / 40 tests passed; typecheck, lint, format check, production build and local MongoDB health (HTTP 200, 120/3,000) passed. Browser signup, real Gemini search and 390px overflow check passed.
+- **Public Phase 9 evidence:** Dataset-excluded commit `33e45b2` is live on Render Free/Oregon. Public health HTTP 200, browser signup, time-aware suggestions, real Gemini search, cart addition and clear-cart flow passed. No mock fallback observed.
 
 ## Phase 7.2.2 public deployment evidence
 
