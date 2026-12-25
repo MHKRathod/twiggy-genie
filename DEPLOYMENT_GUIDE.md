@@ -35,7 +35,7 @@ The exact eight MCP tools remain unchanged. Production refuses `PERSISTENCE=memo
 Render configuration is in `render.yaml`:
 
 ```text
-npm ci && npm run dataset:setup && npm run build
+npm ci --include=dev && npm run dataset:setup && npm run build
 npm start
 ```
 

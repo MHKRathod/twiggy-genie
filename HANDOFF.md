@@ -38,6 +38,7 @@
 - Render first deployment failed because `scripts/setup-dataset.mjs` renamed a staging directory from `/tmp` into `/opt/render/project/src`, crossing filesystems. Staging now uses the destination parent filesystem, preserving atomic rename and cleanup protections.
 - Node is pinned to `22.12.0` in `package.json` and `.node-version`, matching the verified local runtime and preventing Render's Node 26 selection.
 - Targeted repair verification passed: dataset staging regression 1/1, typecheck, lint, format, and production build.
+- Render redeploy at `05e94f3` confirmed the EXDEV fix and dataset validation, then exposed a second build issue: `NODE_ENV=production` made `npm ci` omit devDependencies, so TypeScript could not find `@types/node` or `vitest/globals`. The Blueprint build command now uses `npm ci --include=dev`.
 
 ## Atlas verification status
 
