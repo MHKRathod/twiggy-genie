@@ -3,7 +3,7 @@ services:
     name: twiggy-genie
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run dataset:setup && npm run build
+    buildCommand: npm ci --include=dev && npm run dataset:setup && npm run build
     startCommand: npm start
     healthCheckPath: /health
     envVars:

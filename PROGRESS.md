@@ -183,4 +183,5 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Fix: staging prefix now uses the parent of `DATASET_DIR`, so extraction and final rename remain on the same filesystem; existing validation, SHA-256 pinning, path safety, no-overwrite behavior and cleanup remain intact.
 - Added a regression test asserting destination-side staging and pinned Node to `22.12.0` with `.node-version`.
 - Targeted gate passed: dataset regression 1/1, typecheck, lint, format, and production build.
+- Render verification after the EXDEV fix reached dataset installation successfully, then failed at TypeScript because production-mode `npm ci` omitted devDependencies. Updated `render.yaml` and deployment instructions to use `npm ci --include=dev`.
 a
