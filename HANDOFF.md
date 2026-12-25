@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 14:35 +05:30
-**Current phase:** Phase 7.1 GitHub publication complete; Render deployment boundary pending.
+**Last updated:** 2026-12-25 14:50 +05:30
+**Current phase:** Phase 7.2 Render deployment preparation; blocked at Render/GitHub OAuth authorization.
 
 ## Completed functionality
 
@@ -34,6 +34,7 @@
 - Dataset-safe public release tooling is implemented: `npm run dataset:setup` verifies the organizer archive SHA-256, safely extracts it and validates 120 restaurants, 3,000 dishes and 40 intents; `npm run publication:prepare -- <empty-directory>` excludes the dataset, evaluation artifacts, environment files, editor settings and generated output from a fresh release workspace.
 - Temporary clean-public-release verification passed: 62 tracked files copied, zero dataset/evaluation/environment files before setup, verified dataset download/setup, and production build passed. The temporary workspace was removed.
 - Public GitHub repository created and verified: `https://github.com/MHKRathod/twiggy-genie`, public visibility, default branch `main`, remote head `c2bdf0168a0b23eafc15d64876de464842f38d5f`. README and architecture are accessible; dataset, evaluation artifacts and `.env` are absent.
+- Phase 7.2 Render automation inspection: Render CLI is not installed; official Blueprint/dashboard flow is selected. The shared browser is waiting at GitHub sign-in for Render OAuth. No Render service, secrets or deployment were created.
 
 ## Atlas verification status
 
@@ -100,16 +101,16 @@
 ## Git and deployment
 
 - Git: local `master`; latest local checkpoint is `810008f` (`Record public repository publication`). Public release history is separate on GitHub `main` at `1550d7b0b7f185294f2808482be026bee94b1515`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
-- Deployment: not deployed; no public URL, publication, or paid resource created. Render Free Web Service is documented as the recommended zero-budget target, pending owner account/repository approval.
+- Deployment: not deployed; no public application URL, Render service, paid resource or billing activation exists. Render Free Web Service remains the zero-budget target pending OAuth authorization.
 
 ## External dependencies and blockers
 
 - Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
-- Gemini quota evidence is owner-confirmed; Render account creation, environment-secret entry and Atlas outbound CIDR approval remain external dependencies. GitHub authentication and public publication are verified. Hosted dataset download/use remains subject to organizer terms. No secrets belong in this file.
+- Gemini quota evidence is owner-confirmed; Render OAuth/account creation, environment-secret entry and Atlas outbound CIDR approval remain external dependencies. GitHub authentication and public publication are verified. Hosted dataset download/use remains subject to organizer terms. No secrets belong in this file.
 
 ## Recommended next task
 
-Create the Render Free Web Service from `main`, set the documented environment variables privately, obtain the service outbound CIDRs, approve the restricted Atlas allowlist, then run the public smoke checklist.
+Complete the GitHub OAuth sign-in in the shared Render page, then create the Render Free Web Service from `main`, set variables privately, obtain outbound CIDRs, approve the restricted Atlas allowlist, and run public smoke tests.
 
 ## Phase 6.1 evidence addendum
 

@@ -31,7 +31,7 @@ Real mode loads the existing private `.env`, refuses mock fallback, and must onl
 
 ## Deployment preparation
 
-See `DEPLOYMENT_GUIDE.md` and `render.yaml` for the recommended zero-budget Render Web Service configuration. GitHub CLI authentication is verified for `MHKRathod`, but public publication remains pending explicit owner approval and confirmation that the supplied dataset may be redistributed.
+See `DEPLOYMENT_GUIDE.md` and `render.yaml` for the recommended zero-budget Render Web Service configuration. GitHub publication is complete; Render deployment is pending GitHub OAuth authorization and Atlas outbound-CIDR approval.
 ### Phase 6.1 evaluation status
 
 The real Gemini run completed 40 unique first attempts (31 passed, 9 failed, 0 blocked). After a backend ambiguity correction, 37/40 unique intents passed; the three remaining failures are truthful no-match cases for unavailable Delhi/Pune Biryani records. Six real prompt-injection cases passed. Evaluation is resumable and quota-gated at 250 attempts with a 10-second interval. Atlas recovery subsequently passed 19/19 checks and the real MongoDB/Gemini browser smoke; no fallback or TLS weakening is used.

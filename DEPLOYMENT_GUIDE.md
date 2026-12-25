@@ -4,7 +4,7 @@
 
 Use one Render **Free Web Service** for the Express backend and compiled React SPA. This keeps `/api`, `/health`, `/mcp`, SSE and static frontend traffic same-origin and avoids a second paid or independently configured service. Render officially supports Node.js web services, public HTTPS/TLS, GitHub deployment, dynamic `PORT`, and `0.0.0.0` binding.
 
-This is a zero-budget recommendation, not a deployed environment. Render Free services spin down after 15 minutes of inactivity, may take about a minute to wake, have ephemeral filesystems, share 750 instance-hours per workspace/month, and are not guaranteed always-on. MongoDB Atlas remains the persistent database; no local filesystem persistence is used.
+This is a zero-budget recommendation. As of the latest Phase 7.2 attempt, no Render service has been created because the dashboard is waiting for GitHub OAuth authorization. Render Free services spin down after 15 minutes of inactivity, may take about a minute to wake, have ephemeral filesystems, share 750 instance-hours per workspace/month, and are not guaranteed always-on. MongoDB Atlas remains the persistent database; no local filesystem persistence is used.
 
 Official constraints reviewed:
 
@@ -81,7 +81,7 @@ Render Free services use shared regional outbound IP ranges; they do not provide
 
 1. Public repository: `https://github.com/MHKRathod/twiggy-genie`, branch `main`.
 2. The supplied dataset is not committed. Render downloads it during the build using `scripts/setup-dataset.mjs`; the owner has authorized hosted use subject to organizer terms.
-3. Link the repository to Render and select the Free Web Service defined by `render.yaml`.
+3. Complete Render's GitHub OAuth authorization, link the repository to Render and select the Free Web Service defined by `render.yaml`.
 4. Enter the documented environment variables privately; never paste secrets into GitHub files.
 5. Obtain Render regional outbound CIDRs and add only those approved ranges to Atlas Network Access.
 
