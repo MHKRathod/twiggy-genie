@@ -46,6 +46,8 @@ See `FINAL_ACCEPTANCE.md` for the Phase 10.1 evidence, deployed checkpoint, limi
 
 ## Phase 11 evidence
 
+- Phase 11 dataset-safe public checkpoint `d6324fe` is Live on Render. Public real Gemini verified biryani search → cheapest selection → cart addition with MongoDB conversation persistence. Historical evaluation remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made.
+
 - [Customer conversation matrix](CUSTOMER_CONVERSATION_TEST_MATRIX.md): 150 scenarios across 50 categories.
 - [Conversational intelligence report](CONVERSATIONAL_INTELLIGENCE_REPORT.md): root causes, repairs and actual evidence.
 - Phase 11 public deployment is intentionally pending until the final local gate and dataset-safe release complete.

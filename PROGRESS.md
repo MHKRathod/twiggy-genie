@@ -249,6 +249,12 @@ a
 
 ## Phase 11 conversational intelligence — current milestone
 
+### Public acceptance correction — 2026-12-26
+
+- Dataset-safe public commit `d6324fe` is Live on Render Free/Oregon.
+- Public health returned HTTP 200 with MongoDB persistence and 120 restaurants/3,000 dishes. Fresh evaluator-token creation, authenticated conversation persistence and the real Gemini search → cheapest → add-it journey passed; final cart total was ₹228.
+- Historical 31/40 first-attempt and 37/40 corrected unique-intent scores are unchanged. Broad catalogue execution is not claimed.
+
 - Created `CUSTOMER_CONVERSATION_TEST_MATRIX.md` with 150 scenarios across 50 categories.
 - Fixed the owner-reported comparison reference defect by persisting selected comparison IDs and resolving “add it” against the selected cheapest result.
 - Added authenticated Mongo-backed conversation hydration via `GET /api/conversations/latest`; browser navigation and refresh now restore the same user’s messages.

@@ -4,6 +4,8 @@
 
 ## Phase 11 status
 
+**Public correction:** Dataset-safe commit `d6324fe` is Live on Render. Public health, evaluator-token creation, conversation persistence and real Gemini search → cheapest → add-it smoke passed. Broad catalogue execution and deferred capabilities remain unclaimed.
+
 **CONDITIONAL PASS locally; public rollout pending.** The owner-reported “cheapest → add it” and disappearing conversation defects are repaired and verified locally. The Phase 10.1 public evidence below remains historical until the Phase 11 dataset-safe release and public smoke complete.
 
 - Catalogue: 150 scenarios across 50 categories.

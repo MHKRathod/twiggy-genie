@@ -136,3 +136,10 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Discover cart replacement requires an explicit UI choice and a server-side `replaceCart` flag. Automatic replacement was rejected because it could silently discard a user’s cart.
 - Profile coordinates more than 50 km from the selected city are treated as stale. The city center is used as a transparent reference; no travel distance is fabricated.
 - Fresh order-history questions reuse the existing authenticated `track_order` tool with optional order ID and latest-owned-order lookup rather than adding a ninth tool.
+
+## 2026-12-26 — Phase 11 public continuity
+
+- Persist the selected comparison entity (`selectedDishId` and reason) so “add it” resolves the actual cheapest/explicit result rather than guessing from the first search result; model output remains non-authoritative.
+- Use authenticated `GET /api/conversations/latest` for Mongo-backed remount/refresh hydration, filtered by user ID; client-only state was rejected because navigation made persisted conversations appear to disappear.
+- Preserve structured MCP error messages at the Genie boundary while keeping backend validation authoritative.
+- Publish Phase 11 only through the dataset-excluded clone; public `d6324fe` is verified Live. Broad scenarios and deferred voice/Telugu/token-streaming/group-ordering work remain unclaimed.
