@@ -8,7 +8,7 @@
 - **G3:** Public order tracking, cancellation, owner isolation and cross-user rejection passed.
 - **MCP:** Official SDK initialization over public HTTPS discovered exactly eight mandatory tools; unauthenticated initialization returned HTTP 401.
 - **Safety:** Jain/allergen/budget filtering, preview and explicit-confirmation enforcement passed publicly. No mock fallback or credential leakage observed.
-- **Release checkpoint:** Render live on `ebdb824f6d518baf3158422190f2b2b420133acb`; public health HTTP 200 with MongoDB and 120/3,000 dataset.
+- **Release checkpoint:** Render runtime is live on `f08e6a9426ccf03411061dda943991566331913a`; latest public documentation head is `72ccbfc`; public health HTTP 200 with MongoDB and 120/3,000 dataset.
 
 Statuses below reflect the latest audit evidence; external verification remains explicitly labeled.
 
@@ -85,5 +85,5 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 ## Phase 7.0 release-preparation evidence
 
 - Production build/start path is implemented and locally rehearsed with SPA fallback, dynamic `PORT`, `0.0.0.0` binding, Mongo/Gemini fail-closed validation, graceful shutdown and chat rate limiting.
-- Render Free Web Service is the selected zero-budget target; deployment remains unexecuted pending owner approval and Atlas outbound CIDR approval.
+- Render Free Web Service is deployed in Oregon under the approved Atlas CIDRs; Phase 8 focused public acceptance passed without paid resources.
 - Production local checks: SPA HTTP 200, `/health` HTTP 200, exact eval-token response, official MCP SDK discovery with all eight tools, and sanitized real Gemini/MCP SSE sequence.
