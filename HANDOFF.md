@@ -1,6 +1,6 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 13:35 +05:30
+**Last updated:** 2026-12-25 13:58 +05:30
 **Current phase:** Phase 7.0 public release and deployment preparation; no publication or deployment performed.
 
 ## Completed functionality
@@ -92,7 +92,7 @@
 
 ## Git and deployment
 
-- Git: local `master`; Phase 7.0 preparation changes are being checkpointed locally. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Git: local `master`; latest Phase 7.0 preparation checkpoint is `c90e7d6` (`Prepare Phase 7 production deployment`). `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
 - Deployment: not deployed; no public URL, publication, or paid resource created. Render Free Web Service is documented as the recommended zero-budget target, pending owner account/repository approval.
 
 ## External dependencies and blockers
