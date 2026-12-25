@@ -18,6 +18,8 @@
     "lint": "eslint apps packages scripts tests",
     "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,cjs,css}\" \"packages/**/*.ts\" \"scripts/**/*.ts\" \"tests/**/*.ts\" package.json tsconfig.server.json",
     "seed:check": "tsx scripts/seed-check.ts",
+    "dataset:setup": "node scripts/setup-dataset.mjs",
+    "publication:prepare": "node scripts/prepare-public-release.mjs",
     "atlas:verify": "tsx scripts/atlas-verification.ts",
     "gemini:models": "tsx scripts/gemini-model-discovery.ts"
   },

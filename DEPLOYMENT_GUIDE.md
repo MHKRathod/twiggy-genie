@@ -35,9 +35,13 @@ The exact eight MCP tools remain unchanged. Production refuses `PERSISTENCE=memo
 Render configuration is in `render.yaml`:
 
 ```text
-npm ci && npm run build
+npm ci && npm run dataset:setup && npm run build
 npm start
 ```
+
+The public-release path intentionally excludes the supplied dataset. `npm run dataset:setup` downloads the organizer archive, verifies its pinned SHA-256, rejects unsafe ZIP paths, extracts into `DATASET_DIR`, and validates 120 restaurants, 3,000 dishes, 40 intents, unique IDs and restaurant references. A valid existing dataset is never overwritten. Override `DATASET_URL`, `DATASET_SHA256`, or `DATASET_DIR` only when the replacement archive has been independently approved and validated.
+
+To prepare a new publication workspace without the local dataset or evaluation artifacts, run `npm run publication:prepare -- <empty-directory>`. The script copies only tracked source/documentation/configuration files and creates `PUBLICATION_DATASET_POLICY.md`; it never rewrites this repository's history.
 
 Local production rehearsal:
 
@@ -77,7 +81,7 @@ Render Free services use shared regional outbound IP ranges; they do not provide
 
 1. Owner installs GitHub CLI or uses the GitHub web UI and authenticates.
 2. Owner selects the destination repository and visibility after reviewing the secret scan.
-3. Owner confirms that the supplied dataset and assets may be published under the competition rules.
+3. Owner confirms that the supplied dataset may be downloaded and used by the hosting service under the competition rules. It is not committed to the public repository.
 4. Owner creates the remote and pushes the approved branch.
 5. Owner links that repository to Render and selects the Free Web Service defined by `render.yaml`.
 
