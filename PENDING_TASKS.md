@@ -79,6 +79,6 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 
 ## Phase 7.2 deployment boundary
 
-- **Blocked:** Render dashboard requires GitHub OAuth authorization; the shared browser is currently on GitHub sign-in. No credentials should be sent through chat.
-- **Ready after authorization:** Create the Free Node web service from `main` using `render.yaml`; configure secrets privately; obtain actual Render outbound CIDRs; request Atlas approval; deploy and run public smoke tests.
+- **Blocked:** Render Blueprint form requires private values for `LLM_MODEL`, `LLM_API_KEY`, `MONGODB_URI` and `CORS_ORIGINS`. Values must be entered directly in Render; no credentials should be sent through chat.
+- **Ready after secure entry:** Create the Free Node web service from `main` using `render.yaml`; obtain actual Render outbound CIDRs; request Atlas approval; deploy and run public smoke tests.
 - **Completed:** Dataset-safe release path is ready: `scripts/setup-dataset.mjs` and `scripts/prepare-public-release.mjs`; clean workspace build and download/setup verification passed. Hosted dataset download/use still requires organizer-term confirmation.
