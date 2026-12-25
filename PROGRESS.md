@@ -254,6 +254,7 @@ a
 - Dataset-safe public commit `d6324fe` is Live on Render Free/Oregon.
 - Public health returned HTTP 200 with MongoDB persistence and 120 restaurants/3,000 dishes. Fresh evaluator-token creation, authenticated conversation persistence and the real Gemini search → cheapest → add-it journey passed; final cart total was ₹228.
 - Historical 31/40 first-attempt and 37/40 corrected unique-intent scores are unchanged. Broad catalogue execution is not claimed.
+- Fixed expired-session handling so a 401 during profile hydration logs the user out to the sign-in screen instead of leaving an infinite loading state; post-fix full suite remains 45/45 and production build passes.
 
 - Created `CUSTOMER_CONVERSATION_TEST_MATRIX.md` with 150 scenarios across 50 categories.
 - Fixed the owner-reported comparison reference defect by persisting selected comparison IDs and resolving “add it” against the selected cheapest result.
