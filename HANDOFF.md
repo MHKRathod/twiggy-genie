@@ -1,7 +1,7 @@
 # Project Handoff
 
 **Last updated:** 2026-12-25 13:21 +05:30
-**Current phase:** Phase 6.1 real Gemini evaluation and release readiness; conditional pass with current Atlas TLS blocker. Phase 7 not started.
+**Current phase:** Phase 6.2 Atlas recovery and final release-readiness audit; conditional pass with current Atlas TLS blocker. Phase 7 not started.
 
 ## Completed functionality
 
