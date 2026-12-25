@@ -79,11 +79,11 @@ Render Free services use shared regional outbound IP ranges; they do not provide
 
 ## GitHub publication steps
 
-1. Owner installs GitHub CLI or uses the GitHub web UI and authenticates.
-2. Owner selects the destination repository and visibility after reviewing the secret scan.
-3. Owner confirms that the supplied dataset may be downloaded and used by the hosting service under the competition rules. It is not committed to the public repository. The current archive SHA-256 is pinned in `scripts/setup-dataset.mjs`.
-4. Owner creates the remote and pushes the approved branch.
-5. Owner links that repository to Render and selects the Free Web Service defined by `render.yaml`.
+1. Public repository: `https://github.com/MHKRathod/twiggy-genie`, branch `main`.
+2. The supplied dataset is not committed. Render downloads it during the build using `scripts/setup-dataset.mjs`; the owner has authorized hosted use subject to organizer terms.
+3. Link the repository to Render and select the Free Web Service defined by `render.yaml`.
+4. Enter the documented environment variables privately; never paste secrets into GitHub files.
+5. Obtain Render regional outbound CIDRs and add only those approved ranges to Atlas Network Access.
 
 No GitHub remote, repository publication or deployment is performed by this phase.
 
