@@ -99,7 +99,7 @@
 
 ## Git and deployment
 
-- Git: local `master`; latest local checkpoint is pending the final handoff documentation commit. Public release history is separate on GitHub `main` at `c2bdf0168a0b23eafc15d64876de464842f38d5f`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Git: local `master`; latest local checkpoint is `810008f` (`Record public repository publication`). Public release history is separate on GitHub `main` at `1550d7b0b7f185294f2808482be026bee94b1515`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
 - Deployment: not deployed; no public URL, publication, or paid resource created. Render Free Web Service is documented as the recommended zero-budget target, pending owner account/repository approval.
 
 ## External dependencies and blockers
