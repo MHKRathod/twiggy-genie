@@ -76,4 +76,9 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Completed:** `MHKRathod/twiggy-genie` existence check returned no repository.
 - **Completed:** Owner approved dataset-excluded publication and hosted organizer-dataset use under applicable terms. Public repository is live at `https://github.com/MHKRathod/twiggy-genie` on `main`; dataset/evaluation artifacts/.env are absent.
 - **Remaining:** Render account creation, private environment-secret configuration, Atlas outbound CIDR approval and public smoke verification.
+
+## Phase 7.2 deployment boundary
+
+- **Blocked:** Render dashboard requires GitHub OAuth authorization; the shared browser is currently on GitHub sign-in. No credentials should be sent through chat.
+- **Ready after authorization:** Create the Free Node web service from `main` using `render.yaml`; configure secrets privately; obtain actual Render outbound CIDRs; request Atlas approval; deploy and run public smoke tests.
 - **Completed:** Dataset-safe release path is ready: `scripts/setup-dataset.mjs` and `scripts/prepare-public-release.mjs`; clean workspace build and download/setup verification passed. Hosted dataset download/use still requires organizer-term confirmation.

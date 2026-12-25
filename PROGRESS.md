@@ -169,4 +169,11 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Clean publication workspace verification passed with zero dataset/evaluation/environment files before setup, followed by verified dataset setup and production build. Temporary workspace was removed.
 - Explicit owner approval received. Public repository created and pushed at `https://github.com/MHKRathod/twiggy-genie`; verified public visibility, `main` default branch, remote head `c2bdf0168a0b23eafc15d64876de464842f38d5f`, accessible README/architecture, and absence of dataset/evaluation artifacts/.env.
 - Phase 7.1 publication gate is complete. Remaining work is the external Render account/deployment boundary and Atlas outbound-CIDR approval.
+
+## Phase 7.2 — Render deployment preparation
+
+- Official Render Blueprint/dashboard automation selected; `render.yaml` defines the single Free Node web service, dataset setup build, `npm start`, `/health`, and secret placeholders.
+- Render CLI is not installed. The Render dashboard was opened and redirected to GitHub OAuth, but the shared browser still awaits owner authentication.
+- No Render service, production secrets, billing, paid resources or deployment were created.
+- Next gate: owner completes GitHub OAuth in the shared Render page; then Render outbound CIDRs must be presented for explicit Atlas approval before any allowlist change.
 a
