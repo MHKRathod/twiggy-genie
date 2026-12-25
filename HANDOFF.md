@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-26 01:58 +05:30
-**Current phase:** Phase 10 comprehensive product repair; local acceptance passed and the dataset-excluded public source checkpoint was pushed. Render rollout verification is pending.
+**Last updated:** 2026-12-26 02:00 +05:30
+**Current phase:** Phase 11 conversational intelligence; local and focused public acceptance passed. Public dataset-safe commit `d6324fe` is Live on Render.
 
 ## Phase 9 bonus foundations — current milestone
 
@@ -219,6 +219,7 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - **Public evidence:** `/health` HTTP 200 with MongoDB and 120/3,000 data; fresh evaluator token creation; authenticated conversation hydration; real Gemini Hyderabad search → cheapest selection → `add_to_cart`, with final total ₹228.
 - **Safety evidence:** separate Bengaluru/₹1,000 biryani request returned a truthful no-match and did not add an unrelated item. No mock fallback or secret/token values were retained.
 - **Remaining:** broad 150-scenario execution, full 40-intent rerun, physical microphone, Telugu, genuine token-delta streaming, group ordering and manual competition submission.
+- **Latest checkpoints:** local documentation checkpoint `58bf4a1`; public documentation checkpoint is being finalized from `d6324fe`.
 
 - **Status:** Local implementation and focused acceptance passed; public deployment is pending this checkpoint.
 - **Catalogue:** 150 customer scenarios across 50 categories created in `CUSTOMER_CONVERSATION_TEST_MATRIX.md`.
