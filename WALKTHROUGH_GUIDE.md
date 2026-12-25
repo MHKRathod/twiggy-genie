@@ -143,3 +143,11 @@ Discover reads the authenticated cart after every mutation, so minus/current/plu
 ETA uses the user’s coordinates only when they are consistent with the selected city. Stale coordinates are ignored in favor of the city reference. A fresh “where is my order?” request uses the authenticated latest order through the existing tracking tool without exposing another user’s history.
 
 Interview questions: Why is cart replacement explicit? How is a stale address detected? Why can `track_order` safely omit an order ID? What proves the browser sidebar and Discover use the same cart?
+
+## Phase 11 conversational continuity
+
+Genie stores ordered search results plus the latest selected comparison result. When a customer asks for the cheapest option, the selected dish ID is persisted; a follow-up such as “add it” is authorized against that ID and verified through the MCP cart result.
+
+`GET /api/conversations/latest` is authenticated and user-filtered. The React chat loads that snapshot whenever Genie mounts, including after switching to Cart and back or refreshing the browser. MongoDB stores the conversation, while the backend remains authoritative for identity and commerce state.
+
+Interview questions: Why is generated text insufficient for references? How does the selected dish survive a refresh? How is another user’s conversation excluded? Why should structured MCP error messages be preserved instead of replaced with one generic failure?

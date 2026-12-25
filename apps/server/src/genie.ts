@@ -178,6 +178,10 @@ class RuleBasedProvider implements Provider {
       const results = conversation.lastSearch?.results ?? [];
       const cheapest = [...results].sort((a, b) => a.price - b.price)[0];
       if (!cheapest) return { type: "clarify", message: "I do not have a recent result set to compare. What would you like to eat?" };
+      if (conversation.lastSearch) {
+        conversation.lastSearch.selectedDishId = cheapest.dishId;
+        conversation.lastSearch.selectedReason = "cheapest";
+      }
       return {
         type: "respond",
         message: `The most affordable safe option is ${cheapest.name} at ₹${cheapest.price}. Say “add the cheapest one” if you want it in your cart.`,
@@ -211,13 +215,20 @@ class RuleBasedProvider implements Provider {
         return { type: "clarify", message: "Which dish should I change the quantity of?" };
       return { type: "add", arguments: { operation: "set_quantity", quantity, ...(selected ? { dishId: selected.dishId } : {}) } };
     }
-    if (/\b(add|give me)\s+(one|1)\s+more\b/.test(lower) && (conversation.lastSearch?.dishId || conversation.lastCart?.items.length))
+    if (
+      /\b(add|give me)\s+(one|1)\s+more\b/.test(lower) &&
+      (conversation.lastSearch?.selectedDishId || conversation.lastSearch?.dishId || conversation.lastCart?.items.length)
+    )
       return {
         type: "add",
         arguments: {
           operation: "add",
           quantity: 1,
-          ...(conversation.lastSearch?.dishId ? { dishId: conversation.lastSearch.dishId } : {}),
+          ...(conversation.lastSearch?.selectedDishId
+            ? { dishId: conversation.lastSearch.selectedDishId }
+            : conversation.lastSearch?.dishId
+              ? { dishId: conversation.lastSearch.dishId }
+              : {}),
         },
       };
     if (/\b(cheaper|less expensive|lower price)\b/.test(lower) && conversation.lastCart?.items.length) {
@@ -232,11 +243,14 @@ class RuleBasedProvider implements Provider {
         },
       };
     }
-    if ((lower.includes("add") || lower.includes("make it")) && (conversation.lastSearch?.dishId || conversation.lastCart?.items[0]))
+    if (
+      (lower.includes("add") || lower.includes("make it")) &&
+      (conversation.lastSearch?.selectedDishId || conversation.lastSearch?.dishId || conversation.lastCart?.items[0])
+    )
       return {
         type: "add",
         arguments: {
-          dishId: conversation.lastSearch?.dishId ?? conversation.lastCart?.items[0].dishId,
+          dishId: conversation.lastSearch?.selectedDishId ?? conversation.lastSearch?.dishId ?? conversation.lastCart?.items[0].dishId,
           quantity: quantityFrom(lower),
         },
       };
@@ -517,8 +531,17 @@ function createProvider(): Provider {
 
 function extractResult(value: unknown) {
   const response = value as { structuredContent?: { result?: unknown }; content?: Array<{ text?: string }>; isError?: boolean };
-  if (response.isError) throw new Error("MCP_TOOL_ERROR");
-  return response.structuredContent?.result ?? JSON.parse(response.content?.[0]?.text ?? "null");
+  const result = response.structuredContent?.result ?? JSON.parse(response.content?.[0]?.text ?? "null");
+  if (response.isError || (result && typeof result === "object" && "error" in result)) {
+    const error =
+      result && typeof result === "object" && "error" in result
+        ? (result as { error?: { code?: string; message?: string } }).error
+        : undefined;
+    const failure = new Error(error?.message ?? "The requested action was rejected.");
+    failure.name = error?.code ?? "MCP_TOOL_ERROR";
+    throw failure;
+  }
+  return result;
 }
 
 export class GenieAgent {
@@ -605,11 +628,11 @@ export class GenieAgent {
         }
       } catch (error) {
         const code = error instanceof Error && error.message === "MCP_TOOL_ERROR" ? "MCP_TOOL_ERROR" : "MCP_UNAVAILABLE";
-        emit({
-          type: "error",
-          code,
-          message: "I could not complete that safely. Nothing was changed. Please try again or ask for another option.",
-        });
+        const message =
+          error instanceof Error && error.name !== "MCP_TOOL_ERROR"
+            ? error.message
+            : "The requested action was rejected by the food-ordering rules.";
+        emit({ type: "error", code, message: `${message} Nothing was changed.` });
         conversation.updatedAt = new Date().toISOString();
         return { conversationId: conversation.id };
       }
@@ -641,6 +664,10 @@ export class GenieAgent {
     }
     if (/\b(cheapest|lowest price|most affordable)\b/.test(lower)) {
       const cheapest = [...results].sort((a, b) => a.price - b.price)[0];
+      if (conversation.lastSearch) {
+        conversation.lastSearch.selectedDishId = cheapest.dishId;
+        conversation.lastSearch.selectedReason = "cheapest";
+      }
       return `The most affordable safe option is ${cheapest.name} at \u20b9${cheapest.price}. Say "add the cheapest one" if you want it in your cart.`;
     }
     return undefined;
@@ -697,6 +724,7 @@ export class GenieAgent {
             ? [...(conversation.lastSearch?.results ?? [])].sort((a, b) => a.price - b.price)[0]
             : undefined;
       if (!normalized.dishId && referenced?.dishId) normalized.dishId = referenced.dishId;
+      if (!normalized.dishId && conversation.lastSearch?.selectedDishId) normalized.dishId = conversation.lastSearch.selectedDishId;
       if (normalized.operation === "add" && !normalized.dishId && conversation.lastSearch?.dishId)
         normalized.dishId = conversation.lastSearch.dishId;
       if (
@@ -745,6 +773,8 @@ export class GenieAgent {
         dishId: first?.id,
         restaurantId: results[0]?.restaurant?.id,
         maxPrice: first?.price,
+        selectedDishId: undefined,
+        selectedReason: undefined,
         results: results.flatMap((entry: any) =>
           (entry.matchingDishes ?? []).map((dish: any) => ({
             dishId: dish.id,

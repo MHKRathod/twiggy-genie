@@ -209,3 +209,13 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - **Real Gemini:** public authenticated chat HTTP 200 for typoed `i wnat biryani under 500`; SSE events included `provider: gemini`, `search_restaurants`, `assistant_message` and `done`, with no error or mock fallback.
 - **Final local evidence:** `npm test` 43/43 across 11 files, typecheck, lint, format check and production build passed. Public release excludes `.env`, dataset, evaluation artifacts, editor settings and secrets.
 - **Recommended next task:** manually complete the competition submission form. Do not claim unsupported Telugu, hardware microphone, token-delta streaming or group-ordering functionality.
+
+## Phase 11 conversational intelligence — current milestone
+
+- **Status:** Local implementation and focused acceptance passed; public deployment is pending this checkpoint.
+- **Catalogue:** 150 customer scenarios across 50 categories created in `CUSTOMER_CONVERSATION_TEST_MATRIX.md`.
+- **Root causes fixed:** comparison selection was display-only, so “add it” lacked a stable cheapest dish ID; ChatView remounted with a greeting because no authenticated conversation hydration endpoint existed; structured MCP errors were collapsed into a generic message.
+- **Actual verification:** owner flow selected and added `D0091` Hyderabadi Chicken Biryani (Combo) at ₹228 through real Gemini/MCP/Mongo; browser Genie → Cart → Genie and refresh restored persisted messages; local Mongo health returned HTTP 200 with 120/3,000 data.
+- **Tests:** focused 5/5; full suite 45/45 across 11 files; typecheck, lint, format and production build passed.
+- **Latest Git:** local Phase 11 checkpoint pending; public runtime remains `068559e` until dataset-safe publication.
+- **Remaining:** public Phase 11 deployment smoke, broad catalogue execution, full 40-intent rerun, physical microphone, Telugu, token-delta streaming, group ordering and manual competition submission.

@@ -111,6 +111,8 @@ export type ConversationState = {
     restaurantId?: string;
     maxPrice?: number;
     results?: Array<{ dishId: string; restaurantId: string; name: string; price: number; rating?: number; etaMinutes?: number }>;
+    selectedDishId?: string;
+    selectedReason?: "cheapest" | "highest_rated" | "fastest" | "explicit";
   };
   pendingConfirmationId?: string;
   pendingRequiresHighValueApproval?: boolean;

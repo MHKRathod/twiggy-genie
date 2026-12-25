@@ -36,6 +36,12 @@ The LLM is an orchestrator, never an authority. The server owns identity, prices
 - ETA coordinates are validated against the selected city. Stale coordinates more than 50 km from the city center are ignored in favor of the documented city reference, avoiding fabricated cross-city travel times.
 - `track_order` accepts an optional order ID for backward-compatible latest-order lookup, while ownership is still enforced by the authenticated MCP context.
 
+## Phase 11 conversational intelligence additions
+
+- Search context persists the most recently selected comparison entity (`selectedDishId` and `selectedReason`) in addition to ordered result IDs. “Cheapest → add it” therefore resolves the actual comparison result instead of defaulting to the first result.
+- Authenticated `GET /api/conversations/latest` returns only the current user’s newest persisted conversation. The React Genie view hydrates messages and conversation ID on mount, including after tab navigation and browser refresh.
+- Structured MCP failures retain safe backend messages for customer-facing explanations. Authorization, prices, safety, confirmation and ownership checks remain server-side.
+
 ## Selected repository and runtime shape
 
 Use one TypeScript monorepo. The frontend, backend, shared contracts/policy, seed tooling, and tests ship together so API, MCP, and Genie cannot silently diverge. Proposed tree:

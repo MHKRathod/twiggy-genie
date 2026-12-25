@@ -119,3 +119,14 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | Fresh-conversation order history/tracking | Implemented locally | Optional latest-order lookup through authenticated `track_order` |
 | Public Render acceptance | Verified on final public checkpoint | `2a0c1af` deploy succeeded; health 200, MongoDB 120/3,000, evaluator-token contract, MCP auth and 8 tools passed |
 | Final repair public rollout | Verified | Dataset-safe public `main` pushed; controlled real Gemini chat returned provider `gemini` and `search_restaurants` |
+
+## Phase 11 conversational intelligence status — 2026-12-26
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Selected comparison reference | Implemented and tested | Persisted `selectedDishId`; real owner flow added actual cheapest `D0091` after “add it” |
+| Conversation continuity | Implemented and tested locally | Authenticated `/api/conversations/latest`; 5/5 focused regression; browser navigation and refresh restored messages |
+| User-isolated hydration | Implemented and tested | Endpoint filters by authenticated user; cross-user regression passed |
+| Structured failure explanations | Implemented locally | MCP error code/message retained safely; related full suite passed |
+| Customer conversation catalogue | Created | 150 scenarios across 50 categories in `CUSTOMER_CONVERSATION_TEST_MATRIX.md` |
+| Phase 11 public rollout | Pending | Requires dataset-safe publication and focused public smoke |

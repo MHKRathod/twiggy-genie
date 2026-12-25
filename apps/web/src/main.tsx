@@ -33,6 +33,7 @@ type Order = {
   cancelledAt?: string;
 };
 type ChatMessage = { role: "user" | "assistant"; content: string };
+type PersistedConversation = { id: string; messages: ChatMessage[]; updatedAt: string };
 type Activity = { id: string; tool: string; status: "running" | "done" | "failed" };
 type Tab = "genie" | "discover" | "cart" | "orders" | "profile";
 type TimeSuggestion = { timeOfDay: string; reason: string; results: Array<{ dish: Dish; restaurant: Restaurant }> };
@@ -269,6 +270,19 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
   const [speakReplies, setSpeakReplies] = useState(false);
   const recognitionRef = useRef<BrowserSpeechRecognition | undefined>(undefined);
   const endRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let active = true;
+    void api<{ conversation: PersistedConversation | null }>("/api/conversations/latest", token)
+      .then(({ conversation }) => {
+        if (!active || !conversation || conversation.messages.length === 0) return;
+        setConversationId(conversation.id);
+        setMessages(conversation.messages.map(({ role, content }) => ({ role, content })));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [token]);
   const speak = (content: string) => {
     if (!speakReplies || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
