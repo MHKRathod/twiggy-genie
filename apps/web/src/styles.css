@@ -599,6 +599,26 @@ nav {
   width: 34px;
   border-radius: 10px;
   font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+}
+.control-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.voice-button.active .control-icon {
+  animation: listening-pulse 1.1s ease-in-out infinite;
+}
+@keyframes listening-pulse {
+  50% {
+    transform: scale(1.12);
+  }
 }
 .voice-button.active {
   color: #d54f37;
@@ -619,6 +639,11 @@ nav {
 }
 .voice-controls input {
   accent-color: #ee7b39;
+}
+.voice-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 .send-button {
   width: 42px;

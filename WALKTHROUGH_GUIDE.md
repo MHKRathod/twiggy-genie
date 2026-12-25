@@ -129,3 +129,9 @@ Interview questions: Why does checkout re-read MongoDB instead of trusting the m
 `order-lifecycle.ts` is a small simulator worker. It computes how many demonstration stages are due from the order creation timestamp, then uses Mongo conditional transitions so two workers or a cancelled order cannot produce an invalid progression. On restart it catches up from persisted timestamps rather than inventing driver/GPS data.
 
 Interview questions: Why preserve eight tools instead of adding remove/replace tools? How does the server distinguish add quantity from set quantity? Why is `createdAt` safer than a process-local counter after restart? What personal data is intentionally excluded from Gemini context?
+-
+## Phase 10 repair walkthrough
+
+The search module tolerates small catalog term typos while safety words remain deterministic. Genie stores a bounded list of latest safe results with IDs and prices, so “show the cheapest” uses actual prior results. The eight-tool MCP surface is unchanged; remove-with-quantity decrements a line and omission preserves whole-line removal. Discover uses the authenticated profile and does not render raw catalogue descriptions.
+
+Interview questions: Why is fuzzy matching not used for allergens? How are model prices prevented from becoming authoritative? How does an old MCP client retain compatible removal behavior?

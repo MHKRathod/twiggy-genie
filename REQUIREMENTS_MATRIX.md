@@ -97,3 +97,14 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 - Production build/start path is implemented and locally rehearsed with SPA fallback, dynamic `PORT`, `0.0.0.0` binding, Mongo/Gemini fail-closed validation, graceful shutdown and chat rate limiting.
 - Render Free Web Service is deployed in Oregon under the approved Atlas CIDRs; Phase 8 focused public acceptance passed without paid resources.
 - Production local checks: SPA HTTP 200, `/health` HTTP 200, exact eval-token response, official MCP SDK discovery with all eight tools, and sanitized real Gemini/MCP SSE sequence.
+-
+## Phase 10 repair status — 2026-12-26
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Typo-tolerant catalog search | Implemented locally | Phase 10 regression; full suite 42/42 |
+| Structured result-set follow-ups | Implemented locally | “show all” and “cheapest” regression assertions |
+| Quantity-aware remove-one | Implemented locally | Cart regression; eight MCP tools unchanged |
+| Profile-consistent Discover defaults | Implemented locally | Source inspection, typecheck and build |
+| Real Gemini Phase 10 journeys | Pending | Requires private provider configuration |
+| Public deployment of Phase 10 | Pending | Known-good deployment preserved |

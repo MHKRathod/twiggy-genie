@@ -123,3 +123,10 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - **Cart mutation contract:** extend only `add_to_cart` with an optional operation discriminant instead of adding MCP tools. This preserves evaluator compatibility while allowing remove, quantity, replace and clear actions to share deterministic safety and persistence.
 - **Lifecycle simulator:** derive due stages from `createdAt` and apply conditional persistence transitions. This survives restarts and avoids manual status mutation; a simple in-memory timer alone was rejected because it loses authoritative state.
 - **Provider context:** provide only cart item names/IDs/quantities and last-search ID/city to Gemini. This improves follow-up tool selection while minimizing personal data transmission; raw credentials, tokens and hidden reasoning remain excluded.
+-
+## 2026-12-26 — Phase 10 language and product repair
+
+- Use bounded edit-distance matching only for dish/cuisine terms and stop-word cleanup. Diet, allergens, budgets, quantities and confirmations remain deterministic.
+- Persist a bounded structured result set with IDs, prices and display order so follow-ups use authoritative results rather than stale single-item state.
+- A remove request with quantity decrements units; omission retains legacy whole-line removal, preserving all eight MCP tools.
+- Hide raw restaurant descriptions in customer cards because catalogue text is untrusted and may contain prompt injection.

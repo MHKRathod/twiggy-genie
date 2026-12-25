@@ -104,7 +104,14 @@ export type ConversationState = {
   id: string;
   userId: string;
   messages: ConversationMessage[];
-  lastSearch?: { city: string; dishId?: string; restaurantId?: string; maxPrice?: number };
+  lastSearch?: {
+    city: string;
+    query?: string;
+    dishId?: string;
+    restaurantId?: string;
+    maxPrice?: number;
+    results?: Array<{ dishId: string; restaurantId: string; name: string; price: number; rating?: number; etaMinutes?: number }>;
+  };
   pendingConfirmationId?: string;
   pendingRequiresHighValueApproval?: boolean;
   approvalNonce?: string;

@@ -51,9 +51,33 @@ export function normalizeSearchText(value: string) {
   return value
     .normalize("NFKD")
     .toLowerCase()
-    .replace(/biriyani/g, "biryani")
+    .replace(/[âÃ][^\s]*/g, " ")
+    .replace(/biriyani|biriyani|biriani/g, "biryani")
+    .replace(/chiken|chikn/g, "chicken")
+    .replace(/dosaas/g, "dosa")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+function editDistance(left: string, right: string) {
+  const row = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= left.length; i += 1) {
+    let diagonal = row[0];
+    row[0] = i;
+    for (let j = 1; j <= right.length; j += 1) {
+      const above = row[j];
+      row[j] = left[i - 1] === right[j - 1] ? diagonal : Math.min(diagonal + 1, row[j] + 1, row[j - 1] + 1);
+      diagonal = above;
+    }
+  }
+  return row[right.length];
+}
+
+function fuzzyTokenMatch(term: string, candidate: string) {
+  if (candidate === term || candidate.includes(term) || term.includes(candidate)) return true;
+  if (term.length < 4 || candidate.length < 4) return false;
+  const distance = editDistance(term, candidate);
+  return distance <= (term.length >= 8 ? 2 : 1) && distance / Math.max(term.length, candidate.length) <= 0.34;
 }
 
 export function extractSearchQuery(value: string) {
@@ -68,7 +92,12 @@ export function extractSearchQuery(value: string) {
     .replace(/\b(?:vegetarian|veg|jain|eggetarian|non[- ]?veg|food|dish|dishes|cuisine|meal)\b/gi, " ");
   const terms = normalizeSearchText(withoutConstraints)
     .split(" ")
-    .filter((term) => term && !searchStopWords.has(term));
+    .filter(
+      (term) =>
+        term &&
+        !searchStopWords.has(term) &&
+        !Array.from(searchStopWords).some((stop) => term.length >= 4 && editDistance(term, stop) <= 2),
+    );
   return terms.join(" ") || undefined;
 }
 
@@ -88,7 +117,12 @@ export function searchScore(query: string | undefined, restaurant: Restaurant, d
     if (comparableTerm === "spicy") {
       if (dish.spice_level < 4) return null;
       score += 3;
-    } else if (dishAndCuisine.includes(comparableTerm)) score += normalizeSearchText(dish.name).includes(comparableTerm) ? 4 : 2;
+    } else if (dishAndCuisine.split(" ").some((candidate) => fuzzyTokenMatch(comparableTerm, candidate)))
+      score += normalizeSearchText(dish.name)
+        .split(" ")
+        .some((candidate) => fuzzyTokenMatch(comparableTerm, candidate))
+        ? 4
+        : 2;
     else if (terms.length > 1 && restaurantName.includes(normalizedQuery)) score += 1;
     else return null;
   }
