@@ -154,6 +154,56 @@ function recommendationView(store: MemoryStore, user: User) {
     results,
   };
 }
+
+export function timeOfDayForHour(hour: number) {
+  if (hour >= 5 && hour < 11) return "breakfast" as const;
+  if (hour >= 11 && hour < 16) return "lunch" as const;
+  if (hour >= 16 && hour < 19) return "evening snacks" as const;
+  return "dinner" as const;
+}
+
+function timeAwareView(store: MemoryStore, user: User, timeZone: string) {
+  let hour: number;
+  try {
+    const hourText = new Intl.DateTimeFormat("en-IN", { timeZone, hour: "numeric", hour12: false }).format(new Date());
+    hour = Number(hourText) % 24;
+  } catch {
+    timeZone = "Asia/Kolkata";
+    hour = Number(new Intl.DateTimeFormat("en-IN", { timeZone, hour: "numeric", hour12: false }).format(new Date())) % 24;
+  }
+  const timeOfDay = timeOfDayForHour(hour);
+  const keywords: Record<typeof timeOfDay, string[]> = {
+    breakfast: ["dosa", "idli", "poha", "upma", "paratha", "breakfast"],
+    lunch: ["thali", "rice", "biryani", "meal", "curry", "lunch"],
+    "evening snacks": ["chaat", "sandwich", "samosa", "pakora", "snack", "tea"],
+    dinner: ["biryani", "roti", "naan", "curry", "pizza", "dinner"],
+  };
+  const safe = store.dataset.dishes
+    .filter((dish) => checkDish(user, dish).ok)
+    .map((dish) => ({ dish, restaurant: store.dataset.restaurantsById.get(dish.restaurant_id)! }))
+    .filter(({ restaurant }) => restaurant.is_open && restaurant.city === user.city)
+    .filter(({ dish, restaurant }) => keywords[timeOfDay].some((word) => `${dish.name} ${restaurant.cuisine}`.toLowerCase().includes(word)))
+    .sort((a, b) => b.dish.rating - a.dish.rating || a.dish.price - b.dish.price)
+    .slice(0, 6);
+  const results = safe.length
+    ? safe
+    : store.dataset.dishes
+        .filter((dish) => checkDish(user, dish).ok)
+        .map((dish) => ({ dish, restaurant: store.dataset.restaurantsById.get(dish.restaurant_id)! }))
+        .filter(({ restaurant }) => restaurant.is_open && restaurant.city === user.city)
+        .sort((a, b) => b.dish.rating - a.dish.rating || a.dish.price - b.dish.price)
+        .slice(0, 6);
+  return {
+    timeZone,
+    timeOfDay,
+    reason: `Safe ${timeOfDay} suggestions for ${user.city}, filtered by your profile.`,
+    results: results.map(({ dish, restaurant }) => ({
+      dish,
+      restaurant,
+      estimatedEtaMinutes: estimateEta(user, restaurant, dish.prep_minutes),
+    })),
+  };
+}
 async function persistCart(store: MemoryStore, cart: Cart) {
   await store.persistence?.persistCart?.(cart);
 }
@@ -370,6 +420,15 @@ export function createApp(store = new MemoryStore(loadDataset())) {
     catchRoute(async (req, res) => {
       const user = requireUser(store, req, res);
       if (user) res.json(recommendationView(store, user));
+    }),
+  );
+  app.get(
+    "/api/suggestions",
+    catchRoute(async (req, res) => {
+      const user = requireUser(store, req, res);
+      if (!user) return;
+      const requested = typeof req.query.timezone === "string" ? req.query.timezone.slice(0, 64) : "Asia/Kolkata";
+      return res.json(timeAwareView(store, user, requested));
     }),
   );
   app.get(

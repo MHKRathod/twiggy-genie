@@ -459,6 +459,42 @@ nav {
   margin-left: 8px;
   color: #ee7b39;
 }
+.time-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: -8px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #f0d9c7;
+  border-radius: 14px;
+  background: #fff8f0;
+  color: #6e5849;
+  font-size: 0.75rem;
+}
+.time-suggestion b,
+.time-suggestion span {
+  display: block;
+}
+.time-suggestion span {
+  margin-top: 3px;
+  color: #9b8677;
+}
+.time-suggestion-items {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.time-suggestion-items button,
+.voice-controls button {
+  border: 1px solid #e4d1c1;
+  border-radius: 999px;
+  padding: 7px 10px;
+  color: #9b4d24;
+  background: #fffdf9;
+  font-size: 0.7rem;
+}
 .messages {
   flex: 1;
   overflow-y: auto;
@@ -552,6 +588,37 @@ nav {
   padding: 12px;
   background: transparent;
   box-shadow: none;
+}
+.voice-button,
+.voice-language {
+  border: 0;
+  background: transparent;
+  color: #9c7259;
+}
+.voice-button {
+  width: 34px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.voice-button.active {
+  color: #d54f37;
+  background: #fff0eb;
+}
+.voice-language {
+  padding: 0 4px;
+  font-size: 0.68rem;
+}
+.voice-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 28px;
+  color: #988a7f;
+  font-size: 0.7rem;
+}
+.voice-controls input {
+  accent-color: #ee7b39;
 }
 .send-button {
   width: 42px;
@@ -1147,6 +1214,16 @@ nav {
   }
   .suggestion-row {
     margin-top: 20px;
+  }
+  .time-suggestion {
+    display: block;
+  }
+  .time-suggestion-items {
+    justify-content: flex-start;
+    margin-top: 9px;
+  }
+  .voice-language {
+    max-width: 72px;
   }
   .section-heading {
     display: block;

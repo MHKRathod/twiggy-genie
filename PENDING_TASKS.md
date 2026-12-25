@@ -2,6 +2,15 @@
 
 Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed silently; statuses must be updated with evidence.
 
+## Phase 9 current status — 2026-12-26
+
+- **Voice input/output:** Implemented and locally browser-verified with native speech APIs; microphone denial and unsupported-browser handling remain covered in UI. No automatic send or confirmation.
+- **Hinglish:** Implemented and regression-verified through authenticated MCP-backed search/cart flows. Current-turn constraints still override normalized language and profile history.
+- **Time-aware suggestions:** Implemented as authenticated `/api/suggestions`, returning actual safe dataset records with browser timezone and Asia/Kolkata fallback.
+- **Group ordering:** Deferred. A secure invitation/shared-cart/participant authorization design is not a bounded low-risk addition before submission.
+- **Genuine token streaming:** Deferred. The application truthfully retains complete assistant SSE messages plus tool-progress events; no fake token splitting was added.
+- **Next release gate:** Run dataset-excluded public publication for the verified Phase 9 checkpoint, Render auto-deploy, and focused public smoke. Preserve the full 40-intent evidence; do not rerun it unnecessarily.
+
 | Priority | Task                                          | Status                                                 | Dependencies                                      | Acceptance criteria                                                                                         | Actual evidence                                                                                                                                                 |
 | -------- | --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P0       | MCP-only high-value approval interoperability | **Implemented locally**                                | Existing eight-tool MCP contract                  | `place_order stage=approve` returns server nonce; `stage=commit` consumes it; no boolean bypass             | MCP implementation and Atlas audit evidence                                                                                                                     |

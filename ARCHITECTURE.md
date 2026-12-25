@@ -15,6 +15,13 @@ Node/Express Commerce + Genie service ---- MongoDB Atlas
 
 The LLM is an orchestrator, never an authority. The server owns identity, prices, safety, confirmation, and order state.
 
+## Phase 9 bonus additions
+
+- The React chat uses browser-native SpeechRecognition and SpeechSynthesis. Recognition is a draft-input assist only; it never submits or confirms an order. Unsupported browsers and denied permissions produce visible recoverable messages.
+- `GET /api/suggestions` is authenticated and uses the existing dataset/policy layer to select actual dishes by the user's city, open restaurants, diet/allergens and browser timezone. `Asia/Kolkata` is the documented fallback. No weather provider was added.
+- Hinglish normalization is a small pre-planning layer in `GenieAgent`; it does not bypass MCP, change persisted user text, or authorize model-generated prices/consent.
+- Development Vite proxy targets IPv4 `127.0.0.1:3000` to match the backend bind address. Production remains same-origin static SPA + Express.
+
 ## Phase 8 reliability additions
 
 - The exact eight-tool MCP contract is preserved. `add_to_cart` accepts an optional backward-compatible `operation` discriminant for safe add, remove, quantity-setting, replacement and clear-cart mutations; all mutations still run through the same authenticated deterministic policy checks.

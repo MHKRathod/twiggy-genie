@@ -1,7 +1,16 @@
 # Project Handoff
 
-**Last updated:** 2026-12-26 00:20 +05:30
-**Current phase:** Phase 8 core product intelligence and reliability; local and focused public acceptance passed on public commit `f08e6a9`.
+**Last updated:** 2026-12-26 01:00 +05:30
+**Current phase:** Phase 9 bonus foundations; Phase 8 local and focused public acceptance passed on public commit `f08e6a9`.
+
+## Phase 9 bonus foundations — current milestone
+
+- **Implemented:** Browser-native SpeechRecognition/Web Speech Synthesis controls in `apps/web/src/main.tsx`. Voice text is editable before sending; speech cannot auto-confirm or place an order. Unsupported/denied microphone states are shown as recoverable UI messages. English (`en-IN`) and Hindi (`hi-IN`) choices are available.
+- **Implemented:** `normalizeHinglish` in `apps/server/src/genie.ts` is a bounded planning normalization layer for mixed Hindi/English food, budget, diet, cart and quantity terms. Original messages remain persisted; backend safety and MCP authorization remain authoritative.
+- **Implemented:** Authenticated `GET /api/suggestions` in `apps/server/src/app.ts` returns actual safe dishes for breakfast/lunch/evening snacks/dinner, using the browser timezone and `Asia/Kolkata` fallback.
+- **Fixed and verified:** `apps/web/vite.config.ts` now proxies to `127.0.0.1:3000`. Browser diagnosis proved the previous `localhost` target resolved to `::1` while the backend listened on IPv4, causing signup/chat proxy failures. Signup and real Gemini search now pass through the browser.
+- **Actual verification:** `npm test` = **10 files / 40 tests passed**; focused Phase 9 = **5/5**; typecheck, lint, format check and production build passed. Local built backend health = HTTP 200, MongoDB persistence, 120 restaurants and 3,000 dishes. Browser desktop signup + real Gemini dosa search passed. Mobile 390px check reported `scrollWidth <= innerWidth` with no horizontal overflow. Speech APIs were present in the verification browser.
+- **Deferred with rationale:** Secure group ordering would require new multi-user authorization, invitation, shared-cart and checkout invariants beyond a bounded safe change. Genuine Gemini token-delta streaming is also deferred; current SSE complete assistant messages plus tool progress are not represented as token streaming.
 
 ## Phase 8 verified milestone
 

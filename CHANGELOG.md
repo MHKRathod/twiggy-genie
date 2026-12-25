@@ -2,6 +2,14 @@
 
 All entries are chronological and describe verified workspace changes. No credentials or secrets are recorded here.
 
+## 2026-12-26 - Phase 9 bonus foundations
+
+- Added browser-native voice input/output with editable transcripts, opt-in speech synthesis, stop controls and English/Hindi locale choices.
+- Added bounded Hinglish normalization for food, budget, diet and cart intent extraction without changing the persisted user message or backend authority.
+- Added authenticated time-aware safe suggestions from real dataset records via `/api/suggestions`.
+- Fixed the Vite proxy IPv6 `localhost` failure by targeting `127.0.0.1`; browser signup and real Gemini search recovered.
+- Added Phase 9 regressions; full suite is now 40/40 passed. Group ordering and genuine token-delta streaming remain deferred.
+
 ## 2026-12-26 - Phase 8 core reliability
 
 - Added MCP cart operations for quantity changes, removal, replacement and clear-cart while preserving exactly eight tools.

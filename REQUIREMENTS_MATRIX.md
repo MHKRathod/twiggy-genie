@@ -1,5 +1,14 @@
 # Requirements Traceability Matrix
 
+## Phase 9 current verification — 2026-12-26
+
+- **B1 Voice:** Implemented locally in the browser with editable speech recognition, opt-in speech synthesis, stop controls, English/Hindi locales and graceful unsupported/denied handling. No automatic order confirmation. Focused UI smoke passed.
+- **B2 Hinglish:** Implemented through `normalizeHinglish` before deterministic/provider planning. Authenticated MCP-backed regression passed search with budget/diet, first-item add, quantity change and clear-cart representative turns.
+- **B4 Contextual recommendations:** Implemented as authenticated `/api/suggestions`; actual safe records are selected by time-of-day and local timezone, with Asia/Kolkata fallback. Weather remains deferred because no credential-free reliable source was added.
+- **G1 streaming:** Complete assistant SSE messages and tool-progress events remain implemented and verified. Genuine token-delta streaming is explicitly deferred; no fake splitting is used.
+- **B3 group orders:** Deferred because secure shared-cart identity, invitation expiry and checkout permission invariants require a larger safety review.
+- **Current quality evidence:** 10 test files / 40 tests passed; typecheck, lint, format check, production build and local MongoDB health (HTTP 200, 120/3,000) passed. Browser signup, real Gemini search and 390px overflow check passed.
+
 ## Phase 7.2.2 public deployment evidence
 
 - **M1–M6:** Existing local and evaluation evidence retained; public runtime now verified on Render.
