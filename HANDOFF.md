@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 14:50 +05:30
-**Current phase:** Phase 7.2 Render deployment preparation; Blueprint form ready, private environment entry pending.
+**Last updated:** 2026-12-25 23:25 +05:30
+**Current phase:** Phase 7.2.1 Render build repair; EXDEV fix verified, redeploy pending.
 
 ## Completed functionality
 
@@ -35,6 +35,9 @@
 - Temporary clean-public-release verification passed: 62 tracked files copied, zero dataset/evaluation/environment files before setup, verified dataset download/setup, and production build passed. The temporary workspace was removed.
 - Public GitHub repository created and verified: `https://github.com/MHKRathod/twiggy-genie`, public visibility, default branch `main`, remote head `c2bdf0168a0b23eafc15d64876de464842f38d5f`. README and architecture are accessible; dataset, evaluation artifacts and `.env` are absent.
 - Phase 7.2 Render automation inspection: Render CLI is not installed; official Blueprint/dashboard flow is selected. GitHub OAuth completed and the Blueprint form recognizes `MHKRathod/twiggy-genie` on `main`; no Render service or deployment has been created.
+- Render first deployment failed because `scripts/setup-dataset.mjs` renamed a staging directory from `/tmp` into `/opt/render/project/src`, crossing filesystems. Staging now uses the destination parent filesystem, preserving atomic rename and cleanup protections.
+- Node is pinned to `22.12.0` in `package.json` and `.node-version`, matching the verified local runtime and preventing Render's Node 26 selection.
+- Targeted repair verification passed: dataset staging regression 1/1, typecheck, lint, format, and production build.
 
 ## Atlas verification status
 
@@ -101,7 +104,7 @@
 ## Git and deployment
 
 - Git: local `master`; latest local checkpoint is `810008f` (`Record public repository publication`). Public release history is separate on GitHub `main` at `1550d7b0b7f185294f2808482be026bee94b1515`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
-- Deployment: not deployed; no public application URL, Render service, paid resource or billing activation exists. Render Free Web Service is ready for secure secret entry and deployment.
+- Deployment: Render Free Web Service exists in Oregon/Free, but the first build failed during dataset setup with EXDEV. No credentials, billing or paid resource changes were made; redeploy is pending the fix push.
 
 ## External dependencies and blockers
 
@@ -110,7 +113,7 @@
 
 ## Recommended next task
 
-Enter the four requested private Blueprint values directly in Render, deploy the Free Web Service, obtain outbound CIDRs, approve the restricted Atlas allowlist, and run public smoke tests.
+Push the EXDEV/Node repair to the clean public `main`, allow Render auto-deploy, inspect the new build, then obtain outbound CIDRs, approve the restricted Atlas allowlist, and run public smoke tests.
 
 ## Phase 6.1 evidence addendum
 

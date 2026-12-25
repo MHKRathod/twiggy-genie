@@ -1,15 +1,12 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdtemp, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 import { inflateRawSync } from "node:zlib";
+import { getDatasetStagingPrefix } from "./dataset-staging.mjs";
 
-const DATASET_URL =
-  process.env.DATASET_URL ??
-  "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip";
-const EXPECTED_SHA256 =
-  process.env.DATASET_SHA256 ??
-  "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f";
+const DATASET_URL = process.env.DATASET_URL ?? "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip";
+const EXPECTED_SHA256 = process.env.DATASET_SHA256 ?? "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f";
 const DATASET_DIR = resolve(process.env.DATASET_DIR ?? "twiggy_genie_v1");
 const REQUIRED_FILES = new Set([
   "twiggy_genie_v1/restaurants.json",
@@ -100,7 +97,9 @@ async function main() {
       const existing = await stat(DATASET_DIR);
       if (existing.isDirectory()) {
         const counts = await validateDataset(DATASET_DIR);
-        console.log(`[dataset-setup] existing dataset is valid (${counts.restaurants} restaurants, ${counts.dishes} dishes, ${counts.intents} intents)`);
+        console.log(
+          `[dataset-setup] existing dataset is valid (${counts.restaurants} restaurants, ${counts.dishes} dishes, ${counts.intents} intents)`,
+        );
         return;
       }
     } catch (error) {
@@ -120,7 +119,9 @@ async function main() {
     if (names.size !== REQUIRED_FILES.size) fail(`unexpected archive file count: ${names.size}`);
 
     await mkdir(dirname(DATASET_DIR), { recursive: true });
-    const staging = await mkdtemp(join(tmpdir(), "twiggy-genie-dataset-"));
+    // Keep the staging directory beside DATASET_DIR so the final rename is
+    // same-filesystem on platforms such as Render, where /tmp is separate.
+    const staging = await mkdtemp(getDatasetStagingPrefix(DATASET_DIR));
     try {
       for (const entry of entries) {
         const output = join(staging, entry.name);
@@ -132,7 +133,9 @@ async function main() {
       const extractedRoot = join(staging, "twiggy_genie_v1");
       const counts = await validateDataset(extractedRoot);
       await rename(extractedRoot, DATASET_DIR);
-      console.log(`[dataset-setup] installed verified dataset (${counts.restaurants} restaurants, ${counts.dishes} dishes, ${counts.intents} intents)`);
+      console.log(
+        `[dataset-setup] installed verified dataset (${counts.restaurants} restaurants, ${counts.dishes} dishes, ${counts.intents} intents)`,
+      );
     } finally {
       await rm(staging, { recursive: true, force: true });
     }
@@ -142,4 +145,4 @@ async function main() {
   }
 }
 
-await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();
