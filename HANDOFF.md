@@ -1,7 +1,7 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 14:10 +05:30
-**Current phase:** Phase 7.1 GitHub publication preparation; publication blocked pending dataset-rights confirmation and owner approval.
+**Last updated:** 2026-12-25 14:35 +05:30
+**Current phase:** Phase 7.1 GitHub publication complete; Render deployment boundary pending.
 
 ## Completed functionality
 
@@ -33,6 +33,7 @@
 - Targeted publication audit found zero credential hits in tracked files or history, `.env` remains ignored, and only the known unrelated local files are untracked.
 - Dataset-safe public release tooling is implemented: `npm run dataset:setup` verifies the organizer archive SHA-256, safely extracts it and validates 120 restaurants, 3,000 dishes and 40 intents; `npm run publication:prepare -- <empty-directory>` excludes the dataset, evaluation artifacts, environment files, editor settings and generated output from a fresh release workspace.
 - Temporary clean-public-release verification passed: 62 tracked files copied, zero dataset/evaluation/environment files before setup, verified dataset download/setup, and production build passed. The temporary workspace was removed.
+- Public GitHub repository created and verified: `https://github.com/MHKRathod/twiggy-genie`, public visibility, default branch `main`, remote head `c2bdf0168a0b23eafc15d64876de464842f38d5f`. README and architecture are accessible; dataset, evaluation artifacts and `.env` are absent.
 
 ## Atlas verification status
 
@@ -98,17 +99,17 @@
 
 ## Git and deployment
 
-- Git: local `master`; latest Phase 7.0 preparation checkpoint is `c90e7d6` (`Prepare Phase 7 production deployment`). `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Git: local `master`; latest local checkpoint is pending the final handoff documentation commit. Public release history is separate on GitHub `main` at `c2bdf0168a0b23eafc15d64876de464842f38d5f`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
 - Deployment: not deployed; no public URL, publication, or paid resource created. Render Free Web Service is documented as the recommended zero-budget target, pending owner account/repository approval.
 
 ## External dependencies and blockers
 
 - Atlas IP allowlist mismatch was the likely root cause of the earlier startup failure and is resolved by the owner. TLS remains enabled.
-- Gemini quota evidence is owner-confirmed; Render account approval and Atlas outbound CIDR approval remain external dependencies. GitHub authentication is verified. The official competition rules require a repository and live link but do not establish redistribution permission for the supplied dataset; dataset publication therefore remains blocked pending owner/organizer confirmation. No secrets belong in this file.
+- Gemini quota evidence is owner-confirmed; Render account creation, environment-secret entry and Atlas outbound CIDR approval remain external dependencies. GitHub authentication and public publication are verified. Hosted dataset download/use remains subject to organizer terms. No secrets belong in this file.
 
 ## Recommended next task
 
-Confirm whether the supplied dataset may be included in a public repository, then explicitly approve `https://github.com/MHKRathod/twiggy-genie` for public creation before publication.
+Create the Render Free Web Service from `main`, set the documented environment variables privately, obtain the service outbound CIDRs, approve the restricted Atlas allowlist, then run the public smoke checklist.
 
 ## Phase 6.1 evidence addendum
 

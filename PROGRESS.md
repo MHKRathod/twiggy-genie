@@ -167,4 +167,6 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Official India AI Open rules require a repository and live link but do not specify redistribution rights for the supplied dataset. Dataset publication permission is unresolved and blocks public creation until confirmed.
 - Dataset-safe release implemented and verified: pinned archive SHA-256 `c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f`, safe ZIP extraction, path traversal rejection, six-file allowlist, count/ID/orphan validation, and clean-public-workspace generation.
 - Clean publication workspace verification passed with zero dataset/evaluation/environment files before setup, followed by verified dataset setup and production build. Temporary workspace was removed.
+- Explicit owner approval received. Public repository created and pushed at `https://github.com/MHKRathod/twiggy-genie`; verified public visibility, `main` default branch, remote head `c2bdf0168a0b23eafc15d64876de464842f38d5f`, accessible README/architecture, and absence of dataset/evaluation artifacts/.env.
+- Phase 7.1 publication gate is complete. Remaining work is the external Render account/deployment boundary and Atlas outbound-CIDR approval.
 a
