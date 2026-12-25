@@ -217,3 +217,10 @@ a
 - **Verified:** Focused Phase 9 suite 5/5, full suite **40/40**, typecheck, lint, format check and production build passed. Real local MongoDB health returned HTTP 200 with 120 restaurants/3,000 dishes; browser signup and real Gemini dosa search passed.
 - **Fixed:** Vite development proxy used `localhost`, which resolved to IPv6 `::1` while the backend listened on IPv4. It now targets `127.0.0.1`; browser signup/chat recovered. Mobile 390px smoke reported no horizontal overflow.
 - **Deferred:** Secure group ordering and genuine token-delta streaming remain deferred; current SSE complete assistant messages and tool progress remain accurate and safe.
+
+### Phase 9 public release acceptance
+
+- Dataset-excluded public commit **33e45b2** was pushed to GitHub `main` and Render auto-deployed it to the existing Free/Oregon service.
+- Public health returned HTTP 200 with MongoDB persistence and 120 restaurants/3,000 dishes.
+- Public browser signup, time-aware suggestions, real Gemini search, first-result cart addition and clear-cart mutation passed. No mock fallback was observed.
+- The release workspace privately downloaded/validated the dataset, ran the focused 12/12 regressions and build, then removed the dataset and generated output before commit.
