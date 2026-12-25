@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 8 local and focused public acceptance passed on runtime commit `f08e6a9`; the public `main` branch includes the acceptance documentation. Verification includes 36 automated tests, MCP natural cart mutations, automatic order lifecycle progression through `DELIVERED`, MongoDB production health, and a three-turn real Gemini smoke with no mock fallback. Historical evaluation evidence remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made.
+Phase 9 bonus foundations are implemented locally on top of the Phase 8 public acceptance checkpoint `f08e6a9`. Verification includes **40 automated tests**, browser-native voice controls, Hinglish search/cart normalization, time-aware safe suggestions, MCP natural cart mutations, automatic order lifecycle progression through `DELIVERED`, MongoDB production health, and a real Gemini browser search with no mock fallback. Historical evaluation evidence remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made. The Phase 9 public redeploy is still pending.
 
 ## Dataset evidence
 
@@ -31,7 +31,7 @@ Real mode loads the existing private `.env`, refuses mock fallback, and must onl
 
 ## Deployment preparation
 
-See `DEPLOYMENT_GUIDE.md` and `render.yaml` for the recommended zero-budget Render Web Service configuration. GitHub publication is complete; Render Blueprint authorization is complete, while private environment entry and Atlas outbound-CIDR approval remain before deployment.
+See `DEPLOYMENT_GUIDE.md` and `render.yaml` for the zero-budget Render Web Service configuration. GitHub publication and Phase 8 public acceptance are complete. The next release gate is dataset-excluded publication of the Phase 9 checkpoint followed by focused Render smoke tests; no billing or paid service is required.
 ### Phase 6.1 evaluation status
 
 The real Gemini run completed 40 unique first attempts (31 passed, 9 failed, 0 blocked). After a backend ambiguity correction, 37/40 unique intents passed; the three remaining failures are truthful no-match cases for unavailable Delhi/Pune Biryani records. Six real prompt-injection cases passed. Evaluation is resumable and quota-gated at 250 attempts with a 10-second interval. Atlas recovery subsequently passed 19/19 checks and the real MongoDB/Gemini browser smoke; no fallback or TLS weakening is used.

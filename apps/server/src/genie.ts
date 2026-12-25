@@ -51,6 +51,35 @@ function sanitizeExternalText(text: string) {
     .slice(0, 600);
 }
 
+/** Normalize common Hindi/Hinglish food-commerce words before intent extraction.
+ * The original user text is still persisted; this is only a planning aid and
+ * never replaces backend authorization or price/safety validation.
+ */
+export function normalizeHinglish(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/\bke\s+andar\b/g, "under")
+    .replace(/\b(\d{2,6})\s+(?:rupaye|rupees?|rs)\s+under\b/g, "under $1")
+    .replace(/\b(?:rupaye|rupees?|rs)\b/g, "rupees")
+    .replace(/\bbhai\b/g, "")
+    .replace(/\b(?:kuch|koi)\b/g, "some")
+    .replace(/\bkhana\b/g, "food")
+    .replace(/\bbatao\b/g, "recommend")
+    .replace(/\bchahiye\b/g, "want")
+    .replace(/\bveg\b/g, "vegetarian")
+    .replace(/\bjain\s+khana\b/g, "jain food")
+    .replace(/\bpehla\s+(?:wala|item)\b/g, "first one")
+    .replace(/\bdo\s+kar\s+do\b/g, "make it two")
+    .replace(/\b(?:cart\s+)?khali\s+kar(?:o)?\b/g, "clear cart")
+    .replace(/\bsasta\b/g, "cheaper")
+    .replace(/\bdikhao\b/g, "show me")
+    .replace(/\bmein\b/g, "in")
+    .replace(/\badd\s+kar(?:o)?\b/g, "add")
+    .replace(/\bkar\s+do\b/g, "do it")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function quantityFrom(text: string) {
   const match = text.match(/(?:add|make it|quantity|two|three|four|five|six|seven|eight|nine|ten)\s*(\d+)?/i);
   if (match?.[1]) return Math.min(50, Math.max(1, Number(match[1])));
@@ -70,7 +99,8 @@ function budgetFrom(text: string) {
 }
 
 function explicitSearchArguments(text: string) {
-  const lower = text.toLowerCase();
+  const normalizedText = normalizeHinglish(text);
+  const lower = normalizedText.toLowerCase();
   const city = cities.find((candidate) => lower.includes(candidate.toLowerCase()));
   const diet = lower.includes("jain")
     ? "jain"
@@ -86,13 +116,13 @@ function explicitSearchArguments(text: string) {
     return new RegExp(`(?:no|without|exclude|excluding)\\s+${label}|${label}[- ]free`, "i").test(lower);
   });
   const maxPrice = budgetFrom(lower);
-  const query = extractSearchQuery(text);
+  const query = extractSearchQuery(normalizedText);
   return { city, diet, maxPrice, excludeAllergens, query };
 }
 
 class RuleBasedProvider implements Provider {
   async plan({ message, conversation }: ProviderInput): Promise<ProviderResult> {
-    const text = message.trim();
+    const text = normalizeHinglish(message);
     const lower = text.toLowerCase();
     const affirmative = /^(yes|yeah|yep|confirm|place it|do it|go ahead|okay|ok)\b/.test(lower);
     const plan = this.createPlan(message, conversation);
@@ -100,7 +130,7 @@ class RuleBasedProvider implements Provider {
   }
 
   private createPlan(message: string, conversation: ConversationState): Plan {
-    const text = message.trim();
+    const text = normalizeHinglish(message);
     const lower = text.toLowerCase();
     const affirmative = /^(yes|yeah|yep|confirm|place it|do it|go ahead|okay|ok)\b/.test(lower);
     if (lower.includes("cancel") && conversation.lastOrderId) return { type: "cancel", arguments: { orderId: conversation.lastOrderId } };
@@ -125,7 +155,8 @@ class RuleBasedProvider implements Provider {
     if (lower.includes("preview") || lower.includes("show total") || lower.includes("checkout") || lower.includes("ready to order"))
       return { type: "preview" };
     if (/\b(clear|empty)\s+(my\s+)?cart\b/.test(lower)) return { type: "add", arguments: { operation: "clear" } };
-    if (lower.includes("cart") || lower.includes("what did i add")) return { type: "view_cart" };
+    if ((lower.includes("cart") && !/\b(add|put|keep|remove|delete|clear|empty)\b/.test(lower)) || lower.includes("what did i add"))
+      return { type: "view_cart" };
     if (/\b(remove|delete|take off)\b/.test(lower)) {
       const selected = cartItemForText(conversation, lower);
       const itemIndex = /\b(second|2nd)\b/.test(lower) ? 1 : /\b(first|1st)\b/.test(lower) ? 0 : undefined;
@@ -274,10 +305,11 @@ class GeminiProvider implements Provider {
   ) {}
 
   async plan({ message, conversation }: ProviderInput): Promise<ProviderResult> {
+    const planningMessage = normalizeHinglish(message);
     const contents = conversation.messages
       .slice(-8)
       .map((item) => ({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: sanitizeExternalText(item.content) }] }));
-    contents.push({ role: "user", parts: [{ text: sanitizeExternalText(message).slice(0, 1000) }] });
+    contents.push({ role: "user", parts: [{ text: sanitizeExternalText(planningMessage).slice(0, 1000) }] });
     const response = await this.request(contents, conversation);
     const part = response.candidates?.[0]?.content?.parts?.find((candidate) => candidate.functionCall || candidate.text);
     const usage = response.usageMetadata;
@@ -551,10 +583,7 @@ export class GenieAgent {
   }
 
   private safeClarification(message: string, conversation: ConversationState) {
-    const normalized = message
-      .trim()
-      .toLowerCase()
-      .replace(/[!?.,]+$/, "");
+    const normalized = normalizeHinglish(message).replace(/[!?.,]+$/, "");
     if (["something nice", "anything nice", "surprise me"].includes(normalized) && !conversation.lastSearch?.dishId)
       return "What would you like today—such as biryani, dosa, pizza, a dessert, or a cuisine? I can then find a safe option for your profile.";
     if (["make it two", "make it 2", "two please", "add two"].includes(normalized) && !conversation.lastSearch?.dishId)

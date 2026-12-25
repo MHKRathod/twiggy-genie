@@ -208,3 +208,12 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - **Next:** publish through the dataset-excluded release workflow, allow Render auto-deploy, then run focused public cart/lifecycle acceptance. Do not rerun the full 40-intent evaluation.
 - **Completed after publication:** dataset-excluded public commit `f08e6a9` deployed successfully. Focused public HTTPS acceptance passed frontend, MongoDB health 120/3,000, exact eval-token/profile, official eight-tool MCP discovery, real Gemini search/add/set-quantity, complete automatic lifecycle and no credential leakage.
 a
+
+## Phase 9 bonus foundations — 2026-12-26
+
+- **Implemented:** Browser-native voice input/output in the React chat. Speech recognition places editable text into the composer and never sends or confirms automatically; speech synthesis is opt-in with stop controls and English/Hindi locale choices.
+- **Implemented:** General Hinglish normalization before intent extraction for common food, budget, diet, cart and quantity terms. The original user message remains persisted and all actions still pass through the authenticated eight-tool MCP boundary.
+- **Implemented:** `GET /api/suggestions` returns time-of-day recommendations from actual open, city-matched, profile-safe dataset records using the browser timezone, with Asia/Kolkata fallback.
+- **Verified:** Focused Phase 9 suite 5/5, full suite **40/40**, typecheck, lint, format check and production build passed. Real local MongoDB health returned HTTP 200 with 120 restaurants/3,000 dishes; browser signup and real Gemini dosa search passed.
+- **Fixed:** Vite development proxy used `localhost`, which resolved to IPv6 `::1` while the backend listened on IPv4. It now targets `127.0.0.1`; browser signup/chat recovered. Mobile 390px smoke reported no horizontal overflow.
+- **Deferred:** Secure group ordering and genuine token-delta streaming remain deferred; current SSE complete assistant messages and tool progress remain accurate and safe.

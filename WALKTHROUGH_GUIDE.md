@@ -1,5 +1,25 @@
 # Beginner Walkthrough Guide
 
+## Phase 9 bonus foundations
+
+### Voice without a paid API
+
+`apps/web/src/main.tsx` uses the browser's Web Speech APIs. The microphone result is inserted into the normal composer so the user can edit it before sending. Speech output is opt-in and can be stopped. This design means voice recognition is never treated as consent, and unsupported browsers can continue with text chat.
+
+### Hinglish planning
+
+`normalizeHinglish` in `apps/server/src/genie.ts` translates a bounded set of common Hindi/Hinglish food-commerce terms into planning vocabulary. The original message is still stored, and the resulting plan must still pass the same authenticated MCP tools and backend policy. Interview question: why not let a translated model response decide safety? Because language normalization helps intent recognition, but only the server can decide identity, diet, allergens, prices and confirmation.
+
+### Time-aware suggestions
+
+`GET /api/suggestions` computes breakfast, lunch, evening-snack or dinner from the requested/browser timezone and returns only actual safe menu records. It falls back to `Asia/Kolkata` when the timezone is invalid. Weather was deliberately deferred because a free, reliable, credential-free integration was not verified.
+
+### Deferred scope
+
+Group ordering is not implemented: secure expiring invitations, participant isolation and shared checkout need a dedicated threat model. Genuine token streaming is also not claimed; current SSE complete assistant messages and tool-progress events are truthful and safe.
+
+Interview questions: How does voice avoid accidental checkout? Which data source powers suggestions? Why is group ordering deferred? What is the difference between a complete SSE message and token streaming?
+
 ## One-minute explanation
 
 Twiggy Genie is a chat interface backed by a single Commerce service. Genie calls the authenticated MCP tools. The tools call the same server-side policy and data layer used by direct API requests, so an unsafe request cannot become safe merely by taking a different route.

@@ -1,5 +1,13 @@
 # Architecture Decisions and Assumptions
 
+## 2026-12-26 — Phase 9 bonus foundations
+
+- **Voice:** Use browser-native Web Speech APIs rather than a paid transcription/TTS service. Recognition only fills editable text; it cannot authorize checkout.
+- **Hinglish:** Normalize a bounded vocabulary and common grammatical connectors before intent extraction, while retaining the original message for conversation history. Backend policy and MCP remain authoritative.
+- **Contextual suggestions:** Add one authenticated `/api/suggestions` endpoint using actual dataset dishes, profile safety checks, city/open filtering and browser timezone. Weather is deferred to avoid an unverified external dependency.
+- **Deferred group orders and token streaming:** Do not add multi-user shared-cart permissions or simulated token deltas in this milestone. Existing eight-tool checkout and truthful complete-message SSE are preserved.
+- **Local proxy compatibility:** Target `127.0.0.1` in Vite because Windows/browser `localhost` resolved to `::1` while the backend listened on IPv4.
+
 ## Confirmed by the brief
 
 1. Preserve IDs from the supplied JSON/CSV files.

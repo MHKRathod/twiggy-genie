@@ -35,6 +35,19 @@ type Order = {
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type Activity = { id: string; tool: string; status: "running" | "done" | "failed" };
 type Tab = "genie" | "discover" | "cart" | "orders" | "profile";
+type TimeSuggestion = { timeOfDay: string; reason: string; results: Array<{ dish: Dish; restaurant: Restaurant }> };
+type BrowserSpeechRecognition = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
+type SpeechConstructor = new () => BrowserSpeechRecognition;
 
 const cities = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const diets = ["veg", "jain", "eggetarian", "nonveg"];
@@ -247,7 +260,75 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [conversationId, setConversationId] = useState<string>();
+  const [suggestion, setSuggestion] = useState<TimeSuggestion>();
+  const [speechLanguage, setSpeechLanguage] = useState("en-IN");
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const recognitionRef = useRef<BrowserSpeechRecognition | undefined>(undefined);
   const endRef = useRef<HTMLDivElement>(null);
+  const speak = (content: string) => {
+    if (!speakReplies || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(content);
+    utterance.lang = speechLanguage;
+    window.speechSynthesis.speak(utterance);
+  };
+  const stopListening = () => {
+    recognitionRef.current?.abort();
+    recognitionRef.current = undefined;
+    setIsListening(false);
+  };
+  const startListening = () => {
+    setVoiceError("");
+    const speechWindow = window as Window & { SpeechRecognition?: SpeechConstructor; webkitSpeechRecognition?: SpeechConstructor };
+    const Constructor = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+    if (!Constructor) {
+      setVoiceError("Speech recognition is not supported in this browser. You can keep using text chat.");
+      return;
+    }
+    stopListening();
+    const recognition = new Constructor();
+    recognition.lang = speechLanguage;
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results)
+        .map((result) => result[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+      if (transcript) setInput((current) => (current ? `${current} ${transcript}` : transcript));
+    };
+    recognition.onerror = (event) => {
+      setVoiceError(
+        event.error === "not-allowed"
+          ? "Microphone permission was denied. You can keep using text chat."
+          : "I could not hear that. Please try again.",
+      );
+      setIsListening(false);
+    };
+    recognition.onend = () => setIsListening(false);
+    recognitionRef.current = recognition;
+    setIsListening(true);
+    try {
+      recognition.start();
+    } catch {
+      setVoiceError("Microphone is unavailable right now. You can keep using text chat.");
+      setIsListening(false);
+    }
+  };
+  useEffect(() => {
+    void api<TimeSuggestion>(
+      `/api/suggestions?timezone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata")}`,
+      token,
+    )
+      .then(setSuggestion)
+      .catch(() => undefined);
+    return () => {
+      recognitionRef.current?.abort();
+      window.speechSynthesis?.cancel();
+    };
+  }, [token]);
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, activities]);
@@ -291,7 +372,10 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
               if (index >= 0) copy[index] = { ...copy[index], status: "done" };
               return copy;
             });
-          if (type === "assistant_message") setMessages((current) => [...current, { role: "assistant", content: value.content }]);
+          if (type === "assistant_message") {
+            setMessages((current) => [...current, { role: "assistant", content: value.content }]);
+            speak(value.content);
+          }
           if (type === "error") {
             setActivities((current) => current.map((item) => (item.status === "running" ? { ...item, status: "failed" } : item)));
             setMessages((current) => [...current, { role: "assistant", content: value.message }]);
@@ -339,6 +423,21 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
             </button>
           ))}
         </div>
+        {suggestion && suggestion.results.length > 0 && (
+          <div className="time-suggestion" aria-label={`${suggestion.timeOfDay} suggestions`}>
+            <div>
+              <b>Good for {suggestion.timeOfDay}</b>
+              <span>{suggestion.reason}</span>
+            </div>
+            <div className="time-suggestion-items">
+              {suggestion.results.slice(0, 3).map((item) => (
+                <button key={item.dish.id} onClick={() => void send(`Tell me about ${item.dish.name}`)}>
+                  {item.dish.name} · ₹{item.dish.price}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="messages" aria-live="polite">
           {messages.map((message, index) => (
             <div className={`message-row ${message.role}`} key={`${message.role}-${index}`}>
@@ -359,6 +458,16 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
           <div ref={endRef} />
         </div>
         <div className="composer">
+          <button
+            className={`voice-button ${isListening ? "active" : ""}`}
+            type="button"
+            aria-label={isListening ? "Stop listening" : "Use voice input"}
+            title={isListening ? "Stop listening" : "Use voice input"}
+            onClick={isListening ? stopListening : startListening}
+            disabled={busy}
+          >
+            {isListening ? "■" : "●"}
+          </button>
           <input
             aria-label="Message Genie"
             value={input}
@@ -369,9 +478,29 @@ function ChatView({ token, onRefresh, onOrderPlaced }: { token: string; onRefres
             placeholder="Ask Genie anything about your next meal…"
             disabled={busy}
           />
+          <select
+            className="voice-language"
+            aria-label="Voice language"
+            value={speechLanguage}
+            onChange={(e) => setSpeechLanguage(e.target.value)}
+          >
+            <option value="en-IN">English</option>
+            <option value="hi-IN">हिन्दी</option>
+          </select>
           <button className="send-button" aria-label="Send message" disabled={busy} onClick={() => void send()}>
             ↑
           </button>
+        </div>
+        <div className="voice-controls">
+          <label>
+            <input type="checkbox" checked={speakReplies} onChange={(e) => setSpeakReplies(e.target.checked)} /> Read replies aloud
+          </label>
+          {speakReplies && (
+            <button type="button" onClick={() => window.speechSynthesis?.cancel()}>
+              Stop speaking
+            </button>
+          )}
+          {voiceError && <span className="error-text">{voiceError}</span>}
         </div>
         <p className="composer-note">Genie checks diet, allergens, budget and availability before every action.</p>
       </section>
