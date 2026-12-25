@@ -89,3 +89,9 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Completed:** Phase 7.2.1 fixes are on public `main` at `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70`; fresh dataset-excluded setup and production build passed.
 - **Blocked externally:** Render startup reaches the Mongo client but fails with `ReplicaSetNoPrimary` / TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` before binding `/health`. The owner must approve adding Render Oregon's exact shared outbound CIDRs to Atlas Network Access. Do not use `0.0.0.0/0`, disable TLS, or change credentials.
 - **Pending after Atlas approval:** confirm Render restart, `GET /health` HTTP 200, exact eval-token contract, authenticated eight-tool MCP discovery, and one controlled real Gemini browser smoke. Do not rerun the full evaluation.
+
+## Phase 7.2.2 acceptance
+
+- **Completed:** Render public acceptance passed on `ebdb824`: health/frontend, MongoDB dataset counts, auth/profile, eval-token isolation, eight-tool MCP, unauthorized rejection, safety filters, explicit checkout, tracking, cancellation, cross-user isolation, SSE and controlled real Gemini flow.
+- **Completed:** Fixed MCP cart persistence race/lag by awaiting `persistCart` in `add_to_cart`; MCP regression 4/4 and local quality gates passed.
+- **Remaining:** submission packaging, owner-approved competition submission, and optional bonus features. Do not start bonus implementation automatically.
