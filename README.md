@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 10.1 final acceptance is deployed on public commit `2a0c1af` after dataset-excluded publication. Verification includes **43 automated tests**, browser-native voice controls, typo-tolerant search, structured conversational follow-ups, Discover quantity controls, explicit cross-restaurant replacement, automatic lifecycle progression, MongoDB production health, and controlled real Gemini search/cart journeys with no mock fallback. Historical evaluation evidence remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made.
+Phase 11 local acceptance is in progress after repairing comparison references and conversation hydration. The local gate has **45 automated tests** passing, including the owner-reported “cheapest → add it” flow and authenticated conversation restoration. The last public runtime remains Phase 10.1 checkpoint `068559e` until this Phase 11 checkpoint completes dataset-safe publication. Historical evaluation evidence remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made.
 
 ## Dataset evidence
 
@@ -43,6 +43,12 @@ See `DEPLOYMENT_GUIDE.md` and `render.yaml` for the zero-budget Render Web Servi
 ## Final acceptance
 
 See `FINAL_ACCEPTANCE.md` for the Phase 10.1 evidence, deployed checkpoint, limitations and submission-readiness verdict.
+
+## Phase 11 evidence
+
+- [Customer conversation matrix](CUSTOMER_CONVERSATION_TEST_MATRIX.md): 150 scenarios across 50 categories.
+- [Conversational intelligence report](CONVERSATIONAL_INTELLIGENCE_REPORT.md): root causes, repairs and actual evidence.
+- Phase 11 public deployment is intentionally pending until the final local gate and dataset-safe release complete.
 ### Phase 6.1 evaluation status
 
 The real Gemini run completed 40 unique first attempts (31 passed, 9 failed, 0 blocked). After a backend ambiguity correction, 37/40 unique intents passed; the three remaining failures are truthful no-match cases for unavailable Delhi/Pune Biryani records. Six real prompt-injection cases passed. Evaluation is resumable and quota-gated at 250 attempts with a 10-second interval. Atlas recovery subsequently passed 19/19 checks and the real MongoDB/Gemini browser smoke; no fallback or TLS weakening is used.

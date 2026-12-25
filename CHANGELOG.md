@@ -163,3 +163,10 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added explicit cross-restaurant replacement choice with server validation.
 - Corrected stale-coordinate ETA behavior and enabled fresh-conversation latest-order tracking.
 - Public contract checks and local final quality gate recorded: 43/43 tests passed.
+
+## 2026-12-26 — Phase 11 conversational intelligence repair
+
+- Created a 150-scenario, 50-category customer conversation catalogue.
+- Persisted comparison selections so “show the cheapest” followed by “add it” adds the actual cheapest dish.
+- Added authenticated conversation hydration for navigation, refresh and Mongo-backed continuity with user isolation.
+- Preserved structured MCP failure reasons and added regressions; full suite increased to 45/45.

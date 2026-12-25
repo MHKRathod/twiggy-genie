@@ -58,6 +58,11 @@ export class MemoryStore {
     this.conversations.set(conversation.id, conversation);
     void this.persistence?.persistConversation?.(conversation);
   }
+  listConversations(userId: string) {
+    return [...this.conversations.values()]
+      .filter((conversation) => conversation.userId === userId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
   updateUser(id: string, changes: Partial<User>) {
     const user = this.users.get(id);
     if (!user) return undefined;

@@ -1,6 +1,16 @@
-# Twiggy Genie — Phase 10.1 Final Acceptance
+# Twiggy Genie — Phase 11 Final Acceptance Addendum
 
 **Date:** 2026-12-26
+
+## Phase 11 status
+
+**CONDITIONAL PASS locally; public rollout pending.** The owner-reported “cheapest → add it” and disappearing conversation defects are repaired and verified locally. The Phase 10.1 public evidence below remains historical until the Phase 11 dataset-safe release and public smoke complete.
+
+- Catalogue: 150 scenarios across 50 categories.
+- Focused regressions: 5/5; full suite: 45/45 across 11 files.
+- Real local Gemini/Mongo: selected and added actual `D0091` Hyderabadi Chicken Biryani (Combo), ₹228, after “show me the cheapest” → “add it”.
+- Browser: Genie → Cart → Genie and refresh restored the authenticated conversation through MongoDB-backed hydration.
+- Remaining before final public acceptance: dataset-safe publication, public real-Gemini journey, broad catalogue execution and deferred capability limitations.
 
 ## Verdict
 

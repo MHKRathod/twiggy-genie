@@ -129,3 +129,9 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Remaining:** manually submit the competition form; physical microphone hardware, Telugu coverage, genuine token-delta streaming and secure group ordering remain deferred/unverified.
 - **Owner-controlled:** competition form submission and any organizer-specific final declaration.
 - **Deferred:** physical microphone testing, Telugu verification, genuine token-delta streaming, group ordering and weather integration.
+
+## Phase 11 current gate
+
+- **Completed locally:** cheapest comparison selection, “add it” cart execution, authenticated conversation hydration, navigation/refresh continuity and structured MCP error propagation.
+- **Evidence:** 150-scenario catalogue; focused 5/5; full 45/45; real local Gemini/Mongo flow added the actual cheapest dish and browser restoration returned persisted messages.
+- **Pending:** dataset-safe publication and public Phase 11 smoke; broad catalogue execution, full 40-intent rerun, physical microphone, Telugu, genuine token-delta streaming, group ordering and manual competition submission.

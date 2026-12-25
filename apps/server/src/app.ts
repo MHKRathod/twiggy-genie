@@ -290,6 +290,15 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   );
 
   app.use("/api", authMiddleware);
+  app.get(
+    "/api/conversations/latest",
+    catchRoute((req, res) => {
+      const user = requireUser(store, req, res);
+      if (!user) return;
+      const conversation = store.listConversations(user.id)[0];
+      return res.json({ conversation: conversation ?? null });
+    }),
+  );
   app.post(
     "/api/chat",
     catchRoute(async (req, res) => {

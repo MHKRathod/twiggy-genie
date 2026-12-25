@@ -246,3 +246,12 @@ a
 - Public MCP rejected unauthenticated initialization with HTTP 401 and authenticated `tools/list` exposed exactly the eight mandatory tool names.
 - Controlled public chat returned HTTP 200 using `provider: gemini` and invoked `search_restaurants` for a typoed request; no error and no mock fallback were observed.
 - Acceptance remains conditional for deferred/non-verified capabilities: physical microphone hardware, Telugu testing, genuine token-delta streaming and group ordering. The competition form is intentionally not submitted.
+
+## Phase 11 conversational intelligence — current milestone
+
+- Created `CUSTOMER_CONVERSATION_TEST_MATRIX.md` with 150 scenarios across 50 categories.
+- Fixed the owner-reported comparison reference defect by persisting selected comparison IDs and resolving “add it” against the selected cheapest result.
+- Added authenticated Mongo-backed conversation hydration via `GET /api/conversations/latest`; browser navigation and refresh now restore the same user’s messages.
+- Preserved structured MCP error reasons and added user-isolation and remount regressions.
+- Verification: focused 5/5, full 45/45 across 11 files, typecheck, lint, format check and production build passed. Real local Gemini/Mongo owner flow passed with actual `D0091` cart persistence.
+- Public Phase 11 deployment and broad catalogue execution remain pending; historical 31/40 and 37/40 evaluation scores are unchanged.

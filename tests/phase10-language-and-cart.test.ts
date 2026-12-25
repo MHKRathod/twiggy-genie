@@ -49,6 +49,39 @@ describe("Phase 10 language and cart regressions", () => {
     expect(cheapest.assistant).toContain("most affordable");
   });
 
+  it("adds the most recently selected cheapest result when the follow-up says add it", async () => {
+    const { app, token } = await fixture();
+    const first = await chat(app, token, "biryani");
+    await chat(app, token, "show me the cheapest one", first.conversationId);
+    const added = await chat(app, token, "add it to my cart", first.conversationId);
+    expect(added.body).toContain('"tool":"add_to_cart"');
+    const search = await request(app)
+      .get("/api/restaurants/search")
+      .query({ city: "Hyderabad", query: "biryani", diet: "nonveg" })
+      .set("authorization", `Bearer ${token}`)
+      .expect(200);
+    const dishes = search.body.results.flatMap((entry: any) => entry.matchingDishes);
+    const cheapest = [...dishes].sort((a, b) => a.price - b.price)[0];
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`).expect(200);
+    expect(cart.body.cart.items[0].dishId).toBe(cheapest.id);
+  });
+
+  it("restores the latest authenticated conversation after a chat remount", async () => {
+    const { app, token } = await fixture();
+    const sent = await chat(app, token, "find dosa");
+    const latest = await request(app).get("/api/conversations/latest").set("authorization", `Bearer ${token}`).expect(200);
+    expect(latest.body.conversation.id).toBe(sent.conversationId);
+    expect(latest.body.conversation.messages.map((message: any) => message.content)).toContain("find dosa");
+    const other = (await request(app).post("/api/eval/token").send({ city: "Hyderabad", diet: "nonveg", allergens: [] })).body.token;
+    await request(app)
+      .get("/api/conversations/latest")
+      .set("authorization", `Bearer ${other}`)
+      .expect(200)
+      .expect((response) => {
+        expect(response.body.conversation).toBeNull();
+      });
+  });
+
   it("removes one unit without deleting a multi-unit cart line", async () => {
     const { app, token } = await fixture();
     const first = await chat(app, token, "biryani");
