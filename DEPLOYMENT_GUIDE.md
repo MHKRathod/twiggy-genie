@@ -111,3 +111,9 @@ Use Render's dashboard rollback to the last known-good deploy. Do not alter Atla
 - Shared outbound IP ranges require an Atlas CIDR allowlist decision.
 - One free web service is a single-instance deployment; no free high-availability guarantee.
 - Gemini free-tier quota remains account-specific and must be monitored by the owner.
+
+## Phase 7.2.1 deployment checkpoint
+
+The public Render service is `https://twiggy-genie-j7xc.onrender.com` in Oregon on the Free instance. Destination-side dataset staging resolved the original `EXDEV` failure. The follow-up build issue caused by `NODE_ENV=production` omitting development type dependencies was resolved by using `npm ci --include=dev`; Render confirmed dataset installation and production build on public commit `afe1a23`.
+
+The current startup blocker is external Atlas access. Render logs show `ReplicaSetNoPrimary` and TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` for the Atlas hosts, followed by process exit before a port was opened. Obtain the exact shared Oregon outbound CIDRs from Render and add only those approved ranges to Atlas Network Access. Do not disable TLS, use `0.0.0.0/0`, or alter credentials. After approval, restart/allow auto-deploy and run the smoke checklist above.

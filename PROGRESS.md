@@ -184,4 +184,8 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Added a regression test asserting destination-side staging and pinned Node to `22.12.0` with `.node-version`.
 - Targeted gate passed: dataset regression 1/1, typecheck, lint, format, and production build.
 - Render verification after the EXDEV fix reached dataset installation successfully, then failed at TypeScript because production-mode `npm ci` omitted devDependencies. Updated `render.yaml` and deployment instructions to use `npm ci --include=dev`.
+- Fresh dataset-excluded publication verification passed after the build-command correction: dataset absent before setup, verified 120/3,000/40 installation, production build passed, and temporary workspace cleanup completed.
+- Public clean release `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70` was pushed to `main`; Render auto-deploy confirmed Node 22.12.0, dataset installation and build completion.
+- Render runtime remains blocked externally: startup reached MongoDB but failed with `ReplicaSetNoPrimary` and TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` for the Atlas hosts, then exited before opening a port. Atlas Network Access must include the approved Render Oregon shared outbound CIDRs; TLS must remain enabled.
+- Current checkpoint: local `a9ff5ff3237ac359edfddf0bc113f3ab05d19c54`; public `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70`. No credentials or dataset files were published.
 a

@@ -86,3 +86,6 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Pending:** Push clean public `main`, verify Render redeploy/build, then obtain outbound CIDRs and complete Atlas-approved public smoke testing.
 - **New fix ready:** Render build now explicitly uses `npm ci --include=dev` because `NODE_ENV=production` otherwise omitted TypeScript/Vitest type dependencies.
 - **Completed:** Dataset-safe release path is ready: `scripts/setup-dataset.mjs` and `scripts/prepare-public-release.mjs`; clean workspace build and download/setup verification passed. Hosted dataset download/use still requires organizer-term confirmation.
+- **Completed:** Phase 7.2.1 fixes are on public `main` at `afe1a23aa40dbcfa3493df3ddc499b3bb7482b70`; fresh dataset-excluded setup and production build passed.
+- **Blocked externally:** Render startup reaches the Mongo client but fails with `ReplicaSetNoPrimary` / TLS `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` before binding `/health`. The owner must approve adding Render Oregon's exact shared outbound CIDRs to Atlas Network Access. Do not use `0.0.0.0/0`, disable TLS, or change credentials.
+- **Pending after Atlas approval:** confirm Render restart, `GET /health` HTTP 200, exact eval-token contract, authenticated eight-tool MCP discovery, and one controlled real Gemini browser smoke. Do not rerun the full evaluation.
