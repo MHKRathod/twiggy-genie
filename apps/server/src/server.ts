@@ -6,6 +6,7 @@ import { MemoryStore } from "./store.js";
 import { MongoPersistenceAdapter } from "./mongo-persistence.js";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { startOrderLifecycle } from "./order-lifecycle.js";
 
 const port = Number(process.env.PORT ?? 3000);
 const persistenceMode = process.env.PERSISTENCE ?? (process.env.NODE_ENV === "production" ? "mongodb" : "memory");
@@ -41,7 +42,9 @@ async function start() {
   const server = app.listen(port, "0.0.0.0", () =>
     console.log(`Twiggy Genie Commerce API listening on http://0.0.0.0:${port} (${persistenceMode})`),
   );
+  const stopLifecycle = startOrderLifecycle(store);
   const shutdown = async () => {
+    stopLifecycle();
     server.close();
     await adapter?.close();
   };

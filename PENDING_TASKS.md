@@ -95,3 +95,11 @@ Authoritative unresolved-work tracker for Twiggy Genie. Items are not removed si
 - **Completed:** Render public acceptance passed on `ebdb824`: health/frontend, MongoDB dataset counts, auth/profile, eval-token isolation, eight-tool MCP, unauthorized rejection, safety filters, explicit checkout, tracking, cancellation, cross-user isolation, SSE and controlled real Gemini flow.
 - **Completed:** Fixed MCP cart persistence race/lag by awaiting `persistCart` in `add_to_cart`; MCP regression 4/4 and local quality gates passed.
 - **Remaining:** submission packaging, owner-approved competition submission, and optional bonus features. Do not start bonus implementation automatically.
+
+## Phase 8 status
+
+- **Completed locally:** Natural-language cart mutations through the existing eight-tool MCP contract; regression coverage includes quantity changes, indexed/name removal and clear-cart.
+- **Completed locally:** Automatic persisted order lifecycle with cancellation safety and restart catch-up; `ORDER_LIFECYCLE_INTERVAL_MS` defaults to 10 seconds for demonstrations.
+- **Verified locally:** 36/36 automated tests, typecheck, lint, format, production build, MongoDB production health and controlled real Gemini multi-turn smoke.
+- **Pending:** dataset-excluded public checkpoint, Render auto-deploy and focused public acceptance of Phase 8 changes.
+- **Preserved limitations:** broad preference memory remains lightweight; chat emits complete assistant messages rather than token deltas; full 40-intent evaluation is not being rerun for this phase; bonus features remain pending.

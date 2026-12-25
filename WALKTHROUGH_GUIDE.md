@@ -101,3 +101,11 @@ The production server is a single Node process. It serves the compiled React fil
 `apps/server/src/mcp.ts` now awaits `store.persistence.persistCart` after a successful MCP cart mutation. This matters because the preview response can be produced from the process cache, but MongoDB atomic checkout independently validates the cart snapshot. The public deployment exposed this difference as `STALE_CONFIRMATION`; the regression test proves the persistence hook runs before the MCP tool returns.
 
 Interview questions: Why does checkout re-read MongoDB instead of trusting the model/tool response? How can a successful cart response become stale? Why is awaiting persistence safer than adding a retry at checkout? What evidence proves the public Gemini flow used the real provider rather than the deterministic provider?
+
+## Phase 8 additions
+
+`add_to_cart` is still one MCP tool, but its optional `operation` field lets the authenticated server handle `add`, `remove`, `set_quantity`, `replace` and `clear`. The tool clones the authoritative cart, validates the target dish and profile constraints, recalculates server prices and budget, persists the versioned result, and only then returns.
+
+`order-lifecycle.ts` is a small simulator worker. It computes how many demonstration stages are due from the order creation timestamp, then uses Mongo conditional transitions so two workers or a cancelled order cannot produce an invalid progression. On restart it catches up from persisted timestamps rather than inventing driver/GPS data.
+
+Interview questions: Why preserve eight tools instead of adding remove/replace tools? How does the server distinguish add quantity from set quantity? Why is `createdAt` safer than a process-local counter after restart? What personal data is intentionally excluded from Gemini context?

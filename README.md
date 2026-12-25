@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-Phase 6.2 runtime acceptance passed locally. All 40 unique intents ran through real Gemini, with 31 first-attempt passes and 37/40 corrected unique-intent passes; six real prompt-injection records and 30 automated tests passed. Atlas verification, MongoDB health, frontend connectivity and a real Gemini/MCP browser chat are verified. Public Render acceptance now passes on `ebdb824`: MongoDB health, exact evaluator-token isolation, eight-tool MCP discovery, safety checks, order lifecycle/SSE and a controlled four-turn real Gemini flow.
+Phase 8 local acceptance passed. The existing public Render deployment remains the last known-good release. Local verification now includes 36 automated tests, MCP natural cart mutations, automatic order lifecycle progression, MongoDB production rehearsal and a controlled three-turn real Gemini smoke with no mock fallback. Historical evaluation evidence remains 31/40 first-attempt and 37/40 corrected unique intents; no fresh 40/40 claim is made.
 
 ## Dataset evidence
 

@@ -196,4 +196,14 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 - Public Jain/allergen/budget filtering, safe cart addition, budget rejection, preview, explicit-consent rejection, placement, tracking, cancellation, cross-user rejection and order SSE HTTP 200 passed.
 - Controlled public real Gemini flow passed four turns: search → cart → preview → explicit placement. Provider events identified `gemini`; the test order was cancelled afterward and no mock fallback or credential leakage was observed.
 - Fixed MCP `add_to_cart` to await Mongo persistence before returning. Targeted MCP regression 4/4, typecheck, lint, format and production build passed.
+
+## Phase 8 core product intelligence and reliability
+
+- **Completed:** `add_to_cart` remains one of exactly eight mandatory MCP tools and now supports backward-compatible `add`, `remove`, `set_quantity`, `replace`, and `clear` operations with authoritative safety, budget, ownership and persistence checks.
+- **Completed:** Genie natural-language cart operations are covered for quantity changes, named/indexed removal and clear-cart requests; stale search context no longer forces unrelated add behavior.
+- **Completed:** Automatic order lifecycle worker advances all five states using configurable intervals, conditional Mongo transitions, persisted timestamps and cancellation protection; restart catch-up is based on `createdAt`.
+- **Verified:** Full suite 9 files / 36 tests passed; typecheck, lint, format and production build passed. Focused cart/lifecycle/relevance regressions passed.
+- **Verified:** Compiled local production rehearsal used MongoDB and returned HTTP 200 health with 120 restaurants and 3,000 dishes.
+- **Verified:** Controlled real Gemini smoke passed search, add-to-cart and set-quantity follow-up with `provider: gemini`; no mock fallback observed.
+- **Next:** publish through the dataset-excluded release workflow, allow Render auto-deploy, then run focused public cart/lifecycle acceptance. Do not rerun the full 40-intent evaluation.
 a

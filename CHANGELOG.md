@@ -2,6 +2,13 @@
 
 All entries are chronological and describe verified workspace changes. No credentials or secrets are recorded here.
 
+## 2026-12-26 - Phase 8 core reliability
+
+- Added MCP cart operations for quantity changes, removal, replacement and clear-cart while preserving exactly eight tools.
+- Added restart-safe automatic order progression with Mongo conditional transitions and cancellation protection.
+- Added natural-language cart and lifecycle regression coverage; full local suite now passes 36 tests.
+- Improved Gemini follow-up context and verified a controlled real search -> add -> set-quantity smoke with no mock fallback.
+
 ## 2026-12-25 - Phase 7.1 GitHub publication preparation
 
 - Verified GitHub CLI installation/authentication, repository availability and the targeted pre-publication secret scan. Public publication remains blocked pending dataset-rights confirmation and owner approval.

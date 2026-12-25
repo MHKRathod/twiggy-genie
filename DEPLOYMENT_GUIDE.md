@@ -120,6 +120,10 @@ The current startup blocker is external Atlas access. Render logs show `ReplicaS
 
 ## Phase 7.2.2 acceptance result
 
+## Phase 8 deployment note
+
+The local Phase 8 build is ready for dataset-excluded publication. It adds no new service or paid dependency. Set optional `ORDER_LIFECYCLE_INTERVAL_MS` only when a different demonstration interval is required; the default is 10 seconds. The existing Render Free service, MongoDB Atlas TLS configuration, Gemini provider and eight-tool MCP endpoint remain unchanged. Run focused public health, MCP discovery, real Gemini cart mutation and lifecycle/SSE checks after auto-deploy; do not rerun the full evaluation.
+
 Atlas Network Access now includes the approved Render Oregon ranges `74.220.48.0/24` and `74.220.56.0/24`. The service is live at `https://twiggy-genie-j7xc.onrender.com` on public commit `ebdb824`.
 
 Verified publicly: frontend HTTP 200; `/health` HTTP 200 with MongoDB and 120/3,000 dataset counts; signup/login/profile; exact eval-token response and fresh-user isolation; official SDK MCP initialization with exactly eight tools; unauthorized MCP rejection; Jain/allergen/budget enforcement; preview and explicit confirmation; tracking, cancellation, cross-user isolation and order SSE; and a controlled four-turn real Gemini flow through search, cart, preview and placement. No secrets or mock fallback were observed.

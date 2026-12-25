@@ -109,5 +109,6 @@ export type ConversationState = {
   pendingRequiresHighValueApproval?: boolean;
   approvalNonce?: string;
   lastOrderId?: string;
+  lastCart?: { items: Array<{ dishId: string; name: string; quantity: number }> };
   updatedAt: string;
 };
