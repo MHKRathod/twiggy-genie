@@ -1,7 +1,18 @@
 # Project Handoff
 
-**Last updated:** 2026-12-25 23:55 +05:30
-**Current phase:** Phase 7.2.2 public deployment acceptance; Render is live on the corrected MCP persistence build.
+**Last updated:** 2026-12-26 00:20 +05:30
+**Current phase:** Phase 8 core product intelligence and reliability; local acceptance passed, public redeploy pending checkpoint publication.
+
+## Phase 8 verified milestone
+
+- Added backward-compatible cart mutation operations to the existing `add_to_cart` MCP tool: `add`, `remove`, `set_quantity`, `replace`, and `clear`. The mandatory MCP surface remains exactly eight tools.
+- Genie now uses authoritative conversation cart context for natural-language quantity changes, indexed/name-based removal, one-more requests and clear-cart requests. Current profile, diet, allergen, budget, ownership and server pricing checks remain in the MCP/backend path.
+- Added a restart-safe order lifecycle worker. It advances `PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` using configurable `ORDER_LIFECYCLE_INTERVAL_MS` (default 10 seconds), conditional Mongo transitions, persisted timestamps, and cancellation checks.
+- Full local quality gate passed: 9 test files, 36 tests; typecheck, lint, format check and production build passed.
+- Focused regressions passed for MCP mutation operations, natural multi-turn cart language, lifecycle progression, cancellation safety, search relevance and existing adversarial safety.
+- Compiled local production rehearsal passed with MongoDB persistence, HTTP health 200 and dataset counts 120 restaurants / 3,000 dishes.
+- Controlled real Gemini smoke passed three turns with provider `gemini` and no mock fallback: search, add-to-cart, and quantity-two mutation. The provider context now includes only non-sensitive cart/search state and explicit mutation guidance.
+- No public deployment was changed in this milestone; the last known-good public runtime remains the Phase 7.2.2 deployment until the clean publication checkpoint is pushed and focused public acceptance completes.
 
 ## Phase 7.2.2 public acceptance
 

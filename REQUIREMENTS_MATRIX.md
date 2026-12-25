@@ -74,6 +74,13 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 - M6: All 40 unique real intents executed, with resumable checkpoints, shared 250-attempt budget, 10-second gate, token and latency evidence. Three failures are dataset no-match cases.
 - Atlas recovery: `npm run atlas:verify` passes 19/19 checks with zero duplicate orders; MongoDB backend `/health` returns HTTP 200 with the expected 120/3,000 dataset; real Gemini/MCP browser chat passed.
 
+## Phase 8 verification
+
+- Natural cart operations: implemented through the existing eight-tool MCP surface; 36-test suite includes add, indexed/name removal, set quantity, clear, budget and safety regressions.
+- Automatic order lifecycle: implemented with configurable interval, persisted timestamps, conditional Mongo transitions, restart catch-up and cancellation protection; lifecycle tests passed.
+- Gemini context: bounded current cart/search summary is supplied for follow-up mutations without credentials or tokens; controlled real smoke used Gemini for search, add and set-quantity.
+- Release gate: local typecheck, lint, format check and production build passed. Public redeploy remains pending the dataset-excluded checkpoint.
+
 ## Phase 7.0 release-preparation evidence
 
 - Production build/start path is implemented and locally rehearsed with SPA fallback, dynamic `PORT`, `0.0.0.0` binding, Mongo/Gemini fail-closed validation, graceful shutdown and chat rate limiting.

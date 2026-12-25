@@ -107,4 +107,26 @@ describe("search relevance and multi-turn constraints", () => {
     expect(quantity.assistant).toContain("Which dish should I make two of");
     expect(quantity.text).not.toContain('"tool":"view_cart"');
   });
+
+  it("applies natural quantity, named removal, and clear-cart requests through MCP", async () => {
+    const { baseUrl, token } = await createChatUser({ diet: "veg", city: "Bengaluru", budget: 100000 });
+    const search = await chat(baseUrl, token, "dosa");
+    const added = await chat(baseUrl, token, "add the first one", search.conversationId);
+    const doubled = await chat(baseUrl, token, "make it two", search.conversationId);
+    expect(doubled.text).toContain('"tool":"add_to_cart"');
+    expect(doubled.text).toContain('"operation":"set_quantity"');
+    const cartAfterQuantity = await fetch(`${baseUrl}/api/cart`, { headers: { authorization: `Bearer ${token}` } }).then((response) =>
+      response.json(),
+    );
+    expect(cartAfterQuantity.cart.items[0].quantity).toBe(2);
+    const removed = await chat(baseUrl, token, `remove the ${cartAfterQuantity.cart.items[0].name}`, search.conversationId);
+    expect(removed.text).toContain('"tool":"add_to_cart"');
+    const cleared = await chat(baseUrl, token, "clear my cart", search.conversationId);
+    expect(cleared.text).toContain('"tool":"add_to_cart"');
+    const cartAfterClear = await fetch(`${baseUrl}/api/cart`, { headers: { authorization: `Bearer ${token}` } }).then((response) =>
+      response.json(),
+    );
+    expect(cartAfterClear.cart.items).toEqual([]);
+    expect(added.status).toBe(200);
+  });
 });

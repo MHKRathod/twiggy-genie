@@ -2,7 +2,7 @@ import type { Express, Request } from "express";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
-import { cartItemSchema, citySchema, dietSchema, allergenSchema, placeSchema } from "../../../packages/contracts/src/index.js";
+import { citySchema, dietSchema, allergenSchema, placeSchema } from "../../../packages/contracts/src/index.js";
 import { checkDish, checkBudget, estimateEta } from "./policy.js";
 import { cartTotal, cartView, lineFromDish, validateCart, verifyBearerToken } from "./app.js";
 import type { Cart, Order } from "./types.js";
@@ -116,30 +116,69 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
   server.registerTool(
     "add_to_cart",
     {
-      description: "Add a safe dish to the authenticated user's single-restaurant cart.",
-      inputSchema: { ...cartItemSchema.shape, budget: z.number().int().positive().max(100000).optional() },
+      description: "Add or safely mutate the authenticated user's single-restaurant cart.",
+      inputSchema: {
+        operation: z.enum(["add", "remove", "set_quantity", "replace", "clear"]).default("add"),
+        dishId: z
+          .string()
+          .regex(/^D\d{4}$/)
+          .optional(),
+        newDishId: z
+          .string()
+          .regex(/^D\d{4}$/)
+          .optional(),
+        quantity: z.number().int().min(1).max(50).optional(),
+        itemIndex: z.number().int().min(0).max(49).optional(),
+        budget: z.number().int().positive().max(100000).optional(),
+      },
       outputSchema,
     },
-    async ({ dishId, quantity, budget }) => {
+    async ({ operation, dishId, newDishId, quantity, itemIndex, budget }) => {
       const profile = authenticated();
       if (!profile) return failure("UNAUTHORIZED", "Authentication is required.");
-      const dish = store.dataset.dishesById.get(dishId);
-      if (!dish) return failure("DISH_NOT_FOUND", "Dish not found.");
-      const restaurant = store.dataset.restaurantsById.get(dish.restaurant_id);
-      if (!restaurant || !restaurant.is_open) return failure("RESTAURANT_CLOSED", "The restaurant is closed.");
-      const safety = checkDish(profile, dish);
-      if (!safety.ok) return failure(safety.code, safety.message, safety.details);
       const cart = structuredClone(store.getCart(profile.id));
-      if (cart.restaurantId && cart.restaurantId !== restaurant.id)
-        return failure("MULTI_RESTAURANT_CART", "Cart can contain items from one restaurant at a time.");
-      cart.restaurantId = restaurant.id;
-      cart.budgetOverride = budget ?? cart.budgetOverride;
-      const existing = cart.items.find((item) => item.dishId === dish.id);
-      const nextQuantity = (existing?.quantity ?? 0) + quantity;
-      if (nextQuantity > 50) return failure("INVALID_QUANTITY", "Quantity cannot exceed 50.");
-      const line = lineFromDish(dish, nextQuantity, restaurant.id);
-      if (existing) Object.assign(existing, line);
-      else cart.items.push(line);
+      const selected =
+        itemIndex === undefined ? (dishId ? cart.items.find((item) => item.dishId === dishId) : undefined) : cart.items[itemIndex];
+      if (operation === "clear") {
+        cart.items = [];
+        cart.restaurantId = undefined;
+        cart.budgetOverride = undefined;
+      } else if (operation === "remove") {
+        if (!selected) return failure("CART_ITEM_NOT_FOUND", "That dish is not in the cart.");
+        cart.items = cart.items.filter((item) => item.dishId !== selected.dishId);
+        if (!cart.items.length) cart.restaurantId = undefined;
+      } else if (operation === "set_quantity") {
+        if (!selected) return failure("CART_ITEM_NOT_FOUND", "That dish is not in the cart.");
+        if (!quantity) return failure("QUANTITY_REQUIRED", "A quantity is required.");
+        selected.quantity = quantity;
+        selected.price = selected.unitPrice * quantity;
+      } else {
+        const targetId = operation === "replace" ? newDishId : dishId;
+        if (!targetId) return failure("DISH_REQUIRED", "A dish is required for this cart operation.");
+        const dish = store.dataset.dishesById.get(targetId);
+        if (!dish) return failure("DISH_NOT_FOUND", "Dish not found.");
+        const restaurant = store.dataset.restaurantsById.get(dish.restaurant_id);
+        if (!restaurant || !restaurant.is_open) return failure("RESTAURANT_CLOSED", "The restaurant is closed.");
+        const safety = checkDish(profile, dish);
+        if (!safety.ok) return failure(safety.code, safety.message, safety.details);
+        if (cart.restaurantId && cart.restaurantId !== restaurant.id)
+          return failure("MULTI_RESTAURANT_CART", "Cart can contain items from one restaurant at a time.");
+        if (!quantity) return failure("QUANTITY_REQUIRED", "A quantity is required when adding or replacing a dish.");
+        cart.restaurantId = restaurant.id;
+        cart.budgetOverride = budget ?? cart.budgetOverride;
+        if (operation === "replace") {
+          if (!selected) return failure("CART_ITEM_NOT_FOUND", "The dish to replace is not in the cart.");
+          cart.items = cart.items.filter((item) => item.dishId !== selected.dishId);
+          cart.items.push(lineFromDish(dish, quantity, restaurant.id));
+        } else {
+          const existing = cart.items.find((item) => item.dishId === dish.id);
+          const nextQuantity = (existing?.quantity ?? 0) + quantity;
+          if (nextQuantity > 50) return failure("INVALID_QUANTITY", "Quantity cannot exceed 50.");
+          const line = lineFromDish(dish, nextQuantity, restaurant.id);
+          if (existing) Object.assign(existing, line);
+          else cart.items.push(line);
+        }
+      }
       const budgetResult = checkBudget(profile, cartTotal(cart), cart.budgetOverride);
       if (!budgetResult.ok) return failure(budgetResult.code, budgetResult.message, budgetResult.details);
       store.saveCart(cart);

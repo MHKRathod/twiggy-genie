@@ -15,6 +15,12 @@ Node/Express Commerce + Genie service ---- MongoDB Atlas
 
 The LLM is an orchestrator, never an authority. The server owns identity, prices, safety, confirmation, and order state.
 
+## Phase 8 reliability additions
+
+- The exact eight-tool MCP contract is preserved. `add_to_cart` accepts an optional backward-compatible `operation` discriminant for safe add, remove, quantity-setting, replacement and clear-cart mutations; all mutations still run through the same authenticated deterministic policy checks.
+- `order-lifecycle.ts` is a server worker that derives due lifecycle stages from authoritative `createdAt`, then applies conditional Mongo transitions. It uses `ORDER_LIFECYCLE_INTERVAL_MS` for demonstration timing, skips cancelled/terminal orders, and catches up safely after restart.
+- Gemini receives a bounded, non-sensitive summary of the current last search and cart items to resolve follow-up mutations; it never receives credentials, JWTs or hidden reasoning. Tool results remain authoritative.
+
 ## Selected repository and runtime shape
 
 Use one TypeScript monorepo. The frontend, backend, shared contracts/policy, seed tooling, and tests ship together so API, MCP, and Genie cannot silently diverge. Proposed tree:

@@ -109,3 +109,9 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 
 - **MCP cart persistence:** `add_to_cart` must await the shared persistence hook before returning success. The public Mongo deployment proved why: preview reads the current process state, while atomic checkout revalidates Mongo state. Returning early created a false-success/stale-checkout boundary. The fix preserves the eight-tool contract and adds regression coverage; trusting in-memory state was rejected.
 - **Render Atlas access:** use only the owner-approved Oregon shared CIDRs `74.220.48.0/24` and `74.220.56.0/24`; keep TLS and credentials unchanged. Dedicated egress was rejected because it violates the zero-budget constraint.
+
+## 2026-12-26 — Phase 8 reliability
+
+- **Cart mutation contract:** extend only `add_to_cart` with an optional operation discriminant instead of adding MCP tools. This preserves evaluator compatibility while allowing remove, quantity, replace and clear actions to share deterministic safety and persistence.
+- **Lifecycle simulator:** derive due stages from `createdAt` and apply conditional persistence transitions. This survives restarts and avoids manual status mutation; a simple in-memory timer alone was rejected because it loses authoritative state.
+- **Provider context:** provide only cart item names/IDs/quantities and last-search ID/city to Gemini. This improves follow-up tool selection while minimizing personal data transmission; raw credentials, tokens and hidden reasoning remain excluded.
