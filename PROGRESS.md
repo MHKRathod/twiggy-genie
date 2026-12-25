@@ -174,7 +174,7 @@ Acceptance evidence: `evaluation-results/real-full.json`, `evaluation-results/re
 
 - Official Render Blueprint/dashboard automation selected; `render.yaml` defines the single Free Node web service, dataset setup build, `npm start`, `/health`, and secret placeholders.
 - Render CLI is not installed. GitHub OAuth completed in the Render dashboard; the Blueprint form recognizes the public repository on `main` and requests four private values.
-- No Render service, production secrets, billing, paid resources or deployment were created.
+- Historical at the preparation checkpoint: no Render service had been created. The Render Free service now exists in Oregon; production startup remains blocked by Atlas egress allowlisting. No billing or paid resources were created.
 - Next gate: owner enters private Blueprint values directly in Render; then Render outbound CIDRs must be presented for explicit Atlas approval before any allowlist change.
 
 ## Phase 7.2.1 — Render build repair

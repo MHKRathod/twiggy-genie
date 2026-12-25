@@ -33,8 +33,8 @@
 - Targeted publication audit found zero credential hits in tracked files or history, `.env` remains ignored, and only the known unrelated local files are untracked.
 - Dataset-safe public release tooling is implemented: `npm run dataset:setup` verifies the organizer archive SHA-256, safely extracts it and validates 120 restaurants, 3,000 dishes and 40 intents; `npm run publication:prepare -- <empty-directory>` excludes the dataset, evaluation artifacts, environment files, editor settings and generated output from a fresh release workspace.
 - Temporary clean-public-release verification passed: 62 tracked files copied, zero dataset/evaluation/environment files before setup, verified dataset download/setup, and production build passed. The temporary workspace was removed.
-- Public GitHub repository created and verified: `https://github.com/MHKRathod/twiggy-genie`, public visibility, default branch `main`, remote head `c2bdf0168a0b23eafc15d64876de464842f38d5f`. README and architecture are accessible; dataset, evaluation artifacts and `.env` are absent.
-- Phase 7.2 Render automation inspection: Render CLI is not installed; official Blueprint/dashboard flow is selected. GitHub OAuth completed and the Blueprint form recognizes `MHKRathod/twiggy-genie` on `main`; no Render service or deployment has been created.
+- Public GitHub repository created and verified: `https://github.com/MHKRathod/twiggy-genie`, public visibility, default branch `main`, current remote head is recorded in the Phase 7.2.1 addendum below. The earlier hash on this historical line predates the deployment fixes; dataset, evaluation artifacts and `.env` remain absent.
+- Phase 7.2 Render automation inspection (historical): Render CLI was not installed and the official Blueprint/dashboard flow was selected. The Render Free service has since been created in Oregon and auto-deploy is active.
 - Render first deployment failed because `scripts/setup-dataset.mjs` renamed a staging directory from `/tmp` into `/opt/render/project/src`, crossing filesystems. Staging now uses the destination parent filesystem, preserving atomic rename and cleanup protections.
 - Node is pinned to `22.12.0` in `package.json` and `.node-version`, matching the verified local runtime and preventing Render's Node 26 selection.
 - Targeted repair verification passed: dataset staging regression 1/1, typecheck, lint, format, and production build.
@@ -104,7 +104,7 @@
 
 ## Git and deployment
 
-- Git: local `master`; latest local checkpoint is `810008f` (`Record public repository publication`). Public release history is separate on GitHub `main` at `1550d7b0b7f185294f2808482be026bee94b1515`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
+- Git: local `master`; latest local checkpoint is `ea663a8faf1334df23872991020ca12b387add4c`. Public release history is separate on GitHub `main` at `46f10eb107785b227b9c3f143836bfc5dde90454`. `.env` remains ignored and the pre-existing `.vscode/settings.json` and `evaluation-results/one.json` are unrelated and unstaged.
 - Deployment: Render Free Web Service exists in Oregon/Free at `https://twiggy-genie-j7xc.onrender.com`. The EXDEV dataset failure and omitted-devDependencies build failure are fixed; startup then failed on MongoDB TLS/Atlas access before the port bound. No credentials, billing or paid resource changes were made.
 
 ## External dependencies and blockers
