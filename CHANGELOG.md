@@ -204,3 +204,8 @@ All entries are chronological and describe verified workspace changes. No creden
 
 - Added structured `interpret_customer_request` intent, backend validation/entity resolution, clear support and controlled boundary tests.
 - Detached Gemini execution from regex-derived overrides. Real acceptance remains blocked by quota; no deployment performed.
+## 2026-12-26 — Phase 12E release acceptance
+
+- Probed real Gemini once; quota was available.
+- Stopped real acceptance after a negated customer instruction caused an actual D0091 cart mutation.
+- Added raw-text negation enforcement and provider-adversarial regression coverage. No deployment performed.

@@ -172,6 +172,22 @@ describe("Phase 12 core orchestration", () => {
     expect(added.body).toContain('"providerIntent"');
   });
 
+  it("rejects a provider mutation plan when the customer negates the mutation", async () => {
+    const provider: GenieProvider = {
+      async plan() {
+        return {
+          intent: { action: "add", reference: { type: "dish_id", value: "D0091" }, quantity: 1 },
+          usage: { provider: "controlled-test", model: "negated-mutation-fixture" },
+        };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const result = await chat(app, token, "Do not add anything; only show my cart.");
+    expect(result.tools).toEqual([expect.objectContaining({ tool: "view_cart" })]);
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(cart.body.cart.items).toEqual([]);
+  });
+
   it("rejects invalid structured intents before MCP execution", async () => {
     let call = 0;
     const provider: GenieProvider = {

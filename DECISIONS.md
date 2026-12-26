@@ -174,3 +174,8 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Gemini interprets language into `SemanticIntent`; backend validation, profile safety, entity resolution, MCP execution and checkout authorization remain deterministic and authoritative.
 - Controlled structured-provider injection is test-only evidence, not a production fallback. Real Gemini acceptance is still required.
 - The old regex planner is detached from `GenieAgent.handle()` but remains cleanup debt; no further regex exceptions are authorized.
+## 2026-12-26 — Phase 12E release decision
+
+- A single real Gemini probe is sufficient to establish quota availability; do not retry repeatedly.
+- Real acceptance has zero tolerance for unauthorized mutations. The observed negated-add mutation blocks deployment even though deterministic tests pass after the correction.
+- Raw customer text is the correct input for deterministic negation safety; language normalization must not transform safety keywords before enforcement.

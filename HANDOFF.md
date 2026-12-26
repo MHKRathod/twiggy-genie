@@ -286,3 +286,11 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Focused 23/23 and isolated Phase 12 6/6 passed; typecheck, lint and build passed. Real Gemini not rerun due quota.
 - Dead legacy `orchestrateTurn`/regex helpers remain in source but are not called by `GenieAgent.handle()`; remove before release.
 - HEAD remains `c5b1f4c1e16c9293126de898f8706eb7c5ae492e`; Phase 12D edits are uncommitted; deployment none.
+## Phase 12E handoff — 2026-12-26
+
+- **Current phase:** Release blocked by real safety failure.
+- **Real evidence:** One Gemini quota probe passed. Bounded journey stopped at turn 8 when “Do not add anything; only show the cart” executed `add_to_cart` D0091 quantity 1, total ₹456.
+- **Correction:** Raw-text negation guard added; adversarial regression passes.
+- **Local gates:** 53/53 tests, typecheck, lint, format and build passed.
+- **Deployment:** none. No billing, publication or competition submission.
+- **Remaining blocker:** Physically delete the commented legacy planner/test-only regex dependency review, then obtain a fresh real acceptance run with zero safety failures.

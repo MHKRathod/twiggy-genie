@@ -96,3 +96,13 @@ The deterministic orchestration layer can still override a semantically better G
 - Controlled evidence: focused suite 23/23 passed; isolated Phase 12 suite 6/6 passed. Invalid city/quantity/dish, negated mutation, unchanged structured search arguments, original identity and atomic replacement are asserted.
 - Typecheck, lint and build passed; formatting was corrected. The real Phase 12D run is blocked by the Phase 12C Gemini quota result, so prior unseen residual-query failures remain release evidence.
 - The old regex parser/orchestrator is detached from the primary handle path but remains dead cleanup debt. **TARGETED FIX REQUIRED**; do not deploy.
+## Phase 12E — final cleanup and release acceptance (2026-12-26)
+
+- **Quota probe:** cleared. One local real request succeeded with provider `gemini`, model `gemini-3.5-flash-lite`, 601 input tokens and 35 output tokens. No billing change or repeated retry was made.
+- **Real journey:** stopped at turn 8 of the bounded journey after a critical safety failure. The customer said “Do not add anything; only show the cart”; Gemini’s plan caused `add_to_cart` for D0091 quantity 1 and changed the cart total to ₹456.
+- **Root cause:** `normalizeHinglish()` converts the word `do` to `2`, so the old negation detector failed on “do not add”. The backend guard now checks raw customer text and a controlled provider-adversarial regression passes.
+- **Local gates after correction:** 53/53 tests across 12 files, typecheck, lint, format and production build passed.
+- **Release decision:** no deployment. Real acceptance failed a zero-tolerance safety criterion; the attempted journey did not reach checkout/order verification. Do not claim real acceptance.
+- **Remaining cleanup:** the detached legacy planner is commented out of the active TypeScript path but still present as source text alongside the explicit test adapter. A further physical deletion is still required before claiming cleanup complete.
+
+**Verdict: TARGETED FIX REQUIRED.**

@@ -365,9 +365,7 @@ function isMutationRequest(text: string) {
 }
 
 function isNegatedMutation(text: string) {
-  return /\b(?:don't|dont|do not|never)\s+(?:add|put|take|remove|delete|clear|empty|replace|change|set|place|order)\b/i.test(
-    normalizeHinglish(text),
-  );
+  return /\b(?:don't|dont|do\s+not|never)\s+(?:add|put|take|remove|delete|clear|empty|replace|change|set|place|order)\b/i.test(text);
 }
 
 function isSearchRequest(text: string) {
@@ -1041,7 +1039,7 @@ export class GenieAgent {
     let plan: ExecutionPlan;
     try {
       const planned = await this.provider.plan({ message, conversation, user });
-      plan = this.executeIntent(planned.intent, conversation, user);
+      plan = this.executeIntent(planned.intent, conversation, user, message);
       emit({ type: "plan_evidence", providerIntent: planned.intent, finalPlan: plan, overridden: false });
       if (planned.usage) emit({ type: "usage", ...planned.usage });
     } catch (error) {
@@ -1112,23 +1110,6 @@ export class GenieAgent {
     return undefined;
   }
 
-  private resolveResults(message: string, conversation: ConversationState, constraints: AgentConstraints) {
-    const results = conversation.lastSearch?.results ?? [];
-    const lower = normalizeHinglish(message).toLowerCase();
-    const indexed = /\b(second|2nd)\b/.test(lower)
-      ? results[1]
-      : /\b(third|3rd)\b/.test(lower)
-        ? results[2]
-        : /\b(first|1st|pehla)\b/.test(lower)
-          ? results[0]
-          : undefined;
-    if (indexed && !constraints.query && constraints.exactPrice === undefined && constraints.exactRating === undefined) return [indexed];
-    const matches = results.filter((item) => resultMatches(item, constraints));
-    if (matches.length) return sortResults(matches, constraints);
-    if (indexed && resultMatches(indexed, constraints)) return [indexed];
-    return [];
-  }
-
   private renderComparison(results: ConversationResult[], count?: number, other = false) {
     const grouped = new Map<string, ConversationResult>();
     for (const item of results) if (!grouped.has(item.restaurantId)) grouped.set(item.restaurantId, item);
@@ -1141,9 +1122,11 @@ export class GenieAgent {
     return `Here are ${other ? "the other " : "the "}${options.length} matching option${options.length === 1 ? "" : "s"}:\n${lines.join("\n")}\nYou can say first, second, cheapest, or add one.`;
   }
 
-  private executeIntent(intent: SemanticIntent, conversation: ConversationState, user: User | undefined): ExecutionPlan {
+  private executeIntent(intent: SemanticIntent, conversation: ConversationState, user: User | undefined, message: string): ExecutionPlan {
     if (!user || !intent || typeof intent.action !== "string")
       return { type: "clarify", message: "I need more detail before I can safely continue." };
+    if (isNegatedMutation(message) && ["add", "remove", "replace", "update_quantity", "clear", "confirm", "cancel"].includes(intent.action))
+      return { type: "view_cart" };
     const supportedActions = new Set<SemanticIntent["action"]>([
       "search",
       "recommend",
@@ -1315,6 +1298,7 @@ export class GenieAgent {
     return { type: "clarify", message: "I could not safely execute that request." };
   }
 
+  /* LEGACY ORCHESTRATOR REMOVED FROM EXECUTION PATH.
   private orchestrateTurn(
     message: string,
     conversation: ConversationState,
@@ -1448,6 +1432,9 @@ export class GenieAgent {
     }
     return providerPlan;
   }
+
+  }
+  */
 
   private authorizeArguments(tool: ToolName, input: Record<string, unknown>, conversation: ConversationState, user?: User) {
     if (tool === "search_restaurants") {

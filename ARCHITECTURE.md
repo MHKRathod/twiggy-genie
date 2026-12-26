@@ -189,3 +189,6 @@ The local real-Gemini trace showed that `orchestrateTurn` can still replace a us
 ## Phase 12D semantic execution boundary
 
 `GeminiProvider` calls `interpret_customer_request` and returns `SemanticIntent`. `GenieAgent.handle()` passes it to `executeIntent`, which validates constraints, resolves references against persisted result/cart state, and emits one MCP plan. MCP and Commerce remain authoritative for safety, prices, identity and checkout; `orchestrateTurn` is no longer called by the agent.
+## Phase 12E safety correction
+
+Negation enforcement is performed from the raw customer message before execution-plan dispatch. `normalizeHinglish` remains a planning aid and cannot rewrite safety-critical negation terms. A provider mutation proposal is converted to a non-mutating cart view when the raw message explicitly negates the mutation.

@@ -174,3 +174,6 @@ The real trace is an important interview example: Gemini proposed `masala dosa`,
 ## Phase 12D structured intent lesson
 
 Gemini supplies an intent object rather than residual query text. `executeIntent` validates it and resolves references from authoritative state before MCP. Controlled fixtures prove the boundary; only a fresh real-provider journey can prove model quality.
+## Phase 12E release lesson
+
+The real acceptance run found a safety issue that deterministic provider fixtures did not expose: normalization changed “do not” before negation enforcement. Safety-critical language must be checked against raw text, and a single unauthorized mutation blocks release even when the full deterministic suite passes.

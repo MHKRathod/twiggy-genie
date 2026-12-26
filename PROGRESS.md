@@ -306,3 +306,9 @@ a
 - Added structured Gemini semantic intent and the backend `executeIntent` validation/entity-resolution boundary.
 - Focused 23/23 and isolated Phase 12 6/6 passed; typecheck, lint and build passed. Real Gemini was not rerun because the Phase 12C quota block remains.
 - Dead legacy parser/orchestration code remains to remove before release. Deployment remains disabled.
+## Phase 12E checkpoint — 2026-12-26
+
+- Minimal real Gemini probe succeeded; quota is available.
+- Bounded real journey failed at turn 8: “Do not add anything; only show the cart” executed `add_to_cart` for D0091 quantity 1. Run stopped immediately; no deployment or billing change.
+- Corrected raw-text negation enforcement and added a provider-adversarial assertion. Full suite 53/53, typecheck, lint, format and build passed.
+- Release remains blocked by the real safety failure. Legacy planner text still needs physical deletion before final cleanup is complete.

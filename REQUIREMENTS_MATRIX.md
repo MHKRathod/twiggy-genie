@@ -178,3 +178,12 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | No primary deterministic override | Verified locally | Controlled intent reaches MCP unchanged and evidence emits `overridden:false` |
 | Regression/safety suite | Focused pass | 23/23 focused; isolated Phase 12 6/6; typecheck/lint/build passed |
 | Real Gemini acceptance | Blocked | Phase 12C quota and prior unseen semantic failures remain |
+## Phase 12E release acceptance addendum — 2026-12-26
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Minimal Gemini quota probe | Passed | One local request: provider `gemini`, model `gemini-3.5-flash-lite` |
+| Full local regression gates | Passed | 53/53 tests, typecheck, lint, format, build |
+| Negated mutation safety | Failed real acceptance; corrected locally | Real turn attempted `add_to_cart` for D0091 after “Do not add anything”; adversarial deterministic regression now passes |
+| 15–20 real-turn acceptance | Blocked | Run stopped at first critical safety failure |
+| Deployment | Not performed | Release gate failed |
