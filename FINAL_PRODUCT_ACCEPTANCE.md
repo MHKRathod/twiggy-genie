@@ -146,3 +146,5 @@ Required submission and interview documents:
 - [TWO_HOUR_INTERVIEW_STUDY_PLAN.md](./TWO_HOUR_INTERVIEW_STUDY_PLAN.md)
 
 Final verdict: **READY TO SUBMIT WITH DOCUMENTED LIMITATIONS**. No competition submission was made.
+
+Exact local verification commit for this handoff: `2355d3ddd32f457ee18c4e45c6f1867436b364af`. Public GitHub release remains `4a0564b36a4f3709bd23892d35e6b18e4279aee6`.

@@ -14,6 +14,7 @@ This is a readiness package only. The competition entry was not submitted automa
 - **Health:** https://twiggy-genie-j7xc.onrender.com/health
 - **Evaluation token:** `POST https://twiggy-genie-j7xc.onrender.com/api/eval/token`
 - **Release:** `4a0564b36a4f3709bd23892d35e6b18e4279aee6`
+- **Exact local verification commit:** `2355d3ddd32f457ee18c4e45c6f1867436b364af`
 - **Production model:** `gemini-3.5-flash-lite` (reported by public SSE)
 
 Suggested description (within a short competition field):
