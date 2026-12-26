@@ -324,3 +324,10 @@ a
 - Remaining limitations: open-ended recommendation relevance, four-result availability wording, refusal acknowledgement, and final real replay after the latest comparison-query preservation refinement.
 - Release status: blocked; no deployment or submission.
 
+# Targeted correction completion — 2026-12-26
+
+- Real exact 14-turn replay completed after fixes; all five targeted issues passed with authoritative cart/order evidence.
+- Full automated suite is 55/55; typecheck, lint and build passed.
+- New transcript and JSON evidence artifacts are committed in `aaca746`.
+- Deployment remains pending because no Git remote is configured in this checkout.
+

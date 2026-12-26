@@ -189,3 +189,10 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Add structured `comparisonMode: cheaper`; the executor requires a strictly lower catalogue price than the selected/cart dish.
 - Cart and preview responses render authoritative item lines, quantities and prices.
 
+# 2026-12-26 — targeted acceptance decisions
+
+- Treat the active conversational budget as a mutation guard when quantity changes would project above it; reject before MCP and preserve cart state.
+- A refusal invalidates pending checkout confirmation; a later placement request requires a fresh preview.
+- Strict cheaper comparison excludes the selected dish and requires candidate price `<` selected price while retaining prior result constraints.
+- No deployment was attempted because the local checkout has no configured Git remote for the existing Render/GitHub release path.
+

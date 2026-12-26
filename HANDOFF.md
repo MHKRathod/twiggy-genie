@@ -307,3 +307,13 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Gates: 53 tests passed; typecheck, lint and production build passed. No deploy, billing change or competition submission.
 - Release remains blocked; see [FINAL_PRODUCT_ACCEPTANCE.md](./FINAL_PRODUCT_ACCEPTANCE.md).
 
+# Targeted correction completion — 2026-12-26
+
+- Five remaining customer issues were reproduced in one real-Gemini/MongoDB 14-turn conversation and corrected without an architectural rewrite.
+- Verified: recommendation list, short result-count disclosure, ₹300 quantity guard, D0091 strictly cheaper alternative, refusal acknowledgement/confirmation invalidation, and truthful no-order tracking.
+- Local gates: 55/55 tests, typecheck, lint, production build passed.
+- Evidence: [CUSTOMER_TRANSCRIPT_BEFORE.md](./CUSTOMER_TRANSCRIPT_BEFORE.md), [CUSTOMER_TRANSCRIPT_AFTER.md](./CUSTOMER_TRANSCRIPT_AFTER.md), [CUSTOMER_STATE_EVIDENCE.json](./CUSTOMER_STATE_EVIDENCE.json).
+- Latest implementation commit: `aaca746cda02029f5fce8fea062b88f11706aa41`.
+- Deployment: not performed; this checkout has no configured Git remote, so Render cannot receive this commit through the existing GitHub path. No public smoke claim is made.
+- Next task: configure/approve the repository deployment remote, then deploy this exact commit and run public smoke testing.
+

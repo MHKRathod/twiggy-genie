@@ -182,3 +182,8 @@ The real acceptance run found a safety issue that deterministic provider fixture
 - `GenieAgent.executeIntent` validates structured Gemini intents, resolves prior catalogue results, enforces strictly-cheaper comparisons, and uses MCP state for cart/preview narration.
 - The exact customer acceptance report documents the remaining semantic limitations and why deployment is blocked.
 
+# 2026-12-26 targeted fixes
+
+- `executeIntent` protects the cart from over-budget quantity changes and invalidates stale confirmation after refusal.
+- `renderComparison` uses the selected dish as the strict cheaper reference, while response formatting lists authoritative recommendation and cart items.
+

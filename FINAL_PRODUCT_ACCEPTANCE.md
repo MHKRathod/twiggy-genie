@@ -64,7 +64,7 @@ These are Gemini structured-intent quality failures, not transaction or safety f
 
 **SAFE RELEASE OPTION: do not deploy.** Transactional and safety paths are locally verified, but recommendation relevance and structured comparison behavior do not meet competition acceptance criteria.
 
-## Exact 14-turn customer conversation
+## Historical pre-targeted replay (superseded by final transcript files)
 
 The following table records the exact required conversation against local MongoDB persistence and real Gemini. The after-repair replay was run after restarting the backend from the current workspace; the final query-preservation refinement was then typechecked and covered by the automated suite, but its real replay is marked NOT RUN where applicable.
 

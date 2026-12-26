@@ -197,3 +197,8 @@ Negation enforcement is performed from the raw customer message before execution
 - Gemini remains the semantic interpreter. The executor now preserves authoritative prior result sets for compare/select and validates a structured strictly-cheaper mode.
 - Cart and preview narration is derived from MCP-authoritative items; execution and checkout safety remain backend-enforced.
 
+# 2026-12-26 targeted boundary updates
+
+- Recommendation formatting now presents multiple authoritative catalogue matches and keeps displayed first-result identity aligned with entity resolution.
+- Executor validation now enforces budget-safe quantity mutation, refusal invalidation, strict cheaper comparison, and truthful no-order tracking.
+

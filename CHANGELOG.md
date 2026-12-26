@@ -220,3 +220,9 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added authoritative cart/preview item summaries, structured cheaper comparison validation, and prior-result query preservation.
 - Release remains blocked; no deployment performed.
 
+# 2026-12-26 — targeted customer corrections
+
+- Fixed five reproduced customer issues: open recommendations, short result-count disclosure, budget-safe quantity changes, strict cheaper alternatives, and refusal/no-order handling.
+- Added complete before/after transcript and authoritative JSON evidence.
+- No public deployment performed because the checkout has no configured Git remote.
+

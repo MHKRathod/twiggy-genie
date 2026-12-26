@@ -191,3 +191,9 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 
 - Exact 14-turn customer conversation: executed locally with real Gemini/MongoDB; transaction and safety rows verified, recommendation-quality rows remain partial. See [FINAL_PRODUCT_ACCEPTANCE.md](./FINAL_PRODUCT_ACCEPTANCE.md).
 
+# 2026-12-26 targeted acceptance
+
+- Mandatory 14-turn customer conversation: real Gemini/MongoDB replay complete; five targeted issues PASS; full evidence linked from [FINAL_PRODUCT_ACCEPTANCE.md](./FINAL_PRODUCT_ACCEPTANCE.md).
+- Automated regression/typecheck/lint/build: PASS.
+- Public deployment/smoke: NOT RUN because no Git remote is configured.
+
