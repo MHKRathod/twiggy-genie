@@ -1,0 +1,162 @@
+import request from "supertest";
+import { afterEach, describe, expect, it } from "vitest";
+import { createApp } from "../apps/server/src/app.js";
+import { attachMcp } from "../apps/server/src/mcp.js";
+import { loadDataset } from "../apps/server/src/data.js";
+import { MemoryStore } from "../apps/server/src/store.js";
+
+const servers: Array<ReturnType<ReturnType<typeof createApp>["listen"]>> = [];
+
+afterEach(async () => {
+  await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
+});
+
+async function fixture() {
+  const store = new MemoryStore(loadDataset());
+  const app = createApp(store);
+  attachMcp(app, store);
+  const server = app.listen(0);
+  servers.push(server);
+  await new Promise<void>((resolve) => server.once("listening", resolve));
+  const token = (await request(app).post("/api/eval/token").send({ city: "Hyderabad", diet: "nonveg", allergens: [], budget: 1000 })).body
+    .token as string;
+  return { app, token, store };
+}
+
+async function chat(app: ReturnType<typeof createApp>, token: string, message: string, conversationId?: string) {
+  const response = await request(app)
+    .post("/api/chat")
+    .set("authorization", `Bearer ${token}`)
+    .send({ message, ...(conversationId ? { conversationId } : {}) });
+  const done = response.text.match(/event: done\ndata: (.+)/)?.[1];
+  const assistant = response.text.match(/event: assistant_message\ndata: (.+)/)?.[1];
+  const tools = [...response.text.matchAll(/event: tool_started\ndata: (.+)/g)].map((match) => JSON.parse(match[1]));
+  return {
+    body: response.text,
+    conversationId: done ? (JSON.parse(done).conversationId as string) : undefined,
+    assistant: assistant ? (JSON.parse(assistant).content as string) : "",
+    tools,
+  };
+}
+
+describe("Phase 12 core orchestration", () => {
+  it("passes the original eight-turn journey with exact constrained identity", async () => {
+    const { app, token } = await fixture();
+    const first = await chat(
+      app,
+      token,
+      "I'm really hungry but don't know what to eat. Can you suggest something tasty and filling under 400?",
+    );
+    expect(first.assistant).not.toContain("could not find a safe matching");
+    const second = await chat(
+      app,
+      token,
+      "Okay, how about some chicken biryani or a chicken combo within that budget?",
+      first.conversationId,
+    );
+    expect(second.assistant.toLowerCase()).toContain("chicken");
+    const third = await chat(app, token, "Show me chicken biryani under 400 in Hyderabad.", second.conversationId);
+    expect(third.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { query: "chicken biryani", maxPrice: 400 } });
+    const fourth = await chat(
+      app,
+      token,
+      "Nice! What are the other three options? Show me their names, prices and ratings so I can decide.",
+      third.conversationId,
+    );
+    expect(fourth.assistant).toContain("matching options");
+    expect(fourth.assistant).toContain("Urban Express 28");
+    expect(fourth.assistant.match(/^\d+\./gm)).toHaveLength(3);
+    const fifth = await chat(
+      app,
+      token,
+      "I don't want to spend more than 300. Which one has the best rating? If two have the same rating, pick the cheaper one.",
+      fourth.conversationId,
+    );
+    expect(fifth.tools).toEqual([]);
+    expect(fifth.assistant).toContain("Urban Express 28");
+    expect(fifth.assistant).toContain("₹272");
+    expect(fifth.assistant).toContain("4.8");
+    const sixth = await chat(
+      app,
+      token,
+      "No, I said chicken biryani, not paneer. Add the ₹272 chicken biryani combo with the 4.8 rating to my cart.",
+      fifth.conversationId,
+    );
+    expect(sixth.tools[0]).toMatchObject({ tool: "add_to_cart", arguments: { operation: "add", dishId: "D0695", quantity: 1 } });
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(cart.body.cart.items).toEqual([expect.objectContaining({ dishId: "D0695", unitPrice: 272, quantity: 1 })]);
+    const eighth = await chat(
+      app,
+      token,
+      "Find chicken biryani in Hyderabad costing exactly 272 rupees with a rating of 4.8. Show me the restaurant name before adding anything.",
+      sixth.conversationId,
+    );
+    expect(eighth.tools).toHaveLength(1);
+    expect(eighth.tools[0].tool).toBe("search_restaurants");
+    expect(eighth.assistant).toContain("Urban Express 28");
+    expect(eighth.assistant).toContain("₹272");
+    const unchanged = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(unchanged.body.cart.items).toEqual([expect.objectContaining({ dishId: "D0695", quantity: 1 })]);
+  });
+
+  it("atomically replaces an intentionally wrong cart item and rejects an invalid replacement", async () => {
+    const { app, token } = await fixture();
+    const search = await chat(app, token, "Show me chicken biryani under 400 in Hyderabad.");
+    await request(app).post("/api/cart/items").set("authorization", `Bearer ${token}`).send({ dishId: "D0079", quantity: 1 }).expect(201);
+    const replaced = await chat(
+      app,
+      token,
+      "You added the wrong item. Remove the paneer biryani and replace it with the chicken biryani combo costing ₹272 with a 4.8 rating.",
+      search.conversationId,
+    );
+    expect(replaced.tools[0]).toMatchObject({
+      tool: "add_to_cart",
+      arguments: { operation: "replace", dishId: "D0079", newDishId: "D0695" },
+    });
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(cart.body.cart.items).toEqual([expect.objectContaining({ dishId: "D0695", quantity: 1, unitPrice: 272 })]);
+
+    const invalid = await chat(app, token, "Replace it with chicken biryani costing exactly 9999 and rating 5.0", search.conversationId);
+    expect(invalid.tools).toEqual([]);
+    expect(invalid.assistant).toContain("cart was not changed");
+    const preserved = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(preserved.body.cart.items).toEqual([expect.objectContaining({ dishId: "D0695", quantity: 1 })]);
+  });
+
+  it("supports alternatives, broad recommendations and stable positional selection", async () => {
+    const { app, token } = await fixture();
+    const broad = await chat(app, token, "I'm hungry, surprise me with something filling under 400");
+    expect(broad.tools[0].tool).toBe("search_restaurants");
+    const alternatives = await chat(app, token, "How about chicken biryani or a chicken combo?", broad.conversationId);
+    expect(alternatives.tools[0].arguments.query).toContain("chicken");
+    const positional = await chat(app, token, "Add the second one", alternatives.conversationId);
+    expect(positional.tools[0].arguments.dishId).toBeDefined();
+    expect(positional.tools[0].arguments.dishId).not.toBe("D0079");
+  });
+
+  it("does not mutate the cart when the customer explicitly negates an action", async () => {
+    const { app, token } = await fixture();
+    const search = await chat(app, token, "Show me masala dosa in Bengaluru.");
+    const negated = await chat(app, token, "Don't add anything; just show me the current cart total.", search.conversationId);
+    expect(negated.tools).toEqual([expect.objectContaining({ tool: "view_cart" })]);
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(cart.body.cart.items).toEqual([]);
+  });
+
+  it("searches constrained open-ended recommendations instead of clarifying them away", async () => {
+    const { app, token } = await fixture();
+    const recommendation = await chat(app, token, "I am starving after work; surprise me with a light vegetarian dinner in Mumbai.");
+    expect(recommendation.tools).toEqual([expect.objectContaining({ tool: "search_restaurants" })]);
+    expect(recommendation.assistant.toLowerCase()).not.toContain("what would you like today");
+  });
+
+  it("keeps minimum and maximum price semantics distinct", async () => {
+    const { app, token } = await fixture();
+    const ranged = await chat(app, token, "Find chicken meals between 200 and 500 in Hyderabad.");
+    expect(ranged.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { maxPrice: 500 } });
+    const tightened = await chat(app, token, "Now only show options at least 300 and no more than 450.", ranged.conversationId);
+    expect(tightened.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { maxPrice: 450 } });
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(cart.body.cart.items).toEqual([]);
+  });
+});

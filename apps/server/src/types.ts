@@ -100,17 +100,48 @@ export type ConversationMessage = {
   createdAt: string;
 };
 
+export type AgentConstraints = {
+  city?: City;
+  query?: string;
+  diet?: Diet;
+  excludeAllergens?: Allergen[];
+  minPrice?: number;
+  maxPrice?: number;
+  exactPrice?: number;
+  minRating?: number;
+  exactRating?: number;
+  quantity?: number;
+  ranking?: "cheapest" | "highest_rated" | "fastest";
+  tieBreak?: "cheapest" | "highest_rated" | "fastest";
+  resultCount?: number;
+  excludeDishIds?: string[];
+};
+
+export type ConversationResult = {
+  dishId: string;
+  restaurantId: string;
+  restaurantName?: string;
+  restaurantCuisine?: string;
+  name: string;
+  price: number;
+  rating?: number;
+  etaMinutes?: number;
+  vegType?: Dish["veg_type"];
+  allergens?: Allergen[];
+};
+
 export type ConversationState = {
   id: string;
   userId: string;
   messages: ConversationMessage[];
   lastSearch?: {
+    resultSetId?: string;
     city: string;
     query?: string;
     dishId?: string;
     restaurantId?: string;
     maxPrice?: number;
-    results?: Array<{ dishId: string; restaurantId: string; name: string; price: number; rating?: number; etaMinutes?: number }>;
+    results?: ConversationResult[];
     selectedDishId?: string;
     selectedReason?: "cheapest" | "highest_rated" | "fastest" | "explicit";
   };
@@ -119,5 +150,7 @@ export type ConversationState = {
   approvalNonce?: string;
   lastOrderId?: string;
   lastCart?: { items: Array<{ dishId: string; name: string; quantity: number }> };
+  activeConstraints?: AgentConstraints;
+  pendingClarification?: string;
   updatedAt: string;
 };

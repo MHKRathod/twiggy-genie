@@ -272,4 +272,32 @@ a
 - **Verified:** 46/46 tests, typecheck, lint, format check and production build.
 - **Remaining:** 100 catalogue rows are not executed in real mode; ten real continuous journeys were not achieved; extension context failures remain for general repair. Do not claim comprehensive acceptance or 150 real scenarios.
 
+## Phase 12A — independent agent forensic audit (2026-12-26)
+
+- **Completed:** Read-only audit of the real implementation, evaluator harness, supplied dataset and live public eight-turn customer journey.
+- **Verified:** The deployed journey reproduced the reported failures. The final add call used D0079 Paneer Biryani at ₹286 instead of requested D0695 chicken combo at ₹272/rating 4.8; replacement executed remove-only and left the cart empty.
+- **Verified:** Root causes are orchestration-level: stale lastSearch.dishId fallback, flattened result-set semantics, literal residual search terms, no typed exact-price/rating constraints, one-tool-per-turn planning, and evaluator checks that do not assert exact entity state.
+- **Deliverable:** INDEPENDENT_AGENT_AUDIT.md records architecture, traces, severity, VERIFIED/LIKELY/UNVERIFIED labels, evaluator validity, repair strategy and regression plan.
+- **Verification:** Existing suite passed **46/46 tests across 11 files** after rerunning outside the sandbox process restriction. Initial sandbox attempt failed only with spawn EPERM while starting esbuild.
+- **Boundary:** No application source, model configuration, dependency, dataset, deployment, or repair was changed. Do not claim the recommended orchestration rewrite is implemented.
+
+## Phase 12B — agent orchestration rewrite (2026-12-26)
+
+- **Implemented:** Typed conversational constraints, stable result-set provenance, deterministic entity resolution, exact price/rating filtering, ranking/tie-break handling, quantity/removal/replace planning, and authoritative cart synchronization.
+- **Implemented:** Atomic cross-restaurant single-item replacement through the existing MCP `replace` operation; invalid replacement is rejected without changing the cart.
+- **Hardened:** Gemini no longer receives the current user message twice; retired contextual fallback methods and stale cheaper-search fallback were removed.
+- **Evaluator:** Target turns are evaluated separately from setup turns; cart arithmetic and actual order count are recorded; invalid setup is reported distinctly.
+- **Verification:** 49/49 tests across 12 files, typecheck, lint, format check, production build, and a deterministic evaluator smoke of 3/3 passed.
+- **Exact journey evidence:** D0695, Urban Express 28, ₹272, rating 4.8; wrong D0079 replacement repaired atomically; invalid replacement preserved D0695.
+- **Pending:** Real Gemini evaluation and any deployment remain unexecuted in this milestone.
+
+## Phase 12C — real Gemini acceptance gate (2026-12-26)
+
+- **Verified:** Local rewritten backend started in MongoDB mode with real Gemini; SSE provider evidence reported `gemini` and no mock fallback.
+- **Executed:** 25-turn bounded run; 18 Gemini turns completed, 6 rate-limited, 1 clarification without provider execution. Evidence is in `evaluation-results/phase12c-real-acceptance.json`.
+- **Passed:** Recorded original exact identity path resolved D0695 / Urban Express 28 / ₹272 / rating 4.8 / quantity 1 with authoritative cart total ₹272; no wrong-item mutation, unauthorized order, or safety violation observed.
+- **Found:** Unseen requests still produced parser-residual queries that overrode better Gemini semantic queries. This is a fundamental architectural risk, not a deterministic-suite failure.
+- **Targeted fixes:** Explicit negated mutations now route to `view_cart`; numeric bounds distinguish lower, upper and range semantics; deterministic targeted suite is 6/6.
+- **Verdict:** **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**. Do not deploy.
+
 - **Public:** Dataset-safe commit `0b73dcf` is Live on Render. Public build, MongoDB startup, `/health` HTTP 200 with 120/3,000 counts, and one controlled real-Gemini search → add-to-cart smoke passed.

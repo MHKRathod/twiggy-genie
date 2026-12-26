@@ -232,6 +232,7 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   const genie = new GenieAgent(
     (userId, conversationId) => store.getConversation(userId, conversationId),
     (userId) => store.getUser(userId),
+    (userId) => store.getCart(userId),
   );
   app.use(cors({ origin: process.env.CORS_ORIGINS?.split(",") ?? true }));
   app.use(express.json({ limit: "100kb" }));

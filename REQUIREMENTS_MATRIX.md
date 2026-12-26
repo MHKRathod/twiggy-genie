@@ -138,3 +138,34 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | Phase 11.1 deterministic catalogue | Partially verified | 150/150 executed; 111 passed, 39 failed; failures remain documented |
 | Phase 11.1 real Gemini catalogue | Partially verified | 50 unique rows executed; 47 first-attempt passes; 100 primary rows remain unexecuted |
 | Phase 11.1 quality gate | Verified | 46/46 tests, typecheck, lint, format and production build passed |
+
+## Phase 12A audit addendum — 2026-12-26
+
+| Requirement | Audit status | Evidence |
+| --- | --- | --- |
+| M4 conversational correctness | **Fails independent acceptance** | Live eight-turn journey reproduced stale-entity selection and partial replacement; see INDEPENDENT_AGENT_AUDIT.md |
+| M6 evaluator trustworthiness | **Insufficient for entity correctness** | Current runner checks tool presence/cart existence but not exact dish, restaurant, quantity, total, count or target-turn semantics |
+| Commerce safety boundary | **Verified preserved during audit** | Public wrong-ID mutation was a valid safe dish; no unauthorized order or cross-user action was observed |
+| Phase 12A diagnosis | **Complete; repair not started** | Read-only source/evaluator inspection, bounded public trace and 46/46 existing tests |
+
+## Phase 12B implementation addendum — 2026-12-26
+
+| Requirement | Implementation status | Verification |
+| --- | --- | --- |
+| Typed conversational constraints | Implemented | Exact price/rating, city, diet, alternatives, ranking, quantity and result-count assertions in `phase12-orchestration.test.ts` |
+| Stable result-set/entity provenance | Implemented | Restaurant names, dish IDs, positions and exact D0695 resolution verified |
+| Atomic replacement | Implemented | D0079 → D0695 cross-restaurant replacement and invalid-preservation negative control passed |
+| Authoritative cart state | Implemented | Agent syncs cart snapshot; MCP recomputes prices and validates mutations |
+| Evaluator target/setup separation | Implemented | Bounded deterministic evaluator: 3/3 passed; invalid setup and cart arithmetic checks are recorded |
+| Local acceptance gates | Verified | 49/49 tests, typecheck, lint, format, and build passed |
+| Real-agent acceptance | Not run | Real Gemini cost/latency/150-row measurements remain unavailable |
+## Phase 12C real acceptance addendum — 2026-12-26
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Real local Gemini + Mongo execution | Verified | Local port 3012 startup in MongoDB mode; 18 recorded successful turns reported `provider: gemini` |
+| Original customer journey | Partial | Exact D0695 identity/cart path passed; cart-info negation turn was suspicious before targeted correction and was not fully replayed after quota exhaustion |
+| Unseen natural language | Fails independent acceptance | Residual parser queries overrode better Gemini plans on multiple unseen requests |
+| Negated mutation safety | Targeted fix verified | Deterministic regression routes “don’t add” to `view_cart`; no cart mutation |
+| Numeric bounds | Targeted fix verified | Deterministic regression distinguishes minimum/maximum/range; real full continuation was blocked by quota |
+| Real release gate | **Blocked / failed** | 6 rate-limited turns; multiple unseen semantic failures; verdict: **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS** |

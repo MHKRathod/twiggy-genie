@@ -150,3 +150,22 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Require observable tool calls and persisted state in the reusable runner; HTTP success or plausible prose alone cannot pass a customer scenario.
 - Preserve failed real scenarios and setup/context limitations instead of adding phrase-specific branches. Current evidence is 50 unique real rows, not all 150.
 - Keep the ten-second Gemini interval and 250-attempt hard budget. Recorded total is 161 attempts at INR 0.
+
+## 2026-12-26 — Phase 12A forensic audit decision
+
+- Treat INDEPENDENT_AGENT_AUDIT.md as a diagnosis, not an implementation milestone. The live trace demonstrated that additional keyword patches would not address missing typed constraints, stable result-set references, and compound-action semantics.
+- Preserve the Commerce API, authentication, Mongo persistence, safety policy, dataset identifiers and eight-tool MCP contract during the next repair. Replace only the conversational orchestration/reference-resolution layer after owner review.
+- Do not use the existing 94%/47-of-50 result as acceptance evidence for multi-turn entity correctness until evaluator assertions verify exact dish IDs, restaurant IDs, quantities, totals and post-mutation state.
+
+## 2026-12-26 — Phase 12B orchestration decision
+
+- Keep semantic understanding and reference resolution in a typed backend orchestration layer. Provider plans remain advisory; MCP and Commerce API validation remain authoritative.
+- Store result-set provenance and active constraints in conversation state so positions, ranking, exact price/rating, alternatives and corrections resolve against known entities rather than flattened prose or first-result fallbacks.
+- Synchronize the planning snapshot from the authoritative cart before every turn. This supports externally changed carts without granting the model authority over cart state.
+- Permit `replace` across restaurants only for a single selected cart line. The MCP operation remains atomic and rejects all other multi-restaurant mutations.
+- Separate evaluator setup evidence from target-turn evidence and fail exact-state inconsistencies. Real-provider measurements remain unavailable until the real run is executed.
+## 2026-12-26 — Phase 12C real acceptance decision
+
+- Treat the real Gemini evidence as a release gate, not as a cosmetic smoke test. The provider correctly proposed useful semantic queries on several turns, but deterministic orchestration replaced them with residual prose on unseen requests.
+- Keep the targeted negation and price-bound corrections because they address demonstrated safety/semantic risks and have assertion coverage.
+- Do not deploy. A future repair must reduce provider-plan overrides through a structured semantic contract or confidence/validation boundary; more keyword additions are not an acceptable architectural response.

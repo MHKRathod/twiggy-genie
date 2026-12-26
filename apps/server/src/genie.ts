@@ -1,7 +1,8 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { ConversationMessage, ConversationState, User } from "./types.js";
-import { extractSearchQuery } from "./search.js";
+import { randomUUID } from "node:crypto";
+import type { AgentConstraints, Cart, ConversationMessage, ConversationResult, ConversationState, User } from "./types.js";
+import { extractSearchQuery, normalizeSearchText } from "./search.js";
 import { reserveGeminiRequest } from "./gemini-budget.js";
 
 type ToolName =
@@ -29,6 +30,7 @@ export type GenieEvent =
   | { type: "tool_started"; tool: string; arguments: Record<string, unknown> }
   | { type: "tool_result"; tool: string; result: unknown }
   | { type: "assistant_message"; content: string }
+  | { type: "plan_evidence"; providerPlan: Plan; finalPlan: Plan; overridden: boolean }
   | { type: "usage"; provider: string; model: string; inputTokens?: number; outputTokens?: number; totalTokens?: number }
   | { type: "done"; conversationId: string }
   | { type: "error"; code: string; message: string };
@@ -79,6 +81,7 @@ export function normalizeHinglish(value: string) {
     .replace(/\bkar\s+do\b/g, "do it")
     .replace(/\b(?:one|ek)\b/g, "1")
     .replace(/\bdo\b/g, "2")
+    .replace(/\bwnat\b/g, "want")
     .replace(/\bteen\b/g, "3")
     .replace(/\s+/g, " ")
     .trim();
@@ -101,7 +104,7 @@ function cartItemForText(conversation: ConversationState, text: string) {
 }
 
 function budgetFrom(text: string) {
-  const match = text.match(/(?:under|below|within|budget(?:\s+of)?|less than)\s*(?:₹|rs\.?|inr\s*)?(\d{2,6})/i);
+  const match = text.match(/(?:under|below|within|budget(?:\s+of)?|less than|more than)\s*(?:₹|rs\.?|inr\s*)?(\d{2,6})/i);
   return match ? Number(match[1]) : undefined;
 }
 
@@ -125,6 +128,229 @@ function explicitSearchArguments(text: string) {
   const maxPrice = budgetFrom(lower);
   const query = extractSearchQuery(normalizedText);
   return { city, diet, maxPrice, excludeAllergens, query };
+}
+
+const fillerTerms = new Set([
+  "a",
+  "all",
+  "an",
+  "and",
+  "are",
+  "added",
+  "anything",
+  "can",
+  "costing",
+  "dinner",
+  "dish",
+  "dishes",
+  "eat",
+  "find",
+  "food",
+  "filling",
+  "for",
+  "give",
+  "good",
+  "has",
+  "have",
+  "hungry",
+  "i",
+  "in",
+  "item",
+  "instead",
+  "it",
+  "know",
+  "like",
+  "meal",
+  "me",
+  "m",
+  "menu",
+  "more",
+  "names",
+  "name",
+  "my",
+  "now",
+  "nice",
+  "of",
+  "options",
+  "prices",
+  "ratings",
+  "please",
+  "recommend",
+  "really",
+  "but",
+  "restaurant",
+  "restaurants",
+  "safe",
+  "rupees",
+  "so",
+  "suggest",
+  "show",
+  "something",
+  "tasty",
+  "that",
+  "their",
+  "the",
+  "to",
+  "want",
+  "you",
+  "what",
+  "within",
+  "with",
+  "would",
+]);
+
+function parseNumericConstraint(text: string, pattern: RegExp) {
+  const match = text.match(pattern);
+  return match ? Number(match[1]) : undefined;
+}
+
+function parsePriceBounds(text: string) {
+  const exactPrice = parseNumericConstraint(text, /(?:exactly|costing|priced at|price of)\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})/i);
+  const range = text.match(/between\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})\s*and\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})/i);
+  const maxPrice = parseNumericConstraint(
+    text,
+    /(?:under|below|within|less than|no more than|at most|up to|budget(?:\s+of)?)\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})/i,
+  );
+  const minPrice = parseNumericConstraint(text, /(?:at least|minimum|min|above|over)\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})/i);
+  return {
+    exactPrice,
+    minPrice: range ? Number(range[1]) : minPrice,
+    maxPrice: range ? Number(range[2]) : maxPrice,
+  };
+}
+
+function customerQuery(text: string) {
+  const normalizedInput = normalizeHinglish(text);
+  const replacementTarget = normalizedInput.match(/\breplace\b[\s\S]*?\bwith\b([\s\S]+)/i)?.[1];
+  const normalized = (replacementTarget ?? normalizedInput)
+    .replace(
+      /(?:under|below|within|less than|more than|budget(?:\s+of)?|costing|priced at|price of|exactly)\s*(?:₹|rs\.?|inr)?\s*\d{2,6}/gi,
+      " ",
+    )
+    .replace(/\b(?:rating|rated)\s*(?:of|at)?\s*\d(?:\.\d)?\b/gi, " ")
+    .replace(/\b(?:no|without|exclude|excluding)\s+[a-z_ -]+?(?:free)?(?=\s|$)/gi, " ")
+    .replace(/\b(?:bengaluru|mumbai|delhi|hyderabad|chennai|pune)\b/gi, " ")
+    .replace(/\b(?:vegetarian|vegetarian|veg|jain|eggetarian|non[- ]?veg|food|dish|dishes|cuisine|meal|restaurant|restaurants)\b/gi, " ")
+    .replace(
+      /\b(?:show|find|recommend|give|tell|me|please|i|want|would|like|some|something|hungry|tasty|filling|under|within|budget|options|other|three|two|one|first|second|cheapest|lowest|best|highest|rating|cheaper|decide|before|adding|anything|add|put|take|cart|replace|remove|wrong|said|okay|how|about|nice|which|pick|if|same|than|more|spend|don't|do|not|no)\b/gi,
+      " ",
+    )
+    .replace(/[^a-z0-9|]+/gi, " ")
+    .trim();
+  const terms = normalized.split(/\s+/).filter((term) => term && !fillerTerms.has(term) && !/^\d+$/.test(term));
+  if (!terms.length) return undefined;
+  return terms.join(" ").replace(/\s+or\s+/gi, "|");
+}
+
+function parseCustomerConstraints(text: string, user: User, previous?: AgentConstraints): AgentConstraints {
+  const normalized = normalizeHinglish(text);
+  const lower = normalized.toLowerCase();
+  const city = cities.find((candidate) => lower.includes(candidate.toLowerCase()));
+  const diet = lower.includes("jain")
+    ? "jain"
+    : lower.includes("eggetarian")
+      ? "eggetarian"
+      : lower.includes("nonveg") || lower.includes("non-veg") || lower.includes("chicken") || lower.includes("mutton")
+        ? "nonveg"
+        : lower.includes("vegetarian") || /\bveg\b/.test(lower)
+          ? "veg"
+          : undefined;
+  const exactPrice = parseNumericConstraint(lower, /(?:exactly|costing|priced at|price of)\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})/i);
+  const maxPrice = parseNumericConstraint(
+    lower,
+    /(?:under|below|within|less than|more than|budget(?:\s+of)?)\s*(?:₹|rs\.?|inr)?\s*(\d{2,6})/i,
+  );
+  const exactRating = parseNumericConstraint(lower, /(?:rating|rated)\s*(?:of|at)?\s*(\d(?:\.\d)?)/i);
+  const priceBounds = parsePriceBounds(lower);
+  const minRating = parseNumericConstraint(lower, /(?:at least|minimum|min)\s*(?:rating\s*)?(\d(?:\.\d)?)/i);
+  const excludeAllergens = allergens.filter((allergen) => {
+    const label = allergen.replace("_", " ");
+    return new RegExp(`(?:no|without|exclude|excluding)\\s+${label}|${label}[- ]free`, "i").test(lower);
+  });
+  const query = customerQuery(text);
+  const constraints: AgentConstraints = {
+    city: city ?? previous?.city ?? user.city,
+    diet: diet ?? previous?.diet ?? user.diet,
+    ...(query ? { query } : isComparisonRequest(text) || isMutationRequest(text) ? (previous?.query ? { query: previous.query } : {}) : {}),
+    ...(priceBounds.exactPrice !== undefined
+      ? { exactPrice: priceBounds.exactPrice, maxPrice: priceBounds.exactPrice }
+      : priceBounds.minPrice !== undefined || priceBounds.maxPrice !== undefined
+        ? {
+            ...(priceBounds.minPrice !== undefined ? { minPrice: priceBounds.minPrice } : {}),
+            ...(priceBounds.maxPrice !== undefined ? { maxPrice: priceBounds.maxPrice } : {}),
+          }
+        : previous?.maxPrice !== undefined
+          ? { maxPrice: previous.maxPrice }
+          : {}),
+    ...(exactRating !== undefined ? { exactRating, minRating: exactRating } : minRating !== undefined ? { minRating } : {}),
+    ...(excludeAllergens.length
+      ? { excludeAllergens }
+      : previous?.excludeAllergens?.length
+        ? { excludeAllergens: previous.excludeAllergens }
+        : {}),
+  };
+  if (/\b(?:highest|best)\s+rating\b|\bhighest[- ]rated\b/.test(lower)) constraints.ranking = "highest_rated";
+  if (/\b(?:cheapest|lowest price|most affordable)\b/.test(lower)) constraints.ranking = "cheapest";
+  if (/\b(?:fastest|quickest)\b/.test(lower)) constraints.ranking = "fastest";
+  if (/\b(?:same rating|tie|equal rating)\b/.test(lower)) constraints.tieBreak = "cheapest";
+  const count = parseNumericConstraint(lower, /\b(?:top|first|show|other)\s+(\d{1,2})\b/i);
+  const wordCount = /\b(other|remaining)\s+(one|two|three|four|five|six|seven|eight|nine|ten)\b/i.exec(lower)?.[2];
+  const counts: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  if (count !== undefined) constraints.resultCount = Math.min(20, count);
+  else if (wordCount) constraints.resultCount = counts[wordCount];
+  const quantity = parseNumericConstraint(lower, /(?:quantity|make it|add)\s*(?:to\s*)?(\d{1,2})/i);
+  if (quantity !== undefined) constraints.quantity = Math.min(50, Math.max(1, quantity));
+  return constraints;
+}
+
+function isComparisonRequest(text: string) {
+  const lower = normalizeHinglish(text).toLowerCase();
+  return /\b(?:cheapest|lowest price|most affordable|highest[- ]rated|best rating|other \w+|remaining \w+|compare|which one|if two|pick the|all options|every option)\b/.test(
+    lower,
+  );
+}
+
+function isMutationRequest(text: string) {
+  return /\b(?:add|put|take|remove|delete|clear|empty|replace|make it|set quantity|reduce)\b/i.test(normalizeHinglish(text));
+}
+
+function isNegatedMutation(text: string) {
+  return /\b(?:don't|dont|do not|never)\s+(?:add|put|take|remove|delete|clear|empty|replace|change|set|place|order)\b/i.test(
+    normalizeHinglish(text),
+  );
+}
+
+function isSearchRequest(text: string) {
+  const lower = normalizeHinglish(text).toLowerCase();
+  return (
+    Boolean(customerQuery(text)) ||
+    /\b(?:find|show|recommend|hungry|craving|eat|food|dish|restaurant|menu|meal|dinner|lunch|breakfast|options)\b/.test(lower)
+  );
+}
+
+function resultMatches(item: ConversationResult, constraints: AgentConstraints) {
+  const price = constraints.exactPrice ?? item.price;
+  if (constraints.exactPrice !== undefined && item.price !== constraints.exactPrice) return false;
+  if (constraints.maxPrice !== undefined && item.price > constraints.maxPrice) return false;
+  if (constraints.minPrice !== undefined && item.price < constraints.minPrice) return false;
+  if (constraints.exactRating !== undefined && item.rating !== constraints.exactRating) return false;
+  if (constraints.minRating !== undefined && (item.rating ?? 0) < constraints.minRating) return false;
+  void price;
+  if (constraints.query) {
+    const alternatives = constraints.query.split("|").map((part) => part.trim().split(/\s+/).filter(Boolean));
+    const haystack = normalizeSearchText(`${item.name} ${item.restaurantName ?? ""} ${item.restaurantCuisine ?? ""}`);
+    if (!alternatives.some((terms) => terms.every((term) => haystack.includes(normalizeSearchText(term))))) return false;
+  }
+  return true;
+}
+
+function sortResults(results: ConversationResult[], constraints: AgentConstraints) {
+  return [...results].sort((left, right) => {
+    if (constraints.ranking === "highest_rated") return (right.rating ?? 0) - (left.rating ?? 0) || left.price - right.price;
+    if (constraints.ranking === "fastest")
+      return (left.etaMinutes ?? Infinity) - (right.etaMinutes ?? Infinity) || left.price - right.price;
+    return left.price - right.price;
+  });
 }
 
 class RuleBasedProvider implements Provider {
@@ -352,6 +578,7 @@ class GeminiProvider implements Provider {
   async plan({ message, conversation }: ProviderInput): Promise<ProviderResult> {
     const planningMessage = normalizeHinglish(message);
     const contents = conversation.messages
+      .slice(0, -1)
       .slice(-8)
       .map((item) => ({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: sanitizeExternalText(item.content) }] }));
     contents.push({ role: "user", parts: [{ text: sanitizeExternalText(planningMessage).slice(0, 1000) }] });
@@ -549,6 +776,7 @@ export class GenieAgent {
   constructor(
     private readonly getConversation: (userId: string, conversationId?: string) => ConversationState | undefined,
     private readonly getUser?: (userId: string) => User | undefined,
+    private readonly getCart?: (userId: string) => Cart | undefined,
   ) {}
 
   async handle(
@@ -562,6 +790,11 @@ export class GenieAgent {
     const conversation = this.getConversation(userId, conversationId);
     const user = this.getUser?.(userId);
     if (!conversation) throw new Error("CONVERSATION_NOT_FOUND");
+    const currentCart = this.getCart?.(userId);
+    if (currentCart)
+      conversation.lastCart = {
+        items: currentCart.items.map((item) => ({ dishId: item.dishId, name: item.name, quantity: item.quantity })),
+      };
     const userMessage: ConversationMessage = { role: "user", content: message, createdAt: new Date().toISOString() };
     conversation.messages.push(userMessage);
     const clarification = this.safeClarification(message, conversation);
@@ -574,11 +807,10 @@ export class GenieAgent {
     let plan: Plan;
     try {
       const planned = await this.provider.plan({ message, conversation });
-      plan = planned.plan;
-      const contextual = this.contextualResultSetResponse(message, conversation);
-      const contextualAction = this.contextualActionPlan(message, conversation);
-      if (contextualAction) plan = contextualAction;
-      else if (contextual) plan = { type: "respond", message: contextual };
+      const providerPlan = planned.plan;
+      plan = providerPlan;
+      plan = this.orchestrateTurn(message, conversation, user, plan);
+      emit({ type: "plan_evidence", providerPlan, finalPlan: plan, overridden: JSON.stringify(providerPlan) !== JSON.stringify(plan) });
       if (planned.usage) emit({ type: "usage", ...planned.usage });
     } catch (error) {
       const rateLimited = error instanceof Error && error.message === "LLM_RATE_LIMITED";
@@ -615,19 +847,7 @@ export class GenieAgent {
       try {
         const result = await this.callMcp(mcpUrl, token, tool, args);
         emit({ type: "tool_result", tool, result });
-        response = this.describe(tool, result, conversation);
-        const replacementDishId =
-          tool === "search_restaurants" && typeof args.replacementDishId === "string" ? args.replacementDishId : undefined;
-        const replacement = replacementDishId && (result as any).results?.[0]?.matchingDishes?.[0];
-        if (replacementDishId && replacement) {
-          const old = conversation.lastCart?.items.find((item) => item.dishId === replacementDishId);
-          const replaceArgs = { operation: "replace", dishId: replacementDishId, newDishId: replacement.id, quantity: old?.quantity ?? 1 };
-          emit({ type: "tool_started", tool: "add_to_cart", arguments: replaceArgs });
-          const replaced = await this.callMcp(mcpUrl, token, "add_to_cart", replaceArgs);
-          emit({ type: "tool_result", tool: "add_to_cart", result: replaced });
-          response =
-            `Replaced the item with the cheaper safe option ${replacement.name}. ` + this.describe("add_to_cart", replaced, conversation);
-        }
+        response = this.describe(tool, result, conversation, args);
       } catch (error) {
         const code = error instanceof Error && error.message === "MCP_TOOL_ERROR" ? "MCP_TOOL_ERROR" : "MCP_UNAVAILABLE";
         const message =
@@ -649,7 +869,8 @@ export class GenieAgent {
     const normalized = normalizeHinglish(message).replace(/[!?.,]+$/, "");
     if (
       (["something nice", "anything nice", "surprise me"].includes(normalized) || normalized.includes("surprise me")) &&
-      !conversation.lastSearch?.dishId
+      !conversation.lastSearch?.dishId &&
+      !/\b(?:under|below|within|budget|vegetarian|nonveg|non-veg|jain|dinner|lunch|breakfast|cuisine|\d{2,})\b/.test(normalized)
     )
       return "What would you like today—such as biryani, dosa, pizza, a dessert, or a cuisine? I can then find a safe option for your profile.";
     if (/\b(?:under|below|within|less than)\s*$/.test(normalized))
@@ -659,57 +880,162 @@ export class GenieAgent {
     return undefined;
   }
 
-  private contextualResultSetResponse(message: string, conversation: ConversationState) {
-    const lower = normalizeHinglish(message);
+  private resolveResults(message: string, conversation: ConversationState, constraints: AgentConstraints) {
     const results = conversation.lastSearch?.results ?? [];
-    if (!results.length) return undefined;
-    if ((/\b(show|list|give)\b/.test(lower) && /\b(all|every|options|alternatives)\b/.test(lower)) || /\bcompare\b/.test(lower)) {
-      const lines = results.map(
-        (item, index) => `${index + 1}. ${item.name} at \u20b9${item.price}${item.rating ? `, rating ${item.rating}` : ""}`,
-      );
-      return `Here are the matching options I found:\n${lines.join("\n")}\nYou can say first, second, cheapest, or add one.`;
-    }
-    if (/\b(cheapest|lowest price|most affordable)\b/.test(lower)) {
-      const cheapest = [...results].sort((a, b) => a.price - b.price)[0];
-      if (conversation.lastSearch) {
-        conversation.lastSearch.selectedDishId = cheapest.dishId;
-        conversation.lastSearch.selectedReason = "cheapest";
-      }
-      return `The most affordable safe option is ${cheapest.name} at \u20b9${cheapest.price}. Say "add the cheapest one" if you want it in your cart.`;
-    }
-    return undefined;
+    const lower = normalizeHinglish(message).toLowerCase();
+    const indexed = /\b(second|2nd)\b/.test(lower)
+      ? results[1]
+      : /\b(third|3rd)\b/.test(lower)
+        ? results[2]
+        : /\b(first|1st|pehla)\b/.test(lower)
+          ? results[0]
+          : undefined;
+    if (indexed && !constraints.query && constraints.exactPrice === undefined && constraints.exactRating === undefined) return [indexed];
+    const matches = results.filter((item) => resultMatches(item, constraints));
+    if (matches.length) return sortResults(matches, constraints);
+    if (indexed && resultMatches(indexed, constraints)) return [indexed];
+    return [];
   }
 
-  private contextualActionPlan(message: string, conversation: ConversationState): Plan | undefined {
-    const text = normalizeHinglish(message);
-    const lower = text.toLowerCase();
+  private renderComparison(results: ConversationResult[], count?: number, other = false) {
+    const grouped = new Map<string, ConversationResult>();
+    for (const item of results) if (!grouped.has(item.restaurantId)) grouped.set(item.restaurantId, item);
+    const options = [...grouped.values()].slice(other ? 1 : 0, (other ? 1 : 0) + (count ?? grouped.size));
+    if (!options.length) return "I do not have enough matching options to compare. What dish or cuisine should I search for?";
+    const lines = options.map(
+      (item, index) =>
+        `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"}, ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
+    );
+    return `Here are ${other ? "the other " : "the "}${options.length} matching option${options.length === 1 ? "" : "s"}:\n${lines.join("\n")}\nYou can say first, second, cheapest, or add one.`;
+  }
+
+  private orchestrateTurn(message: string, conversation: ConversationState, user: User | undefined, providerPlan: Plan): Plan {
+    if (!user) return providerPlan;
+    const constraints = parseCustomerConstraints(message, user, conversation.activeConstraints);
+    conversation.activeConstraints = constraints;
+    const lower = normalizeHinglish(message).toLowerCase();
     const results = conversation.lastSearch?.results ?? [];
-    const selected = conversation.lastSearch?.selectedDishId ?? conversation.lastSearch?.dishId;
-    const indexed = /\b(second|2nd)\b/.test(lower)
-      ? results[1]?.dishId
-      : /\b(first|1st|pehla)\b/.test(lower)
-        ? results[0]?.dishId
-        : undefined;
-    const cheapest = /\b(cheapest|lowest price|most affordable)\b/.test(lower)
-      ? [...results].sort((left, right) => left.price - right.price)[0]?.dishId
-      : undefined;
-    const referenced = indexed ?? cheapest ?? selected ?? conversation.lastCart?.items[0]?.dishId;
+    const selected = conversation.lastSearch?.selectedDishId;
+
+    if (isNegatedMutation(message)) return { type: "view_cart" };
+
     if (/\b(clear|empty)\s+(my\s+)?cart\b/.test(lower)) return { type: "add", arguments: { operation: "clear" } };
-    if (/\b(add|put|take)\b/.test(lower) && referenced)
-      return { type: "add", arguments: { operation: "add", dishId: referenced, quantity: quantityFrom(lower) } };
-    if (/(?:make\s+it|set\s+(?:the\s+)?quantity|reduce\s+it)/.test(lower) && referenced)
-      return { type: "add", arguments: { operation: "set_quantity", dishId: referenced, quantity: quantityFrom(lower) } };
-    if (/\b(remove|delete|take off)\b/.test(lower) && (conversation.lastCart?.items.length || indexed))
-      return {
-        type: "add",
-        arguments: {
-          operation: "remove",
-          ...(indexed ? { dishId: indexed } : {}),
-          ...(!indexed && referenced ? { dishId: referenced } : {}),
-          ...(/\b(one|1)\b/.test(lower) ? { quantity: 1 } : {}),
-        },
+    if (/\b(?:preview|show total|checkout|ready to order)\b/.test(lower)) return { type: "preview" };
+    if (
+      (/\b(?:yes|yeah|yep|confirm|place it|go ahead|do it)\b/.test(lower) || /^(okay|ok)\b/.test(lower)) &&
+      conversation.pendingConfirmationId
+    )
+      return providerPlan.type === "place"
+        ? providerPlan
+        : {
+            type: "place",
+            arguments: { stage: conversation.pendingRequiresHighValueApproval && !conversation.approvalNonce ? "approve" : "commit" },
+          };
+    if (/\b(?:track|where is|status|where's)\b/.test(lower))
+      return providerPlan.type === "track" ? providerPlan : { type: "track", arguments: {} };
+    if (/\b(?:cancel)\b/.test(lower) && conversation.lastOrderId) return { type: "cancel", arguments: {} };
+
+    if (isComparisonRequest(message) && results.length) {
+      if ((/\b(?:show|list|give)\b/.test(lower) || /\b(?:other|remaining)\b/.test(lower)) && !constraints.ranking) {
+        return { type: "respond", message: this.renderComparison(results, constraints.resultCount, /\b(?:other|remaining)\b/.test(lower)) };
+      }
+      if (constraints.ranking) {
+        const candidates = results.filter((item) => resultMatches(item, constraints));
+        const ranked = sortResults(candidates, constraints);
+        const choice = ranked[0];
+        if (!choice)
+          return {
+            type: "clarify",
+            message: "I could not find an option in the previous results that matches that budget and preference.",
+          };
+        conversation.lastSearch!.selectedDishId = choice.dishId;
+        conversation.lastSearch!.selectedReason = constraints.ranking;
+        return {
+          type: "respond",
+          message:
+            constraints.ranking === "highest_rated"
+              ? `The highest-rated matching option is ${choice.name} at ${choice.restaurantName ?? "the restaurant"}, ₹${choice.price}, rating ${choice.rating ?? "unavailable"}. Say “add it” if you want it in your cart.`
+              : `The most affordable matching option is ${choice.name} at ${choice.restaurantName ?? "the restaurant"}, ₹${choice.price}, rating ${choice.rating ?? "unavailable"}. Say “add it” if you want it in your cart.`,
+        };
+      }
+    }
+
+    const wantsReplace = /\b(?:replace|instead of|swap)\b/.test(lower);
+    const wantsRemove = /\b(?:remove|delete|take off)\b/.test(lower);
+    const wantsQuantity = /\b(?:make it|set (?:the )?quantity|reduce|increase)\b/.test(lower);
+    const wantsAdd = /\b(?:add|put|take)\b/.test(lower) && !wantsReplace;
+    if (wantsReplace || wantsRemove || wantsQuantity || wantsAdd) {
+      const candidates = this.resolveResults(message, conversation, constraints);
+      const cartItems = conversation.lastCart?.items ?? [];
+      const namedCart = cartItems.find((item) => lower.includes(item.name.toLowerCase()));
+      const oldDishId = namedCart?.dishId ?? cartItems[0]?.dishId;
+      if (wantsReplace) {
+        const replacement = candidates[0];
+        if (!replacement)
+          return {
+            type: "clarify",
+            message:
+              "I could not identify a safe replacement matching those dish, price and rating constraints. Your cart was not changed.",
+          };
+        if (!oldDishId) return { type: "clarify", message: "Your cart is empty, so there is nothing to replace." };
+        const old = cartItems.find((item) => item.dishId === oldDishId);
+        return {
+          type: "add",
+          arguments: { operation: "replace", dishId: oldDishId, newDishId: replacement.dishId, quantity: old?.quantity ?? 1 },
+        };
+      }
+      if (wantsRemove) {
+        const target =
+          namedCart ?? (cartItems.length === 1 ? results.find((item) => item.dishId === cartItems[0].dishId) : undefined) ?? candidates[0];
+        if (!target) return { type: "clarify", message: "Which dish should I remove? Name it or say first or second." };
+        return {
+          type: "add",
+          arguments: { operation: "remove", dishId: target.dishId, ...(/\b(?:one|1)\b/.test(lower) ? { quantity: 1 } : {}) },
+        };
+      }
+      if (wantsQuantity) {
+        const target =
+          namedCart ??
+          (cartItems.length === 1 ? results.find((item) => item.dishId === cartItems[0].dishId) : undefined) ??
+          candidates[0] ??
+          (selected ? results.find((item) => item.dishId === selected) : undefined) ??
+          results[0];
+        const quantity = quantityFrom(lower);
+        if (!target) return { type: "clarify", message: "Which dish should I change the quantity of?" };
+        return { type: "add", arguments: { operation: "set_quantity", dishId: target.dishId, quantity } };
+      }
+      const target = candidates[0] ?? (selected ? results.find((item) => item.dishId === selected) : undefined);
+      if (!target) return { type: "clarify", message: "Which safe dish should I add? Please choose a result or ask me to search first." };
+      return { type: "add", arguments: { operation: "add", dishId: target.dishId, quantity: constraints.quantity ?? quantityFrom(lower) } };
+    }
+
+    if (isSearchRequest(message)) {
+      const explicit = explicitSearchArguments(message);
+      const providerQuery =
+        providerPlan.type === "search" && typeof providerPlan.arguments.query === "string" ? providerPlan.arguments.query : undefined;
+      const providerTerms = providerQuery?.trim().split(/\s+/).filter(Boolean) ?? [];
+      const parsedTerms = constraints.query?.split(/\s+/).filter(Boolean) ?? [];
+      const query = constraints.query?.includes("|")
+        ? constraints.query
+        : providerQuery && providerTerms.length <= 4 && (!parsedTerms.length || providerTerms.length < parsedTerms.length)
+          ? providerQuery
+          : constraints.query;
+      if (query) constraints.query = query;
+      const args: Record<string, unknown> = {
+        city: constraints.city ?? user.city,
+        ...(query ? { query } : {}),
+        diet: constraints.diet ?? user.diet,
+        ...(constraints.maxPrice !== undefined ? { maxPrice: constraints.maxPrice } : {}),
+        ...(constraints.minRating !== undefined && constraints.exactRating === undefined ? { minRating: constraints.minRating } : {}),
+        ...(constraints.excludeAllergens?.length
+          ? { excludeAllergens: constraints.excludeAllergens }
+          : explicit.excludeAllergens.length
+            ? { excludeAllergens: explicit.excludeAllergens }
+            : {}),
       };
-    return undefined;
+      return { type: "search", arguments: args };
+    }
+    return providerPlan;
   }
 
   private authorizeArguments(tool: ToolName, input: Record<string, unknown>, conversation: ConversationState, user?: User) {
@@ -731,18 +1057,8 @@ export class GenieAgent {
       }
       normalized.city = explicit.city ?? user?.city ?? conversation.lastSearch?.city ?? normalized.city ?? "Bengaluru";
       if (!normalized.diet && user?.diet) normalized.diet = user.diet;
-      if (explicit.query && !/\b(cheaper|less expensive|lower price)\b/i.test(conversation.messages.at(-1)?.content ?? ""))
-        normalized.query = explicit.query;
-      else delete normalized.query;
       if (explicit.diet) normalized.diet = explicit.diet;
       if (explicit.maxPrice) normalized.maxPrice = explicit.maxPrice;
-      if (
-        /\b(cheaper|less expensive|lower price)\b/i.test(conversation.messages.at(-1)?.content ?? "") &&
-        conversation.lastCart?.items.length
-      ) {
-        normalized.maxPrice = Math.max(1, (conversation.lastSearch?.maxPrice ?? 1) - 1);
-        normalized.replacementDishId = conversation.lastCart.items[0].dishId;
-      }
       if (explicit.excludeAllergens.length) normalized.excludeAllergens = explicit.excludeAllergens;
       if (Array.isArray(normalized.excludeAllergens)) {
         normalized.excludeAllergens = normalized.excludeAllergens.filter(
@@ -754,24 +1070,6 @@ export class GenieAgent {
     if (tool === "add_to_cart") {
       const normalized = { ...input };
       if (normalized.operation === undefined) normalized.operation = "add";
-      const latest = conversation.messages.at(-1)?.content.toLowerCase() ?? "";
-      const referenced = /\b(second|2nd)\b/.test(latest)
-        ? conversation.lastSearch?.results?.[1]
-        : /\b(first|1st)\b/.test(latest)
-          ? conversation.lastSearch?.results?.[0]
-          : /\b(cheapest|lowest price)\b/.test(latest)
-            ? [...(conversation.lastSearch?.results ?? [])].sort((a, b) => a.price - b.price)[0]
-            : undefined;
-      if (!normalized.dishId && referenced?.dishId) normalized.dishId = referenced.dishId;
-      if (!normalized.dishId && conversation.lastSearch?.selectedDishId) normalized.dishId = conversation.lastSearch.selectedDishId;
-      if (normalized.operation === "add" && !normalized.dishId && conversation.lastSearch?.dishId)
-        normalized.dishId = conversation.lastSearch.dishId;
-      if (
-        (normalized.operation === "remove" || normalized.operation === "set_quantity") &&
-        !normalized.dishId &&
-        conversation.lastCart?.items.length === 1
-      )
-        normalized.dishId = conversation.lastCart.items[0].dishId;
       return normalized;
     }
     if (tool === "place_order")
@@ -798,30 +1096,62 @@ export class GenieAgent {
     }
   }
 
-  private describe(tool: ToolName, value: any, conversation: ConversationState) {
+  private describe(tool: ToolName, value: any, conversation: ConversationState, args: Record<string, unknown> = {}) {
     if (tool === "search_restaurants") {
-      const results = value.results ?? [];
-      const first = results[0]?.matchingDishes?.[0];
-      if (!results.length) {
+      const rawResults = value.results ?? [];
+      const constraints = conversation.activeConstraints ?? {};
+      const filteredResults = rawResults
+        .map((entry: any) => ({
+          ...entry,
+          matchingDishes: (entry.matchingDishes ?? []).filter((dish: any) =>
+            resultMatches(
+              {
+                dishId: dish.id,
+                restaurantId: entry.restaurant?.id,
+                restaurantName: entry.restaurant?.name,
+                restaurantCuisine: entry.restaurant?.cuisine,
+                name: dish.name,
+                price: dish.price,
+                rating: dish.rating,
+                etaMinutes: entry.estimatedEtaMinutes,
+                vegType: dish.veg_type,
+                allergens: dish.allergens,
+              },
+              constraints,
+            ),
+          ),
+        }))
+        .filter((entry: any) => entry.matchingDishes.length);
+      const results = filteredResults.length ? filteredResults : rawResults;
+      const exactMismatch = (constraints.exactPrice !== undefined || constraints.exactRating !== undefined) && !filteredResults.length;
+      const first = exactMismatch ? undefined : results[0]?.matchingDishes?.[0];
+      if (!results.length || exactMismatch) {
         conversation.lastSearch = undefined;
-        return "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget.";
+        return exactMismatch
+          ? "I could not find an exact safe match for those dish, price and rating constraints. I did not change your cart."
+          : "I could not find a safe matching dish or restaurant for that request. I will not recommend an unrelated item. Try another dish, cuisine, city, or budget.";
       }
       conversation.lastSearch = {
+        resultSetId: randomUUID(),
         city: results[0]?.restaurant?.city ?? conversation.lastSearch?.city ?? "Bengaluru",
-        query: extractSearchQuery(conversation.messages.at(-1)?.content ?? ""),
+        query: constraints.query ?? extractSearchQuery(conversation.messages.at(-1)?.content ?? ""),
         dishId: first?.id,
         restaurantId: results[0]?.restaurant?.id,
-        maxPrice: first?.price,
+        maxPrice: constraints.maxPrice,
         selectedDishId: undefined,
         selectedReason: undefined,
         results: results.flatMap((entry: any) =>
           (entry.matchingDishes ?? []).map((dish: any) => ({
             dishId: dish.id,
             restaurantId: entry.restaurant?.id,
+            restaurantName: entry.restaurant?.name,
+            restaurantCuisine: entry.restaurant?.cuisine,
             name: dish.name,
             price: dish.price,
             rating: dish.rating,
             etaMinutes: entry.estimatedEtaMinutes,
+            vegType: dish.veg_type,
+            allergens: dish.allergens,
           })),
         ),
       };
@@ -833,7 +1163,11 @@ export class GenieAgent {
       conversation.lastCart = {
         items: (value.cart?.items ?? []).map((item: any) => ({ dishId: item.dishId, name: item.name, quantity: item.quantity })),
       };
-      return `Cart updated. Your total is \u20b9${value.cart?.total ?? 0}.`;
+      if (args.operation === "clear") return "Cart cleared. Your total is ₹0.";
+      const targetId = typeof args.newDishId === "string" ? args.newDishId : typeof args.dishId === "string" ? args.dishId : undefined;
+      const target = (value.cart?.items ?? []).find((item: any) => item.dishId === targetId) ?? (value.cart?.items ?? []).at(-1);
+      const itemText = target ? `${target.quantity} × ${target.name}` : "the requested item";
+      return `Cart updated with ${itemText}. Your authoritative total is ₹${value.cart?.total ?? 0}.`;
     }
     if (false)
       return `Added the item to your cart. Your authoritative cart total is ₹${value.cart?.total ?? "unavailable"}. Say ‘preview my order’ when ready.`;

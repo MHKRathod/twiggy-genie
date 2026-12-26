@@ -175,3 +175,14 @@ The evaluator is separated into deterministic and real-provider modes. `scripts/
 - Production startup requires MongoDB persistence and Gemini; explicit memory or mock configuration fails closed when `NODE_ENV=production`.
 - The server binds to the platform `PORT` on `0.0.0.0`, serves `apps/web/dist`, and excludes `/api`, `/health` and `/mcp` from SPA fallback. A per-user chat rate limit protects the free Gemini quota.
 - Render Free uses shared outbound IP ranges and ephemeral filesystems. MongoDB Atlas remains the persistent store; owner approval is required before allowlisting Render CIDRs.
+
+## Phase 12B orchestration addendum
+
+- `GenieAgent` now derives typed `AgentConstraints` per turn and stores `ConversationResult` provenance under a stable result-set ID in `ConversationState`.
+- `orchestrateTurn` resolves references and plans search, comparison, ranking, add, quantity, remove, clear, and atomic replace operations. It is the only contextual planning path; the retired contextual fallback methods are removed.
+- Search output is filtered locally for exact dish constraints while the MCP search remains authoritative for profile safety, availability, and server-side data. Exact dish rating is not incorrectly delegated to the restaurant-level `minRating` filter.
+- The agent refreshes its cart snapshot from the server store before planning. MCP still recomputes prices and validates every mutation.
+- Gemini context excludes the already-persisted current user message before appending the current planning message, preventing duplicate user turns.
+## Phase 12C real-provider finding
+
+The local real-Gemini trace showed that `orchestrateTurn` can still replace a useful provider query with residual output from `customerQuery`. This preserves backend safety but harms relevance and causes false no-match responses on unseen language. The next architecture change should introduce a structured provider-intent contract and validation/confidence boundary; additional regex vocabulary is explicitly not accepted as the next repair.
