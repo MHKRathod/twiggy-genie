@@ -183,3 +183,9 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 
 - Do not deploy while real open-ended recommendation and comparison requests still produce incorrect structured intents.
 - Keep the verified transaction/safety correction and report the semantic failures rather than adding phrase-specific routing.
+# 2026-12-26 â€” exact customer conversation findings
+
+- Preserve prior result sets for compare/select actions instead of accepting arbitrary provider query text.
+- Add structured `comparisonMode: cheaper`; the executor requires a strictly lower catalogue price than the selected/cart dish.
+- Cart and preview responses render authoritative item lines, quantities and prices.
+

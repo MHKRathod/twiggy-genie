@@ -192,3 +192,8 @@ The local real-Gemini trace showed that `orchestrateTurn` can still replace a us
 ## Phase 12E safety correction
 
 Negation enforcement is performed from the raw customer message before execution-plan dispatch. `normalizeHinglish` remains a planning aid and cannot rewrite safety-critical negation terms. A provider mutation proposal is converted to a non-mutating cart view when the raw message explicitly negates the mutation.
+# 2026-12-26 acceptance refinement
+
+- Gemini remains the semantic interpreter. The executor now preserves authoritative prior result sets for compare/select and validates a structured strictly-cheaper mode.
+- Cart and preview narration is derived from MCP-authoritative items; execution and checkout safety remain backend-enforced.
+

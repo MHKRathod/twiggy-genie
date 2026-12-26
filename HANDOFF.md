@@ -300,3 +300,10 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Real transaction journey passed search D0091, cart quantity changes, negated read-only request, preview, explicit placement, tracking and cancellation.
 - Real semantic failures remain for open-ended recommendation, cheaper alternative and four-option display. Full suite 53/53, typecheck/lint/format/build passed.
 - Deployment remains blocked; see `FINAL_PRODUCT_ACCEPTANCE.md`.
+# Exact 14-turn acceptance handoff â€” 2026-12-26
+
+- Runtime: workspace source on port 3000, MongoDB persistence, real Gemini `gemini-3.5-flash-lite`; frontend 5173 proxies to 3000.
+- Exact replay: 14 turns executed; authoritative D0695/Urban Express 28/₹272/rating 4.8 path verified through cart, preview, order and tracking.
+- Gates: 53 tests passed; typecheck, lint and production build passed. No deploy, billing change or competition submission.
+- Release remains blocked; see [FINAL_PRODUCT_ACCEPTANCE.md](./FINAL_PRODUCT_ACCEPTANCE.md).
+

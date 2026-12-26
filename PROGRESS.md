@@ -317,3 +317,10 @@ a
 - Replaced stale port-3000 backend with current MongoDB/real-Gemini workspace runtime.
 - Verified a continuous real transactional journey and corrected raw negation safety.
 - Remaining release blocker is semantic relevance/comparison behavior; no deployment.
+# Exact customer acceptance â€” 2026-12-26
+
+- Replayed the required 14-turn Hyderabad/nonveg conversation with real Gemini and MongoDB on the restarted current workspace backend.
+- Verified D0695 selection, cart quantities 1â†’2â†’1, read-only cart, detailed preview, explicit placement and tracking from authoritative state.
+- Remaining limitations: open-ended recommendation relevance, four-result availability wording, refusal acknowledgement, and final real replay after the latest comparison-query preservation refinement.
+- Release status: blocked; no deployment or submission.
+

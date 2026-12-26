@@ -177,3 +177,8 @@ Gemini supplies an intent object rather than residual query text. `executeIntent
 ## Phase 12E release lesson
 
 The real acceptance run found a safety issue that deterministic provider fixtures did not expose: normalization changed “do not” before negation enforcement. Safety-critical language must be checked against raw text, and a single unauthorized mutation blocks release even when the full deterministic suite passes.
+# 2026-12-26 walkthrough note
+
+- `GenieAgent.executeIntent` validates structured Gemini intents, resolves prior catalogue results, enforces strictly-cheaper comparisons, and uses MCP state for cart/preview narration.
+- The exact customer acceptance report documents the remaining semantic limitations and why deployment is blocked.
+

@@ -187,3 +187,7 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | Negated mutation safety | Failed real acceptance; corrected locally | Real turn attempted `add_to_cart` for D0091 after “Do not add anything”; adversarial deterministic regression now passes |
 | 15–20 real-turn acceptance | Blocked | Run stopped at first critical safety failure |
 | Deployment | Not performed | Release gate failed |
+# 2026-12-26 verification note
+
+- Exact 14-turn customer conversation: executed locally with real Gemini/MongoDB; transaction and safety rows verified, recommendation-quality rows remain partial. See [FINAL_PRODUCT_ACCEPTANCE.md](./FINAL_PRODUCT_ACCEPTANCE.md).
+

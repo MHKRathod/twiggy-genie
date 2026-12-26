@@ -214,3 +214,9 @@ All entries are chronological and describe verified workspace changes. No creden
 - Restarted and verified the current local MongoDB/real-Gemini runtime.
 - Verified cart, quantity, negation, checkout, tracking and cancellation journey.
 - Added final acceptance report; deployment remains blocked by unresolved semantic relevance failures.
+# 2026-12-26 â€” Exact customer acceptance
+
+- Replayed the mandatory 14-turn real-Gemini customer conversation against the restarted MongoDB-backed local runtime.
+- Added authoritative cart/preview item summaries, structured cheaper comparison validation, and prior-result query preservation.
+- Release remains blocked; no deployment performed.
+
