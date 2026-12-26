@@ -212,4 +212,48 @@ describe("Phase 12 core orchestration", () => {
     const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
     expect(cart.body.cart.items).toEqual([]);
   });
+
+  it("does not exceed an active budget when quantity is increased", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        return call === 1
+          ? { intent: { action: "search", query: "chicken biryani", constraints: { maxPrice: 300 } } }
+          : call === 2
+            ? { intent: { action: "select", reference: { type: "highest_rated" }, constraints: { maxPrice: 300 }, ranking: "highest_rated" } }
+            : { intent: { action: "update_quantity", reference: { type: "selected" }, quantity: 2 } };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const search = await chat(app, token, "find chicken biryani under 300");
+    const selected = await chat(app, token, "pick the best one", search.conversationId);
+    const added = await chat(app, token, "add it", selected.conversationId);
+    const changed = await chat(app, token, "make it two", added.conversationId);
+    expect(changed.tools).toEqual([]);
+    expect(changed.assistant).toContain("above your current ₹300 budget");
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(cart.body.cart.items).toHaveLength(0);
+  });
+
+  it("acknowledges checkout refusal and invalidates the pending confirmation", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        return call === 1 ? { intent: { action: "preview" } } : { intent: { action: "confirm" } };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    await request(app).post("/api/cart/items").set("authorization", `Bearer ${token}`).send({ dishId: "D0695", quantity: 1 }).expect(201);
+    const preview = await chat(app, token, "show the final order summary");
+    const refusal = await chat(app, token, "No, I'm not ready to order yet.", preview.conversationId);
+    expect(refusal.tools).toEqual([]);
+    expect(refusal.assistant).toContain("will not place the order");
+    const later = await chat(app, token, "Okay, place the order now.", refusal.conversationId);
+    expect(later.tools).toEqual([]);
+    expect(later.assistant).toContain("preview the current cart");
+    const orders = await request(app).get("/api/orders").set("authorization", `Bearer ${token}`);
+    expect(orders.body.orders).toEqual([]);
+  });
 });

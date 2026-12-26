@@ -368,6 +368,10 @@ function isNegatedMutation(text: string) {
   return /\b(?:don't|dont|do\s+not|never)\s+(?:add|put|take|remove|delete|clear|empty|replace|change|set|place|order)\b/i.test(text);
 }
 
+function isConfirmationRefusal(text: string) {
+  return /\b(?:no|not)\b[\s,]*(?:i'm|im|i am)?\s*(?:not\s+ready|ready\s+to\s+(?:order|buy|checkout)|going\s+to\s+(?:order|buy|checkout))/i.test(text);
+}
+
 function isSearchRequest(text: string) {
   const lower = normalizeHinglish(text).toLowerCase();
   return (
@@ -1079,6 +1083,13 @@ export class GenieAgent {
         emit({ type: "tool_result", tool, result });
         response = this.describe(tool, result, conversation, args);
       } catch (error) {
+        if (tool === "track_order" && error instanceof Error && error.name === "ORDER_NOT_FOUND") {
+          response = "No order has been placed for this account yet. Your cart and account state are unchanged.";
+          conversation.messages.push({ role: "assistant", content: response, createdAt: new Date().toISOString() });
+          conversation.updatedAt = new Date().toISOString();
+          emit({ type: "assistant_message", content: response });
+          return { conversationId: conversation.id };
+        }
         const code = error instanceof Error && error.message === "MCP_TOOL_ERROR" ? "MCP_TOOL_ERROR" : "MCP_UNAVAILABLE";
         const message =
           error instanceof Error && error.name !== "MCP_TOOL_ERROR"
@@ -1122,12 +1133,19 @@ export class GenieAgent {
       (item, index) =>
         `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"}, ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
     );
-    return `Here are ${other ? "the other " : "the "}${options.length} matching option${options.length === 1 ? "" : "s"}:\n${lines.join("\n")}\nYou can say first, second, cheapest, or add one.`;
+    const countNote = count !== undefined && options.length < count ? ` I found only ${options.length} matching options, not ${count}.` : "";
+    return `Here are ${other ? "the other " : "the "}${options.length} matching option${options.length === 1 ? "" : "s"}:${countNote}\n${lines.join("\n")}\nYou can say first, second, cheapest, or add one.`;
   }
 
   private executeIntent(intent: SemanticIntent, conversation: ConversationState, user: User | undefined, message: string): ExecutionPlan {
     if (!user || !intent || typeof intent.action !== "string")
       return { type: "clarify", message: "I need more detail before I can safely continue." };
+    if (isConfirmationRefusal(message) && conversation.pendingConfirmationId) {
+      conversation.pendingConfirmationId = undefined;
+      conversation.pendingRequiresHighValueApproval = undefined;
+      conversation.approvalNonce = undefined;
+      return { type: "respond", message: "Understood. I will not place the order. Your cart remains unchanged; I can prepare a fresh preview whenever you are ready." };
+    }
     if (isNegatedMutation(message) && ["add", "remove", "replace", "update_quantity", "clear", "confirm", "cancel"].includes(intent.action))
       return { type: "view_cart" };
     const supportedActions = new Set<SemanticIntent["action"]>([
@@ -1260,7 +1278,11 @@ export class GenieAgent {
       if (intent.action === "compare")
         return {
           type: "respond",
-            message: this.renderComparison(sortResults(candidates, constraints), constraints.resultCount, intent.comparisonMode === "other" || intent.comparisonMode === "cheaper"),
+            message: this.renderComparison(
+              sortResults(candidates, constraints),
+              constraints.resultCount,
+              intent.comparisonMode === "other" && !comparisonTarget,
+            ),
         };
       const resolvedChoice = resolve(intent.reference) ?? sortResults(candidates, constraints)[0];
       const selectedResult =
@@ -1286,15 +1308,25 @@ export class GenieAgent {
     }
     const target = resolve(intent.reference) ?? (intent.action !== "add" && conversation.lastCart?.items.length === 1 ? conversation.lastCart.items[0] : undefined);
     if (!target || !("dishId" in target)) return { type: "clarify", message: "Which safe dish or cart item should I use?" };
+    const requestedQuantity = intent.quantity ?? 1;
+    const targetPrice = "price" in target ? target.price : results.find((item) => item.dishId === target.dishId)?.price;
+    if ((intent.action === "add" || intent.action === "update_quantity") && constraints.maxPrice !== undefined && targetPrice !== undefined) {
+      const projectedTotal = targetPrice * requestedQuantity;
+      if (projectedTotal > constraints.maxPrice)
+        return {
+          type: "clarify",
+          message: `Two or more would total ₹${projectedTotal}, above your current ₹${constraints.maxPrice} budget. I kept the cart unchanged; should I keep quantity one or update the budget?`,
+        };
+    }
     if (intent.action === "add")
-      return { type: "add", arguments: { operation: "add", dishId: target.dishId, quantity: intent.quantity ?? 1 } };
+      return { type: "add", arguments: { operation: "add", dishId: target.dishId, quantity: requestedQuantity } };
     if (intent.action === "remove")
       return {
         type: "add",
         arguments: { operation: "remove", dishId: target.dishId, ...(intent.quantity ? { quantity: intent.quantity } : {}) },
       };
     if (intent.action === "update_quantity")
-      return { type: "add", arguments: { operation: "set_quantity", dishId: target.dishId, quantity: intent.quantity ?? 1 } };
+      return { type: "add", arguments: { operation: "set_quantity", dishId: target.dishId, quantity: requestedQuantity } };
     if (intent.action === "replace") {
       const replacement = resolve(intent.replacementReference);
       if (!replacement || !("dishId" in replacement))
@@ -1531,6 +1563,12 @@ export class GenieAgent {
         }))
         .filter((entry: any) => entry.matchingDishes.length);
       const results = filteredResults.length ? filteredResults : rawResults;
+      if (!constraints.query)
+        results.sort((left: any, right: any) => {
+          const leftDish = left.matchingDishes?.[0];
+          const rightDish = right.matchingDishes?.[0];
+          return (rightDish?.rating ?? 0) - (leftDish?.rating ?? 0) || (leftDish?.price ?? Infinity) - (rightDish?.price ?? Infinity);
+        });
       const exactMismatch = (constraints.exactPrice !== undefined || constraints.exactRating !== undefined) && !filteredResults.length;
       const first = exactMismatch ? undefined : results[0]?.matchingDishes?.[0];
       if (!results.length || exactMismatch) {
@@ -1565,7 +1603,22 @@ export class GenieAgent {
       };
       const restaurant = results[0]?.restaurant;
       const allergensText = first?.allergens?.length ? `; contains ${first.allergens.join(", ")}` : "; no listed allergens";
-      return `I found ${results.length} safe restaurant option${results.length === 1 ? "" : "s"}. Top match: ${first?.name ?? "available on the menu"} at ${restaurant?.name ?? "the restaurant"} (${restaurant?.cuisine ?? "menu item"}), ₹${first?.price ?? "unavailable"}, rating ${first?.rating ?? "unavailable"}${allergensText}. Say ‘add the first one’ to add it to your cart.`;
+      const recommendationItems = results
+        .flatMap((entry: any) =>
+          (entry.matchingDishes ?? []).map((dish: any) => ({
+            name: dish.name,
+            restaurantName: entry.restaurant?.name,
+            cuisine: entry.restaurant?.cuisine,
+            price: dish.price,
+            rating: dish.rating,
+          })),
+        )
+        .sort((left: any, right: any) => (right.rating ?? 0) - (left.rating ?? 0) || left.price - right.price)
+        .slice(0, 4);
+      const recommendationLines = recommendationItems.map(
+        (item: any, index: number) => `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"} (${item.cuisine ?? "menu item"}), ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
+      );
+      return `I found ${results.length} safe restaurant option${results.length === 1 ? "" : "s"}. These varied, higher-rated menu matches are within your budget and profile; the catalogue does not provide nutrition or portion claims.\n${recommendationLines.join("\n")}\nThe first option is ${first?.name ?? "available on the menu"}${allergensText}. Say ‘add the first one’ to add it to your cart.`;
     }
     if (tool === "add_to_cart") {
       conversation.lastCart = {

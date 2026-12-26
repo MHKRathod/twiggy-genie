@@ -84,3 +84,24 @@ The following table records the exact required conversation against local MongoD
 | 12 | No, I'm not ready to order yet. | Refusal respected; no order | No order, weak clarification | No order; response was clarification rather than a clear refusal acknowledgement | PARTIAL | Gemini produced clarify instead of a refusal-specific information response | [genie.ts](./apps/server/src/genie.ts) | No place_order; cart remained unchanged |
 | 13 | Okay, place the order now. | Place only if valid current confirmation | Passed in baseline | Placed with explicit confirmation and current confirmation ID | PASS | None observed | [genie.ts](./apps/server/src/genie.ts) | Order PLACED for D0695 ×1 at ₹272; cart emptied/version advanced |
 | 14 | Where is my order now? | Track actual order or truthfully report none | Passed in baseline | Tracked actual placed order with ETA | PASS | None observed | [genie.ts](./apps/server/src/genie.ts) | track_order used owned order ID; status PLACED and item D0695 |
+# Final targeted correction — five customer issues
+
+Final real-Gemini replay completed locally on the same 14-turn conversation after the targeted fixes. Full verbatim evidence is in [CUSTOMER_TRANSCRIPT_BEFORE.md](./CUSTOMER_TRANSCRIPT_BEFORE.md), [CUSTOMER_TRANSCRIPT_AFTER.md](./CUSTOMER_TRANSCRIPT_AFTER.md), and [CUSTOMER_STATE_EVIDENCE.json](./CUSTOMER_STATE_EVIDENCE.json).
+
+| Issue | Before | After | Verdict |
+|---|---|---|---|
+| Open-ended recommendation | One Paneer Biryani top match | Four factual varied catalogue recommendations with price/rating and no invented nutrition claims | PASS |
+| Requested four options | Three shown without explaining the shortfall | Three actual options shown with “only 3 matching options, not 4” | PASS |
+| ₹300 quantity budget | Quantity 2 silently produced ₹544 | Mutation rejected before MCP; cart stayed quantity 1/version 1 | PASS |
+| Cheaper alternative | Generic clarification/no alternative | D0091 Royal Corner 4, ₹228, rating 4.6 returned; cart unchanged | PASS |
+| Refusal acknowledgement | Total-only response | Natural refusal acknowledgement; confirmation invalidated; later placement blocked pending fresh preview | PASS |
+
+## Final verification
+
+- Real provider: Gemini `gemini-3.5-flash-lite`; no mock fallback; local MongoDB persistence.
+- Exact same conversation ID was used throughout the final 14-turn replay.
+- Full suite: **55/55 tests passed across 12 files**.
+- Typecheck: passed. Lint: passed. Production build: passed.
+- Latest implementation includes the active budget quantity guard, recommendation ordering, result-count disclosure, strict cheaper comparison, and refusal/track response handling.
+- Render deployment was not performed in this milestone because the repository policy requires explicit project-owner deployment approval and the final public smoke gate was not run from the committed build.
+
