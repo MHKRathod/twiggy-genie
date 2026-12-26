@@ -331,3 +331,9 @@ a
 - New transcript and JSON evidence artifacts are committed in `aaca746`.
 - Deployment remains pending because no Git remote is configured in this checkout.
 
+# Final minor correction and publication status — 2026-12-26
+
+- Distinct-dish comparison and fresh-preview-after-refusal corrections are implemented and covered by tests.
+- Representative images are deterministic ID-stable SVG data URIs: 120 restaurants and 3,000 dishes, with no computed duplicates.
+- Public GitHub `main` is `4a0564b36a4f3709bd23892d35e6b18e4279aee6`; Render auto-deploy/public revision verification remains pending.
+

@@ -317,3 +317,12 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Deployment: not performed; this checkout has no configured Git remote, so Render cannot receive this commit through the existing GitHub path. No public smoke claim is made.
 - Next task: configure/approve the repository deployment remote, then deploy this exact commit and run public smoke testing.
 
+# Final minor correction and publication status — 2026-12-26
+
+- Corrected comparison consistency by preserving distinct dish IDs across display/storage; corrected post-refusal placement to create a fresh itemized preview.
+- Added deterministic representative image generation in the frontend: 120 unique restaurant assignments and 3,000 unique dish assignments, zero computed duplicate assignments, no third-party photos.
+- Local gates: 56/56 tests, typecheck, lint and build passed.
+- Published clean dataset-safe public `main` commit `4a0564b36a4f3709bd23892d35e6b18e4279aee6`.
+- Public health/frontend remain available, but Render still serves the prior asset hash `index-RSkm4Wta.js`; the Render dashboard requires interactive authentication in this session, so deployment of the new commit is not verified.
+- No public mutations or orders were created against the stale deployment.
+

@@ -122,3 +122,9 @@ Final real-Gemini replay completed locally on the same 14-turn conversation afte
 - Format: generated SVG data URIs, lazy-loaded with `loading="lazy"` and `decoding="async"`; no paid API, external URL, or random refresh source.
 - Licensing/attribution: no third-party photographs used. Images are clearly labeled “Representative … image” and are not claimed to be actual restaurant photographs.
 - Dish safety: vegetarian/Jain dishes receive their own ID-stable representative imagery and are never assigned chicken imagery.
+
+## Publication and deployment
+
+- GitHub publication: **PASS**, public `main` at `4a0564b36a4f3709bd23892d35e6b18e4279aee6`.
+- Render health/frontend: **PASS for existing service**, HTTP 200 and MongoDB 120/3,000; served asset remains the prior build (`index-RSkm4Wta.js`).
+- New revision deployment/public smoke: **BLOCKED/NOT VERIFIED** because Render dashboard authentication was required and the service had not auto-deployed the new commit during the verification window.

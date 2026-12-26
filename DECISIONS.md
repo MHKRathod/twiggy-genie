@@ -196,3 +196,10 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Strict cheaper comparison excludes the selected dish and requires candidate price `<` selected price while retaining prior result constraints.
 - No deployment was attempted because the local checkout has no configured Git remote for the existing Render/GitHub release path.
 
+# 2026-12-26 — final correction/publication decision
+
+- Deduplicate displayed comparisons by dish ID; restaurant-level grouping is only retained for the legacy “other restaurant” presentation path.
+- After refusal, invalidate confirmation and route a later placement request to a fresh server-authoritative preview.
+- Use deterministic representative SVG data URIs for the timeboxed image enhancement; do not imply photographic authenticity or third-party licensing.
+- Publish to GitHub using the clean release workflow; do not claim Render deployment until its served asset/revision changes.
+
