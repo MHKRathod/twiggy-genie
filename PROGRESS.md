@@ -301,3 +301,8 @@ a
 - **Verdict:** **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**. Do not deploy.
 
 - **Public:** Dataset-safe commit `0b73dcf` is Live on Render. Public build, MongoDB startup, `/health` HTTP 200 with 120/3,000 counts, and one controlled real-Gemini search → add-to-cart smoke passed.
+## Phase 12D checkpoint — 2026-12-26
+
+- Added structured Gemini semantic intent and the backend `executeIntent` validation/entity-resolution boundary.
+- Focused 23/23 and isolated Phase 12 6/6 passed; typecheck, lint and build passed. Real Gemini was not rerun because the Phase 12C quota block remains.
+- Dead legacy parser/orchestration code remains to remove before release. Deployment remains disabled.

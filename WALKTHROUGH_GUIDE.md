@@ -171,3 +171,6 @@ The key interview question is why a safe dish can still be wrong: safety validat
 ## Phase 12C real-provider lesson
 
 The real trace is an important interview example: Gemini proposed `masala dosa`, while the deterministic layer produced `mood masala dosa`; Gemini proposed `chicken`, while the deterministic layer produced `chicken priced between`. The backend remained safe and did not invent a mutation, but the customer experience degraded to a no-match. This demonstrates why semantic validation should operate on structured intent fields instead of replacing model intent with residual regex text.
+## Phase 12D structured intent lesson
+
+Gemini supplies an intent object rather than residual query text. `executeIntent` validates it and resolves references from authoritative state before MCP. Controlled fixtures prove the boundary; only a fresh real-provider journey can prove model quality.

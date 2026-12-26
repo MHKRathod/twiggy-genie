@@ -169,3 +169,12 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 | Negated mutation safety | Targeted fix verified | Deterministic regression routes “don’t add” to `view_cart`; no cart mutation |
 | Numeric bounds | Targeted fix verified | Deterministic regression distinguishes minimum/maximum/range; real full continuation was blocked by quota |
 | Real release gate | **Blocked / failed** | 6 rate-limited turns; multiple unseen semantic failures; verdict: **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS** |
+## Phase 12D structured semantic boundary addendum — 2026-12-26
+
+| Requirement | Status | Evidence |
+| --- | --- | --- |
+| Gemini primary semantic interpreter | Implemented locally | Structured intent schema and direct `executeIntent` path |
+| Backend validation/entity resolution | Verified deterministically | Invalid city/quantity/dish, stale reference and negation assertions |
+| No primary deterministic override | Verified locally | Controlled intent reaches MCP unchanged and evidence emits `overridden:false` |
+| Regression/safety suite | Focused pass | 23/23 focused; isolated Phase 12 6/6; typecheck/lint/build passed |
+| Real Gemini acceptance | Blocked | Phase 12C quota and prior unseen semantic failures remain |

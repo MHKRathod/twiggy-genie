@@ -169,3 +169,8 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Treat the real Gemini evidence as a release gate, not as a cosmetic smoke test. The provider correctly proposed useful semantic queries on several turns, but deterministic orchestration replaced them with residual prose on unseen requests.
 - Keep the targeted negation and price-bound corrections because they address demonstrated safety/semantic risks and have assertion coverage.
 - Do not deploy. A future repair must reduce provider-plan overrides through a structured semantic contract or confidence/validation boundary; more keyword additions are not an acceptable architectural response.
+## 2026-12-26 — Phase 12D semantic boundary decision
+
+- Gemini interprets language into `SemanticIntent`; backend validation, profile safety, entity resolution, MCP execution and checkout authorization remain deterministic and authoritative.
+- Controlled structured-provider injection is test-only evidence, not a production fallback. Real Gemini acceptance is still required.
+- The old regex planner is detached from `GenieAgent.handle()` but remains cleanup debt; no further regex exceptions are authorized.

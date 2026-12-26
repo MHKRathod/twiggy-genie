@@ -186,3 +186,6 @@ The evaluator is separated into deterministic and real-provider modes. `scripts/
 ## Phase 12C real-provider finding
 
 The local real-Gemini trace showed that `orchestrateTurn` can still replace a useful provider query with residual output from `customerQuery`. This preserves backend safety but harms relevance and causes false no-match responses on unseen language. The next architecture change should introduce a structured provider-intent contract and validation/confidence boundary; additional regex vocabulary is explicitly not accepted as the next repair.
+## Phase 12D semantic execution boundary
+
+`GeminiProvider` calls `interpret_customer_request` and returns `SemanticIntent`. `GenieAgent.handle()` passes it to `executeIntent`, which validates constraints, resolves references against persisted result/cart state, and emits one MCP plan. MCP and Commerce remain authoritative for safety, prices, identity and checkout; `orchestrateTurn` is no longer called by the agent.

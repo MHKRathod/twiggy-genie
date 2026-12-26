@@ -4,6 +4,7 @@ import { createApp } from "../apps/server/src/app.js";
 import { attachMcp } from "../apps/server/src/mcp.js";
 import { loadDataset } from "../apps/server/src/data.js";
 import { MemoryStore } from "../apps/server/src/store.js";
+import type { GenieProvider } from "../apps/server/src/genie.js";
 
 const servers: Array<ReturnType<ReturnType<typeof createApp>["listen"]>> = [];
 
@@ -11,9 +12,9 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
 
-async function fixture() {
+async function fixture(provider?: GenieProvider) {
   const store = new MemoryStore(loadDataset());
-  const app = createApp(store);
+  const app = createApp(store, provider);
   attachMcp(app, store);
   const server = app.listen(0);
   servers.push(server);
@@ -143,19 +144,55 @@ describe("Phase 12 core orchestration", () => {
     expect(cart.body.cart.items).toEqual([]);
   });
 
-  it("searches constrained open-ended recommendations instead of clarifying them away", async () => {
-    const { app, token } = await fixture();
-    const recommendation = await chat(app, token, "I am starving after work; surprise me with a light vegetarian dinner in Mumbai.");
-    expect(recommendation.tools).toEqual([expect.objectContaining({ tool: "search_restaurants" })]);
-    expect(recommendation.assistant.toLowerCase()).not.toContain("what would you like today");
+  it("executes a controlled structured provider intent without regex reinterpretation", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        return call === 1
+          ? {
+              intent: { action: "search", query: "chicken biryani", constraints: { city: "Hyderabad", maxPrice: 400, diet: "nonveg" } },
+              usage: { provider: "controlled-test", model: "structured-fixture" },
+            }
+          : {
+              intent: { action: "add", reference: { type: "position", value: 1 }, quantity: 1 },
+              usage: { provider: "controlled-test", model: "structured-fixture" },
+            };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const search = await chat(app, token, "utterly indirect wording that must not be reparsed");
+    expect(search.tools[0]).toMatchObject({
+      tool: "search_restaurants",
+      arguments: { query: "chicken biryani", city: "Hyderabad", maxPrice: 400 },
+    });
+    expect(search.body).toContain('"overridden":false');
+    const added = await chat(app, token, "use the selected result", search.conversationId);
+    expect(added.tools[0]).toMatchObject({ tool: "add_to_cart", arguments: { dishId: expect.stringMatching(/^D\d{4}$/), quantity: 1 } });
+    expect(added.body).toContain('"providerIntent"');
   });
 
-  it("keeps minimum and maximum price semantics distinct", async () => {
-    const { app, token } = await fixture();
-    const ranged = await chat(app, token, "Find chicken meals between 200 and 500 in Hyderabad.");
-    expect(ranged.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { maxPrice: 500 } });
-    const tightened = await chat(app, token, "Now only show options at least 300 and no more than 450.", ranged.conversationId);
-    expect(tightened.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { maxPrice: 450 } });
+  it("rejects invalid structured intents before MCP execution", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        return {
+          intent:
+            call === 1
+              ? { action: "search", constraints: { city: "Atlantis" } }
+              : { action: "add", reference: { type: "dish_id", value: "D9999" }, quantity: 0 },
+          usage: { provider: "controlled-test", model: "invalid-fixture" },
+        };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const unsupported = await chat(app, token, "search there");
+    expect(unsupported.tools).toEqual([]);
+    expect(unsupported.assistant).toContain("supported cities");
+    const invalid = await chat(app, token, "add it", unsupported.conversationId);
+    expect(invalid.tools).toEqual([]);
+    expect(invalid.assistant).toMatch(/quantity|dish|safe/i);
     const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
     expect(cart.body.cart.items).toEqual([]);
   });

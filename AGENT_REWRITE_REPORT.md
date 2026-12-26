@@ -89,3 +89,10 @@ Run the real-agent evaluation against the approved base URL with the configured 
 **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**
 
 The deterministic orchestration layer can still override a semantically better Gemini plan with regex residual text on unseen requests. The targeted fixes improve negation and numeric-bound safety, but the real evidence does not support public deployment. No deployment was performed.
+## Phase 12D — structured semantic execution boundary (2026-12-26)
+
+- Gemini now returns `interpret_customer_request` structured intent. `GenieAgent.handle()` passes it directly to `executeIntent`, which validates constraints, resolves references from authoritative state, and builds the MCP plan.
+- Supported intent fields cover search/recommend/compare/select/add/remove/clear/replace/update-quantity/view-cart/preview/confirm/track/cancel/clarify, alternatives, price/rating/ETA constraints, ranking, result counts, references, quantities, information-only and negation.
+- Controlled evidence: focused suite 23/23 passed; isolated Phase 12 suite 6/6 passed. Invalid city/quantity/dish, negated mutation, unchanged structured search arguments, original identity and atomic replacement are asserted.
+- Typecheck, lint and build passed; formatting was corrected. The real Phase 12D run is blocked by the Phase 12C Gemini quota result, so prior unseen residual-query failures remain release evidence.
+- The old regex parser/orchestrator is detached from the primary handle path but remains dead cleanup debt. **TARGETED FIX REQUIRED**; do not deploy.

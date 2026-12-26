@@ -280,3 +280,9 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - **Targeted corrections:** Negated mutations route to `view_cart`; lower/upper/range price parsing is separated; deterministic targeted orchestration suite is 6/6.
 - **Verdict:** **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**. Do not deploy. Evidence report: `AGENT_REWRITE_REPORT.md`; JSON trace: `evaluation-results/phase12c-real-acceptance.json`.
 - **Next task:** Redesign the provider/orchestrator semantic contract so deterministic code validates structured intent rather than replacing Gemini with residual regex query text. Do not begin another keyword-patching phase.
+## Phase 12D handoff — 2026-12-26
+
+- Structured semantic execution boundary implemented locally; release blocked.
+- Focused 23/23 and isolated Phase 12 6/6 passed; typecheck, lint and build passed. Real Gemini not rerun due quota.
+- Dead legacy `orchestrateTurn`/regex helpers remain in source but are not called by `GenieAgent.handle()`; remove before release.
+- HEAD remains `c5b1f4c1e16c9293126de898f8706eb7c5ae492e`; Phase 12D edits are uncommitted; deployment none.

@@ -200,3 +200,7 @@ All entries are chronological and describe verified workspace changes. No creden
 - Found unseen semantic failures where deterministic residual query parsing overrode better Gemini proposals.
 - Added targeted negated-mutation and price-bound corrections with 6 deterministic orchestration tests passing.
 - Release verdict: **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**; no deployment performed.
+## 2026-12-26 — Phase 12D structured semantic execution boundary
+
+- Added structured `interpret_customer_request` intent, backend validation/entity resolution, clear support and controlled boundary tests.
+- Detached Gemini execution from regex-derived overrides. Real acceptance remains blocked by quota; no deployment performed.
