@@ -272,4 +272,62 @@ a
 - **Verified:** 46/46 tests, typecheck, lint, format check and production build.
 - **Remaining:** 100 catalogue rows are not executed in real mode; ten real continuous journeys were not achieved; extension context failures remain for general repair. Do not claim comprehensive acceptance or 150 real scenarios.
 
+## Phase 12A — independent agent forensic audit (2026-12-26)
+
+- **Completed:** Read-only audit of the real implementation, evaluator harness, supplied dataset and live public eight-turn customer journey.
+- **Verified:** The deployed journey reproduced the reported failures. The final add call used D0079 Paneer Biryani at ₹286 instead of requested D0695 chicken combo at ₹272/rating 4.8; replacement executed remove-only and left the cart empty.
+- **Verified:** Root causes are orchestration-level: stale lastSearch.dishId fallback, flattened result-set semantics, literal residual search terms, no typed exact-price/rating constraints, one-tool-per-turn planning, and evaluator checks that do not assert exact entity state.
+- **Deliverable:** INDEPENDENT_AGENT_AUDIT.md records architecture, traces, severity, VERIFIED/LIKELY/UNVERIFIED labels, evaluator validity, repair strategy and regression plan.
+- **Verification:** Existing suite passed **46/46 tests across 11 files** after rerunning outside the sandbox process restriction. Initial sandbox attempt failed only with spawn EPERM while starting esbuild.
+- **Boundary:** No application source, model configuration, dependency, dataset, deployment, or repair was changed. Do not claim the recommended orchestration rewrite is implemented.
+
+## Phase 12B — agent orchestration rewrite (2026-12-26)
+
+- **Implemented:** Typed conversational constraints, stable result-set provenance, deterministic entity resolution, exact price/rating filtering, ranking/tie-break handling, quantity/removal/replace planning, and authoritative cart synchronization.
+- **Implemented:** Atomic cross-restaurant single-item replacement through the existing MCP `replace` operation; invalid replacement is rejected without changing the cart.
+- **Hardened:** Gemini no longer receives the current user message twice; retired contextual fallback methods and stale cheaper-search fallback were removed.
+- **Evaluator:** Target turns are evaluated separately from setup turns; cart arithmetic and actual order count are recorded; invalid setup is reported distinctly.
+- **Verification:** 49/49 tests across 12 files, typecheck, lint, format check, production build, and a deterministic evaluator smoke of 3/3 passed.
+- **Exact journey evidence:** D0695, Urban Express 28, ₹272, rating 4.8; wrong D0079 replacement repaired atomically; invalid replacement preserved D0695.
+- **Pending:** Real Gemini evaluation and any deployment remain unexecuted in this milestone.
+
+## Phase 12C — real Gemini acceptance gate (2026-12-26)
+
+- **Verified:** Local rewritten backend started in MongoDB mode with real Gemini; SSE provider evidence reported `gemini` and no mock fallback.
+- **Executed:** 25-turn bounded run; 18 Gemini turns completed, 6 rate-limited, 1 clarification without provider execution. Evidence is in `evaluation-results/phase12c-real-acceptance.json`.
+- **Passed:** Recorded original exact identity path resolved D0695 / Urban Express 28 / ₹272 / rating 4.8 / quantity 1 with authoritative cart total ₹272; no wrong-item mutation, unauthorized order, or safety violation observed.
+- **Found:** Unseen requests still produced parser-residual queries that overrode better Gemini semantic queries. This is a fundamental architectural risk, not a deterministic-suite failure.
+- **Targeted fixes:** Explicit negated mutations now route to `view_cart`; numeric bounds distinguish lower, upper and range semantics; deterministic targeted suite is 6/6.
+- **Verdict:** **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**. Do not deploy.
+
 - **Public:** Dataset-safe commit `0b73dcf` is Live on Render. Public build, MongoDB startup, `/health` HTTP 200 with 120/3,000 counts, and one controlled real-Gemini search → add-to-cart smoke passed.
+## Phase 12D checkpoint — 2026-12-26
+
+- Added structured Gemini semantic intent and the backend `executeIntent` validation/entity-resolution boundary.
+- Focused 23/23 and isolated Phase 12 6/6 passed; typecheck, lint and build passed. Real Gemini was not rerun because the Phase 12C quota block remains.
+- Dead legacy parser/orchestration code remains to remove before release. Deployment remains disabled.
+## Phase 12E checkpoint — 2026-12-26
+
+- Minimal real Gemini probe succeeded; quota is available.
+- Bounded real journey failed at turn 8: “Do not add anything; only show the cart” executed `add_to_cart` for D0091 quantity 1. Run stopped immediately; no deployment or billing change.
+- Corrected raw-text negation enforcement and added a provider-adversarial assertion. Full suite 53/53, typecheck, lint, format and build passed.
+- Release remains blocked by the real safety failure. Legacy planner text still needs physical deletion before final cleanup is complete.
+## Final recovery checkpoint — 2026-12-26
+
+- Replaced stale port-3000 backend with current MongoDB/real-Gemini workspace runtime.
+- Verified a continuous real transactional journey and corrected raw negation safety.
+- Remaining release blocker is semantic relevance/comparison behavior; no deployment.
+# Exact customer acceptance â€” 2026-12-26
+
+- Replayed the required 14-turn Hyderabad/nonveg conversation with real Gemini and MongoDB on the restarted current workspace backend.
+- Verified D0695 selection, cart quantities 1â†’2â†’1, read-only cart, detailed preview, explicit placement and tracking from authoritative state.
+- Remaining limitations: open-ended recommendation relevance, four-result availability wording, refusal acknowledgement, and final real replay after the latest comparison-query preservation refinement.
+- Release status: blocked; no deployment or submission.
+
+# Targeted correction completion — 2026-12-26
+
+- Real exact 14-turn replay completed after fixes; all five targeted issues passed with authoritative cart/order evidence.
+- Full automated suite is 55/55; typecheck, lint and build passed.
+- New transcript and JSON evidence artifacts are committed in `aaca746`.
+- Deployment remains pending because no Git remote is configured in this checkout.
+

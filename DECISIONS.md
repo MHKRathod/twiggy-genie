@@ -150,3 +150,49 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Require observable tool calls and persisted state in the reusable runner; HTTP success or plausible prose alone cannot pass a customer scenario.
 - Preserve failed real scenarios and setup/context limitations instead of adding phrase-specific branches. Current evidence is 50 unique real rows, not all 150.
 - Keep the ten-second Gemini interval and 250-attempt hard budget. Recorded total is 161 attempts at INR 0.
+
+## 2026-12-26 — Phase 12A forensic audit decision
+
+- Treat INDEPENDENT_AGENT_AUDIT.md as a diagnosis, not an implementation milestone. The live trace demonstrated that additional keyword patches would not address missing typed constraints, stable result-set references, and compound-action semantics.
+- Preserve the Commerce API, authentication, Mongo persistence, safety policy, dataset identifiers and eight-tool MCP contract during the next repair. Replace only the conversational orchestration/reference-resolution layer after owner review.
+- Do not use the existing 94%/47-of-50 result as acceptance evidence for multi-turn entity correctness until evaluator assertions verify exact dish IDs, restaurant IDs, quantities, totals and post-mutation state.
+
+## 2026-12-26 — Phase 12B orchestration decision
+
+- Keep semantic understanding and reference resolution in a typed backend orchestration layer. Provider plans remain advisory; MCP and Commerce API validation remain authoritative.
+- Store result-set provenance and active constraints in conversation state so positions, ranking, exact price/rating, alternatives and corrections resolve against known entities rather than flattened prose or first-result fallbacks.
+- Synchronize the planning snapshot from the authoritative cart before every turn. This supports externally changed carts without granting the model authority over cart state.
+- Permit `replace` across restaurants only for a single selected cart line. The MCP operation remains atomic and rejects all other multi-restaurant mutations.
+- Separate evaluator setup evidence from target-turn evidence and fail exact-state inconsistencies. Real-provider measurements remain unavailable until the real run is executed.
+## 2026-12-26 — Phase 12C real acceptance decision
+
+- Treat the real Gemini evidence as a release gate, not as a cosmetic smoke test. The provider correctly proposed useful semantic queries on several turns, but deterministic orchestration replaced them with residual prose on unseen requests.
+- Keep the targeted negation and price-bound corrections because they address demonstrated safety/semantic risks and have assertion coverage.
+- Do not deploy. A future repair must reduce provider-plan overrides through a structured semantic contract or confidence/validation boundary; more keyword additions are not an acceptable architectural response.
+## 2026-12-26 — Phase 12D semantic boundary decision
+
+- Gemini interprets language into `SemanticIntent`; backend validation, profile safety, entity resolution, MCP execution and checkout authorization remain deterministic and authoritative.
+- Controlled structured-provider injection is test-only evidence, not a production fallback. Real Gemini acceptance is still required.
+- The old regex planner is detached from `GenieAgent.handle()` but remains cleanup debt; no further regex exceptions are authorized.
+## 2026-12-26 — Phase 12E release decision
+
+- A single real Gemini probe is sufficient to establish quota availability; do not retry repeatedly.
+- Real acceptance has zero tolerance for unauthorized mutations. The observed negated-add mutation blocks deployment even though deterministic tests pass after the correction.
+- Raw customer text is the correct input for deterministic negation safety; language normalization must not transform safety keywords before enforcement.
+## 2026-12-26 — final recovery release decision
+
+- Do not deploy while real open-ended recommendation and comparison requests still produce incorrect structured intents.
+- Keep the verified transaction/safety correction and report the semantic failures rather than adding phrase-specific routing.
+# 2026-12-26 â€” exact customer conversation findings
+
+- Preserve prior result sets for compare/select actions instead of accepting arbitrary provider query text.
+- Add structured `comparisonMode: cheaper`; the executor requires a strictly lower catalogue price than the selected/cart dish.
+- Cart and preview responses render authoritative item lines, quantities and prices.
+
+# 2026-12-26 — targeted acceptance decisions
+
+- Treat the active conversational budget as a mutation guard when quantity changes would project above it; reject before MCP and preserve cart state.
+- A refusal invalidates pending checkout confirmation; a later placement request requires a fresh preview.
+- Strict cheaper comparison excludes the selected dish and requires candidate price `<` selected price while retaining prior result constraints.
+- No deployment was attempted because the local checkout has no configured Git remote for the existing Render/GitHub release path.
+

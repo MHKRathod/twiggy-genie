@@ -17,7 +17,7 @@ import { checkBudget, checkDish, estimateEta } from "./policy.js";
 import { searchScore } from "./search.js";
 import type { Cart, CartLine, Order, User } from "./types.js";
 import { MemoryStore } from "./store.js";
-import { GenieAgent, type GenieEvent } from "./genie.js";
+import { GenieAgent, type GenieEvent, type GenieProvider } from "./genie.js";
 
 const signupSchema = z.object({ email: z.string().email().max(200), password: z.string().min(8).max(200), profile: profileInputSchema });
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
@@ -224,7 +224,7 @@ export function validateCart(store: MemoryStore, user: User, cart: Cart) {
   return checkBudget(user, cartTotal(cart), cart.budgetOverride);
 }
 
-export function createApp(store = new MemoryStore(loadDataset())) {
+export function createApp(store = new MemoryStore(loadDataset()), provider?: GenieProvider) {
   const app = express();
   const chatWindowMs = 60_000;
   const chatLimit = Math.max(1, Number(process.env.CHAT_RATE_LIMIT_PER_MINUTE ?? 30));
@@ -232,6 +232,8 @@ export function createApp(store = new MemoryStore(loadDataset())) {
   const genie = new GenieAgent(
     (userId, conversationId) => store.getConversation(userId, conversationId),
     (userId) => store.getUser(userId),
+    (userId) => store.getCart(userId),
+    provider,
   );
   app.use(cors({ origin: process.env.CORS_ORIGINS?.split(",") ?? true }));
   app.use(express.json({ limit: "100kb" }));

@@ -166,7 +166,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
         if (!restaurant || !restaurant.is_open) return failure("RESTAURANT_CLOSED", "The restaurant is closed.");
         const safety = checkDish(profile, dish);
         if (!safety.ok) return failure(safety.code, safety.message, safety.details);
-        if (cart.restaurantId && cart.restaurantId !== restaurant.id)
+        if (cart.restaurantId && cart.restaurantId !== restaurant.id && !(operation === "replace" && selected && cart.items.length === 1))
           return failure("MULTI_RESTAURANT_CART", "Cart can contain items from one restaurant at a time.");
         if (!quantity) return failure("QUANTITY_REQUIRED", "A quantity is required when adding or replacing a dish.");
         cart.restaurantId = restaurant.id;

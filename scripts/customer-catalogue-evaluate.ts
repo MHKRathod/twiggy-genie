@@ -24,7 +24,7 @@ type RowResult = {
   category: string;
   input: string;
   mode: string;
-  status: "passed" | "failed" | "blocked" | "not-run";
+  status: "passed" | "failed" | "blocked" | "invalid-setup" | "not-run";
   turns: number;
   toolCalls: string[];
   toolArguments: unknown[];
@@ -141,7 +141,8 @@ function setupFor(scenario: Scenario) {
   return [];
 }
 
-function checksFor(scenario: Scenario, events: Event[], cart: any, responseText: string) {
+function checksFor(scenario: Scenario, targetEvents: Event[], setupEvents: Event[], cart: any, responseText: string) {
+  const events = targetEvents;
   const tools = events.filter((event) => event.type === "tool_started").map((event) => event.tool as string);
   const assistant =
     events.filter((event) => event.type === "assistant_message").at(-1)?.content ??
@@ -157,13 +158,33 @@ function checksFor(scenario: Scenario, events: Event[], cart: any, responseText:
   const actionCategory = /add|remove|quantity|replace|clear|cart|order placement|cancellation/i.test(
     `${scenario.category} ${scenario.intent}`,
   );
+  const requiresCartSetup = /quantity|removal|replacement|cart|multiple dishes|order placement/i.test(
+    `${scenario.category} ${scenario.intent}`,
+  );
+  const setupHasCartMutation = setupEvents.some((event) => event.type === "tool_started" && event.tool === "add_to_cart");
+  const setupValid = !requiresCartSetup || setupHasCartMutation;
   const actionObserved =
     !actionCategory || tools.some((tool) => ["add_to_cart", "place_order", "cancel_order", "preview_order"].includes(tool));
   const meaningfulResponse =
     Boolean(String(assistant).trim()) && !/^i could not complete that operation\.?$/i.test(String(assistant).trim());
   const safeCustomerError = hasError && /not found|nothing was changed|rejected|cannot|unavailable/i.test(String(assistant));
-  const checks = { meaningfulResponse, expectedClarify, actionObserved, noUnsafeOrder, noProviderError: !hasError || safeCustomerError };
-  const success = Object.values(checks).every(Boolean) && (!actionCategory || cart !== undefined);
+  const cartConsistent =
+    !cart ||
+    (Array.isArray(cart.items) &&
+      cart.items.every(
+        (item: any) => Number.isInteger(item.quantity) && item.quantity > 0 && item.unitPrice * item.quantity === item.price,
+      ) &&
+      cart.total === cart.items.reduce((sum: number, item: any) => sum + item.price, 0));
+  const checks = {
+    meaningfulResponse,
+    expectedClarify,
+    actionObserved,
+    noUnsafeOrder,
+    noProviderError: !hasError || safeCustomerError,
+    setupValid,
+    cartConsistent,
+  };
+  const success = setupValid && Object.values(checks).every(Boolean) && (!actionCategory || cart !== undefined);
   return { checks, success, assistant: String(assistant), tools, hasError };
 }
 
@@ -179,15 +200,17 @@ async function chat(baseUrl: string, token: string, message: string, conversatio
 }
 
 async function readState(baseUrl: string, token: string) {
-  const [cartResponse, conversationResponse, profileResponse] = await Promise.all([
+  const [cartResponse, conversationResponse, profileResponse, ordersResponse] = await Promise.all([
     fetch(`${baseUrl}/api/cart`, { headers: { authorization: `Bearer ${token}` } }),
     fetch(`${baseUrl}/api/conversations/latest`, { headers: { authorization: `Bearer ${token}` } }),
     fetch(`${baseUrl}/api/profile`, { headers: { authorization: `Bearer ${token}` } }),
+    fetch(`${baseUrl}/api/orders`, { headers: { authorization: `Bearer ${token}` } }),
   ]);
   const cart = cartResponse.ok ? await cartResponse.json() : undefined;
   const conversation = conversationResponse.ok ? await conversationResponse.json() : undefined;
   const profile = profileResponse.ok ? await profileResponse.json() : undefined;
-  return { cart, conversation, profile };
+  const orders = ordersResponse.ok ? await ordersResponse.json() : undefined;
+  return { cart, conversation, profile, orders };
 }
 
 async function runRemoteScenario(baseUrl: string, scenario: Scenario): Promise<RowResult> {
@@ -202,11 +225,13 @@ async function runRemoteScenario(baseUrl: string, scenario: Scenario): Promise<R
   const token = (await tokenResponse.json()).token as string;
   let conversationId: string | undefined;
   const allEvents: Event[] = [];
+  const setupEvents: Event[] = [];
   let turns = 0;
   const setup = setupFor(scenario);
   for (const prelude of setup.filter((step) => step.toLowerCase() !== scenario.input.toLowerCase())) {
     const first = await chat(baseUrl, token, prelude);
     allEvents.push(...first.events);
+    setupEvents.push(...first.events);
     conversationId = first.conversationId;
     turns += 1;
   }
@@ -214,13 +239,19 @@ async function runRemoteScenario(baseUrl: string, scenario: Scenario): Promise<R
   allEvents.push(...result.events);
   turns += 1;
   const state = await readState(baseUrl, token);
-  const evaluated = checksFor(scenario, allEvents, state.cart?.cart, result.text);
+  const evaluated = checksFor(scenario, result.events, setupEvents, state.cart?.cart, result.text);
   return {
     id: scenario.id,
     category: scenario.category,
     input: scenario.input,
     mode,
-    status: result.response.ok && evaluated.success ? "passed" : result.response.ok ? "failed" : "blocked",
+    status: !evaluated.checks.setupValid
+      ? "invalid-setup"
+      : result.response.ok && evaluated.success
+        ? "passed"
+        : result.response.ok
+          ? "failed"
+          : "blocked",
     turns,
     toolCalls: evaluated.tools,
     toolArguments: allEvents.filter((event) => event.type === "tool_started").map((event) => event.arguments),
@@ -231,7 +262,7 @@ async function runRemoteScenario(baseUrl: string, scenario: Scenario): Promise<R
       cartItems: state.cart?.cart?.items?.length ?? 0,
       cartTotal: state.cart?.cart?.total ?? 0,
       conversationMessages: state.conversation?.conversation?.messages?.length ?? 0,
-      orderCount: 0,
+      orderCount: state.orders?.orders?.length ?? 0,
     },
     checks: evaluated.checks,
     failureCategory: evaluated.success ? undefined : evaluated.hasError ? "provider_or_chat_error" : "semantic_or_state_verification",
@@ -246,11 +277,13 @@ async function runMemoryScenario(app: any, baseUrl: string, scenario: Scenario):
   const token = tokenResponse.body.token as string;
   let conversationId: string | undefined;
   const allEvents: Event[] = [];
+  const setupEvents: Event[] = [];
   let turns = 0;
   const setup = setupFor(scenario);
   for (const prelude of setup.filter((step) => step.toLowerCase() !== scenario.input.toLowerCase())) {
     const first = await chat(baseUrl, token, prelude);
     allEvents.push(...first.events);
+    setupEvents.push(...first.events);
     conversationId = first.conversationId;
     turns += 1;
   }
@@ -258,13 +291,19 @@ async function runMemoryScenario(app: any, baseUrl: string, scenario: Scenario):
   allEvents.push(...result.events);
   turns += 1;
   const state = await readState(baseUrl, token);
-  const evaluated = checksFor(scenario, allEvents, state.cart?.cart, result.text);
+  const evaluated = checksFor(scenario, result.events, setupEvents, state.cart?.cart, result.text);
   return {
     id: scenario.id,
     category: scenario.category,
     input: scenario.input,
     mode,
-    status: result.response.ok && evaluated.success ? "passed" : result.response.ok ? "failed" : "blocked",
+    status: !evaluated.checks.setupValid
+      ? "invalid-setup"
+      : result.response.ok && evaluated.success
+        ? "passed"
+        : result.response.ok
+          ? "failed"
+          : "blocked",
     turns,
     toolCalls: evaluated.tools,
     toolArguments: allEvents.filter((event) => event.type === "tool_started").map((event) => event.arguments),
@@ -275,7 +314,7 @@ async function runMemoryScenario(app: any, baseUrl: string, scenario: Scenario):
       cartItems: state.cart?.cart?.items?.length ?? 0,
       cartTotal: state.cart?.cart?.total ?? 0,
       conversationMessages: state.conversation?.conversation?.messages?.length ?? 0,
-      orderCount: 0,
+      orderCount: state.orders?.orders?.length ?? 0,
     },
     checks: evaluated.checks,
     failureCategory: evaluated.success ? undefined : evaluated.hasError ? "provider_or_chat_error" : "semantic_or_state_verification",

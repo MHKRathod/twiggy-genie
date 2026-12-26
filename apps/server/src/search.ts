@@ -103,7 +103,15 @@ export function extractSearchQuery(value: string) {
 
 export function searchScore(query: string | undefined, restaurant: Restaurant, dish: Dish) {
   if (!query?.trim()) return 0;
-  const normalizedQuery = normalizeSearchText(query);
+  const alternatives = query
+    .split(/\s*\|\s*|\s+or\s+/i)
+    .map((part) => normalizeSearchText(part))
+    .filter(Boolean);
+  if (alternatives.length > 1) {
+    const score = Math.max(...alternatives.map((alternative) => searchScore(alternative, restaurant, dish) ?? -Infinity));
+    return Number.isFinite(score) ? score : null;
+  }
+  const normalizedQuery = alternatives[0] ?? normalizeSearchText(query);
   const terms = normalizedQuery.split(" ").filter(Boolean);
   const dishAndCuisine = normalizeSearchText(`${dish.name} ${restaurant.cuisine}`);
   const restaurantName = normalizeSearchText(restaurant.name);

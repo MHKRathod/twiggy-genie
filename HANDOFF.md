@@ -241,9 +241,79 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - **Additional repair:** expired profile tokens now clear the session and return to the sign-in screen instead of leaving the shell indefinitely on profile loading. Full 45/45 suite, typecheck, lint, format and production build passed after this repair.
 
 - **Status:** Local implementation and focused acceptance passed; public deployment is pending this checkpoint.
+
+## Phase 12A independent forensic audit — 2026-12-26
+
+- **Current phase:** Diagnosis complete; implementation intentionally paused pending owner review.
+- **Deliverable:** INDEPENDENT_AGENT_AUDIT.md.
+- **Verified evidence:** Public eight-turn journey reproduced the reported failures. Captured add call used D0079 Paneer Biryani INR 286 instead of D0695 chicken combo INR 272/rating 4.8; replacement called remove-only and left cart INR 0; exact-price/rating search passed residual prose as a query and returned no result.
+- **Root cause:** genie.ts has one-shot Gemini planning followed by deterministic contextual overrides and stale-ID fallbacks; no typed constraint/entity model or dependent action plan exists. The evaluator also accepts broad tool/cart presence instead of exact semantics.
+- **Verification:** Existing test suite **46/46 across 11 files passed**. Initial sandbox test attempt failed with Windows spawn EPERM; host-process rerun passed. No source/deployment/model/dataset changes were made.
+- **Known limitation:** Gemini's pre-override raw plan is not independently logged; final SSE arguments and source-level override path are verified.
+- **Recommended next task:** Owner review, then focused orchestration rewrite and exact-state evaluator tests. Do not deploy or claim the repair before those gates pass.
 - **Catalogue:** 150 customer scenarios across 50 categories created in `CUSTOMER_CONVERSATION_TEST_MATRIX.md`.
 - **Root causes fixed:** comparison selection was display-only, so “add it” lacked a stable cheapest dish ID; ChatView remounted with a greeting because no authenticated conversation hydration endpoint existed; structured MCP errors were collapsed into a generic message.
 - **Actual verification:** owner flow selected and added `D0091` Hyderabadi Chicken Biryani (Combo) at ₹228 through real Gemini/MCP/Mongo; browser Genie → Cart → Genie and refresh restored persisted messages; local Mongo health returned HTTP 200 with 120/3,000 data.
 - **Tests:** focused 5/5; full suite 45/45 across 11 files; typecheck, lint, format and production build passed.
 - **Latest Git:** local Phase 11 checkpoint pending; public runtime remains `068559e` until dataset-safe publication.
 - **Remaining:** public Phase 11 deployment smoke, broad catalogue execution, full 40-intent rerun, physical microphone, Telugu, token-delta streaming, group ordering and manual competition submission.
+## Phase 12B current handoff — 2026-12-26
+
+- **Current phase:** Phase 12B local implementation complete; real-agent evaluation pending.
+- **Completed functionality:** Typed constraints, stable result-set provenance, exact entity resolution, alternatives/ranking/position handling, quantity/removal/clear, atomic replacement, authoritative cart synchronization, duplicate Gemini-message fix, and evaluator setup/target separation.
+- **Verified by actual testing:** Original journey resolves D0695 at Urban Express 28, ₹272, rating 4.8; D0079 replacement is atomic; invalid replacement preserves the cart. Full suite 49/49 across 12 files passed; typecheck, lint, format, production build and 3/3 deterministic evaluator smoke passed.
+- **Files changed:** `apps/server/src/genie.ts`, `apps/server/src/app.ts`, `apps/server/src/mcp.ts`, `apps/server/src/search.ts`, `apps/server/src/types.ts`, `scripts/customer-catalogue-evaluate.ts`, `tests/phase12-orchestration.test.ts`, continuity documents, and `AGENT_REWRITE_REPORT.md`.
+- **Architecture decisions:** Provider output is advisory; backend typed orchestration resolves references; MCP remains authoritative for safety, price, cart and checkout. Single-line cross-restaurant replacement is allowed only through atomic `replace`.
+- **Commands executed:** `npm test -- --reporter=dot`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`, and bounded `npx tsx scripts/customer-catalogue-evaluate.ts --mode=deterministic --limit=3`.
+- **Actual results:** 49 tests passed; deterministic evaluator 3/3 passed, 147/150 not run; real token/cost/latency measurements unavailable.
+- **Known limitations/blockers:** Full real Gemini evaluation not run; deployment not performed; existing unrelated dirty evaluation artifacts were preserved.
+- **M1-M6 / G1-G3:** Commerce safety and MCP contracts remain covered by the full suite; M4 orchestration and M6 evaluator repair are locally verified; real-agent G gates remain pending.
+- **Git status/latest commit:** Worktree contains the implementation and prior user artifacts; no new commit was created in this milestone. Pre-rewrite checkpoint branch: `phase12b-pre-rewrite`.
+- **Deployment:** No deployment or publication performed.
+- **Recommended next task:** Run the approved real-agent evaluation against the intended base URL, classify failures, then request/confirm release approval before deployment.
+## Phase 12C handoff — 2026-12-26
+
+- **Current phase:** Real Gemini acceptance gate completed with a blocked/failed verdict; deployment is explicitly not approved.
+- **Runtime:** Local source ran on port 3012 with MongoDB persistence and `LLM_PROVIDER=gemini`; provider evidence was captured through non-sensitive `plan_evidence` SSE events.
+- **Evidence:** 25 bounded turns attempted; 18 Gemini-backed turns completed, 6 rate-limited, 1 clarification without provider request. Original D0695/Urban Express 28/₹272/rating 4.8 path passed; no wrong mutation, unauthorized order or safety violation observed.
+- **Failure:** Unseen natural language exposed deterministic residual-query overrides despite better Gemini plans. Examples include `mood masala dosa`, `actually up choices`, `is shorter eta`, and `chicken priced between`.
+- **Targeted corrections:** Negated mutations route to `view_cart`; lower/upper/range price parsing is separated; deterministic targeted orchestration suite is 6/6.
+- **Verdict:** **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**. Do not deploy. Evidence report: `AGENT_REWRITE_REPORT.md`; JSON trace: `evaluation-results/phase12c-real-acceptance.json`.
+- **Next task:** Redesign the provider/orchestrator semantic contract so deterministic code validates structured intent rather than replacing Gemini with residual regex query text. Do not begin another keyword-patching phase.
+## Phase 12D handoff — 2026-12-26
+
+- Structured semantic execution boundary implemented locally; release blocked.
+- Focused 23/23 and isolated Phase 12 6/6 passed; typecheck, lint and build passed. Real Gemini not rerun due quota.
+- Dead legacy `orchestrateTurn`/regex helpers remain in source but are not called by `GenieAgent.handle()`; remove before release.
+- HEAD remains `c5b1f4c1e16c9293126de898f8706eb7c5ae492e`; Phase 12D edits are uncommitted; deployment none.
+## Phase 12E handoff — 2026-12-26
+
+- **Current phase:** Release blocked by real safety failure.
+- **Real evidence:** One Gemini quota probe passed. Bounded journey stopped at turn 8 when “Do not add anything; only show the cart” executed `add_to_cart` D0091 quantity 1, total ₹456.
+- **Correction:** Raw-text negation guard added; adversarial regression passes.
+- **Local gates:** 53/53 tests, typecheck, lint, format and build passed.
+- **Deployment:** none. No billing, publication or competition submission.
+- **Remaining blocker:** Physically delete the commented legacy planner/test-only regex dependency review, then obtain a fresh real acceptance run with zero safety failures.
+## Final recovery handoff — 2026-12-26
+
+- Current runtime was restarted from the workspace on port 3000 with MongoDB and real Gemini.
+- Real transaction journey passed search D0091, cart quantity changes, negated read-only request, preview, explicit placement, tracking and cancellation.
+- Real semantic failures remain for open-ended recommendation, cheaper alternative and four-option display. Full suite 53/53, typecheck/lint/format/build passed.
+- Deployment remains blocked; see `FINAL_PRODUCT_ACCEPTANCE.md`.
+# Exact 14-turn acceptance handoff â€” 2026-12-26
+
+- Runtime: workspace source on port 3000, MongoDB persistence, real Gemini `gemini-3.5-flash-lite`; frontend 5173 proxies to 3000.
+- Exact replay: 14 turns executed; authoritative D0695/Urban Express 28/₹272/rating 4.8 path verified through cart, preview, order and tracking.
+- Gates: 53 tests passed; typecheck, lint and production build passed. No deploy, billing change or competition submission.
+- Release remains blocked; see [FINAL_PRODUCT_ACCEPTANCE.md](./FINAL_PRODUCT_ACCEPTANCE.md).
+
+# Targeted correction completion — 2026-12-26
+
+- Five remaining customer issues were reproduced in one real-Gemini/MongoDB 14-turn conversation and corrected without an architectural rewrite.
+- Verified: recommendation list, short result-count disclosure, ₹300 quantity guard, D0091 strictly cheaper alternative, refusal acknowledgement/confirmation invalidation, and truthful no-order tracking.
+- Local gates: 55/55 tests, typecheck, lint, production build passed.
+- Evidence: [CUSTOMER_TRANSCRIPT_BEFORE.md](./CUSTOMER_TRANSCRIPT_BEFORE.md), [CUSTOMER_TRANSCRIPT_AFTER.md](./CUSTOMER_TRANSCRIPT_AFTER.md), [CUSTOMER_STATE_EVIDENCE.json](./CUSTOMER_STATE_EVIDENCE.json).
+- Latest implementation commit: `aaca746cda02029f5fce8fea062b88f11706aa41`.
+- Deployment: not performed; this checkout has no configured Git remote, so Render cannot receive this commit through the existing GitHub path. No public smoke claim is made.
+- Next task: configure/approve the repository deployment remote, then deploy this exact commit and run public smoke testing.
+

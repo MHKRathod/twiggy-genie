@@ -152,8 +152,38 @@ Genie stores ordered search results plus the latest selected comparison result. 
 
 ## Phase 11.1 catalogue runner
 
+## Phase 12A forensic audit walkthrough
+
+The audit found that a valid safe dish ID is not necessarily the dish the customer requested. After a broad budget search, lastSearch.dishId pointed to D0079 Paneer Biryani; the next explicit chicken/price/rating request inherited that ID because no typed constraint resolver invalidated stale context. The MCP server correctly recomputed INR 286 and enforced safety, but it could not detect the semantic mismatch.
+
+The recommended repair is a focused orchestration rewrite: typed constraints, immutable grouped result sets with restaurant identity, explicit entity resolution, and transactional multi-step action plans. The commerce safety boundary remains authoritative.
+
 `scripts/customer-catalogue-evaluate.ts` reads the existing matrix. Deterministic mode builds the in-memory app and uses the HTTP/SSE boundary; real mode uses `/api/eval/token` and the configured Gemini provider. Each row records tools, arguments, turns, latency, assistant/error text and cart/conversation state, then writes a resumable checkpoint.
 
 Interview questions: Why are deterministic passes not real-AI evidence? What proves an action changed state? Why are 100 real rows still unexecuted? How does the ten-second request gate protect the free quota? Why should a safe no-order response remain visible as failure evidence?
 
 Interview questions: Why is generated text insufficient for references? How does the selected dish survive a refresh? How is another user’s conversation excluded? Why should structured MCP error messages be preserved instead of replaced with one generic failure?
+## Phase 12B orchestration walkthrough
+
+`AgentConstraints` is the typed interpretation of the current customer turn. It carries explicit and inherited constraints such as city, alternatives, budget, exact rating, ranking and quantity. `ConversationResult` preserves the dish and restaurant identity that came from the authoritative search response. `orchestrateTurn` uses those structures to resolve “the second one”, “cheapest”, corrections and exact replacement targets before any mutation is sent to MCP.
+
+The key interview question is why a safe dish can still be wrong: safety validates whether a dish is allowed, while orchestration validates whether it is the dish the customer requested. Another question is why replacement is a single MCP operation: it prevents a successful remove followed by a failed add from silently destroying the cart. The evaluator now separates setup from target turns and checks state arithmetic instead of accepting generic prose or cart existence alone.
+## Phase 12C real-provider lesson
+
+The real trace is an important interview example: Gemini proposed `masala dosa`, while the deterministic layer produced `mood masala dosa`; Gemini proposed `chicken`, while the deterministic layer produced `chicken priced between`. The backend remained safe and did not invent a mutation, but the customer experience degraded to a no-match. This demonstrates why semantic validation should operate on structured intent fields instead of replacing model intent with residual regex text.
+## Phase 12D structured intent lesson
+
+Gemini supplies an intent object rather than residual query text. `executeIntent` validates it and resolves references from authoritative state before MCP. Controlled fixtures prove the boundary; only a fresh real-provider journey can prove model quality.
+## Phase 12E release lesson
+
+The real acceptance run found a safety issue that deterministic provider fixtures did not expose: normalization changed “do not” before negation enforcement. Safety-critical language must be checked against raw text, and a single unauthorized mutation blocks release even when the full deterministic suite passes.
+# 2026-12-26 walkthrough note
+
+- `GenieAgent.executeIntent` validates structured Gemini intents, resolves prior catalogue results, enforces strictly-cheaper comparisons, and uses MCP state for cart/preview narration.
+- The exact customer acceptance report documents the remaining semantic limitations and why deployment is blocked.
+
+# 2026-12-26 targeted fixes
+
+- `executeIntent` protects the cart from over-budget quantity changes and invalidates stale confirmation after refusal.
+- `renderComparison` uses the selected dish as the strict cheaper reference, while response formatting lists authoritative recommendation and cart items.
+

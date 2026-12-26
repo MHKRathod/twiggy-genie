@@ -179,3 +179,50 @@ All entries are chronological and describe verified workspace changes. No creden
 - Executed all 150 rows deterministically and 50 unique rows with real Gemini; preserved incomplete real coverage and failed-row evidence.
 - Fixed vague-craving and incomplete-budget clarification and quantity-one removal semantics.
 - Full local quality gate now passes 46/46 tests, typecheck, lint, format and production build.
+
+## 2026-12-26 — Phase 12A independent forensic audit
+
+- Added INDEPENDENT_AGENT_AUDIT.md as a read-only diagnosis of the live eight-turn customer failure.
+- Reproduced the wrong-paneer mutation and remove-only replacement through captured public SSE, and documented evaluator validity gaps.
+- No application implementation, deployment, dependency, dataset or model configuration was changed.
+## 2026-12-26 — Phase 12B agent orchestration rewrite
+
+- Added typed constraint parsing and stable result-set provenance for multi-turn customer requests.
+- Added exact dish identity resolution for alternatives, ranking, positions, corrections, quantity, removal and replacement.
+- Made single-line cross-restaurant replacement atomic through MCP and preserved the cart on invalid replacement.
+- Removed duplicate Gemini current-message context and stale contextual action fallbacks.
+- Strengthened catalogue evaluator setup/target separation, cart arithmetic checks and actual order-count evidence.
+- Verified 49 tests across 12 files, typecheck, lint, format check, build and a 3/3 deterministic evaluator smoke. Real evaluation and deployment remain pending.
+## 2026-12-26 — Phase 12C real Gemini acceptance
+
+- Ran the rewritten local MongoDB/Gemini backend through 25 bounded real-provider turns with plan override evidence.
+- Confirmed the original exact identity path and zero observed wrong-item, unauthorized-order or safety violations.
+- Found unseen semantic failures where deterministic residual query parsing overrode better Gemini proposals.
+- Added targeted negated-mutation and price-bound corrections with 6 deterministic orchestration tests passing.
+- Release verdict: **FUNDAMENTAL ARCHITECTURAL ISSUE REMAINS**; no deployment performed.
+## 2026-12-26 — Phase 12D structured semantic execution boundary
+
+- Added structured `interpret_customer_request` intent, backend validation/entity resolution, clear support and controlled boundary tests.
+- Detached Gemini execution from regex-derived overrides. Real acceptance remains blocked by quota; no deployment performed.
+## 2026-12-26 — Phase 12E release acceptance
+
+- Probed real Gemini once; quota was available.
+- Stopped real acceptance after a negated customer instruction caused an actual D0091 cart mutation.
+- Added raw-text negation enforcement and provider-adversarial regression coverage. No deployment performed.
+## 2026-12-26 — final product recovery
+
+- Restarted and verified the current local MongoDB/real-Gemini runtime.
+- Verified cart, quantity, negation, checkout, tracking and cancellation journey.
+- Added final acceptance report; deployment remains blocked by unresolved semantic relevance failures.
+# 2026-12-26 â€” Exact customer acceptance
+
+- Replayed the mandatory 14-turn real-Gemini customer conversation against the restarted MongoDB-backed local runtime.
+- Added authoritative cart/preview item summaries, structured cheaper comparison validation, and prior-result query preservation.
+- Release remains blocked; no deployment performed.
+
+# 2026-12-26 — targeted customer corrections
+
+- Fixed five reproduced customer issues: open recommendations, short result-count disclosure, budget-safe quantity changes, strict cheaper alternatives, and refusal/no-order handling.
+- Added complete before/after transcript and authoritative JSON evidence.
+- No public deployment performed because the checkout has no configured Git remote.
+
