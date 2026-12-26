@@ -226,3 +226,9 @@ All entries are chronological and describe verified workspace changes. No creden
 - Added complete before/after transcript and authoritative JSON evidence.
 - No public deployment performed because the checkout has no configured Git remote.
 
+# 2026-12-26 - final production handoff
+
+- Re-verified public root, health, real Gemini SSE, eval-token isolation, and authenticated/unauthenticated MCP behavior.
+- Added public transcript/state evidence, competition submission matrix, source walkthrough, interview guide, 50-question bank and two-hour study plan.
+- Recorded public partial/not-run cases explicitly; no competition entry was submitted.
+

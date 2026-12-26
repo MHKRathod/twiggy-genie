@@ -317,6 +317,12 @@ a
 - Replaced stale port-3000 backend with current MongoDB/real-Gemini workspace runtime.
 - Verified a continuous real transactional journey and corrected raw negation safety.
 - Remaining release blocker is semantic relevance/comparison behavior; no deployment.
+
+## Final production acceptance and interview handoff - 2026-12-26
+
+- Public root/health, real Gemini SSE, fresh eval token, authenticated MCP initialize and unauthenticated MCP rejection were verified against the deployed URL.
+- Public exact replay reached turns 1-13 with one conversation ID. Public turns 3 and 9 were partial semantic results; public turn 14 and public placement/cancellation were not run. Complete corrected 14-turn replay remains local MongoDB evidence.
+- Created final submission matrix, public transcript/state evidence, architecture walkthrough, 50-question interview guide and two-hour study plan.
 # Exact customer acceptance â€” 2026-12-26
 
 - Replayed the required 14-turn Hyderabad/nonveg conversation with real Gemini and MongoDB on the restarted current workspace backend.

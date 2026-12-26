@@ -369,7 +369,9 @@ function isNegatedMutation(text: string) {
 }
 
 function isConfirmationRefusal(text: string) {
-  return /\b(?:no|not)\b[\s,]*(?:i'm|im|i am)?\s*(?:not\s+ready|ready\s+to\s+(?:order|buy|checkout)|going\s+to\s+(?:order|buy|checkout))/i.test(text);
+  return /\b(?:no|not)\b[\s,]*(?:i'm|im|i am)?\s*(?:not\s+ready|ready\s+to\s+(?:order|buy|checkout)|going\s+to\s+(?:order|buy|checkout))/i.test(
+    text,
+  );
 }
 
 function isSearchRequest(text: string) {
@@ -1136,7 +1138,8 @@ export class GenieAgent {
       (item, index) =>
         `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"}, ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
     );
-    const countNote = count !== undefined && options.length < count ? ` I found only ${options.length} matching options, not ${count}.` : "";
+    const countNote =
+      count !== undefined && options.length < count ? ` I found only ${options.length} matching options, not ${count}.` : "";
     return `Here are ${other ? "the other " : "the "}${options.length} matching option${options.length === 1 ? "" : "s"}:${countNote}\n${lines.join("\n")}\nYou can say first, second, cheapest, or add one.`;
   }
 
@@ -1147,7 +1150,11 @@ export class GenieAgent {
       conversation.pendingConfirmationId = undefined;
       conversation.pendingRequiresHighValueApproval = undefined;
       conversation.approvalNonce = undefined;
-      return { type: "respond", message: "Understood. I will not place the order. Your cart remains unchanged; I can prepare a fresh preview whenever you are ready." };
+      return {
+        type: "respond",
+        message:
+          "Understood. I will not place the order. Your cart remains unchanged; I can prepare a fresh preview whenever you are ready.",
+      };
     }
     if (isNegatedMutation(message) && ["add", "remove", "replace", "update_quantity", "clear", "confirm", "cancel"].includes(intent.action))
       return { type: "view_cart" };
@@ -1270,24 +1277,24 @@ export class GenieAgent {
     if (intent.action === "cancel") return { type: "cancel", arguments: {} };
     if (intent.action === "clear") return { type: "add", arguments: { operation: "clear" } };
     if (intent.action === "compare" || intent.action === "select") {
-        let candidates = results.filter((item) => resultMatches(item, constraints));
-        const comparisonTarget = conversation.lastSearch?.selectedDishId
-          ? results.find((item) => item.dishId === conversation.lastSearch?.selectedDishId)
-          : conversation.lastCart?.items.length === 1
-            ? results.find((item) => item.dishId === conversation.lastCart?.items[0].dishId)
-            : undefined;
-        if (intent.comparisonMode === "cheaper" && comparisonTarget)
-          candidates = candidates.filter((item) => item.dishId !== comparisonTarget.dishId && item.price < comparisonTarget.price);
-        else if (intent.comparisonMode === "other" && comparisonTarget)
-          candidates = candidates.filter((item) => item.dishId !== comparisonTarget.dishId);
+      let candidates = results.filter((item) => resultMatches(item, constraints));
+      const comparisonTarget = conversation.lastSearch?.selectedDishId
+        ? results.find((item) => item.dishId === conversation.lastSearch?.selectedDishId)
+        : conversation.lastCart?.items.length === 1
+          ? results.find((item) => item.dishId === conversation.lastCart?.items[0].dishId)
+          : undefined;
+      if (intent.comparisonMode === "cheaper" && comparisonTarget)
+        candidates = candidates.filter((item) => item.dishId !== comparisonTarget.dishId && item.price < comparisonTarget.price);
+      else if (intent.comparisonMode === "other" && comparisonTarget)
+        candidates = candidates.filter((item) => item.dishId !== comparisonTarget.dishId);
       if (intent.action === "compare")
         return {
           type: "respond",
-            message: this.renderComparison(
-              sortResults(candidates, constraints),
-              constraints.resultCount,
-              intent.comparisonMode === "other" && !comparisonTarget,
-            ),
+          message: this.renderComparison(
+            sortResults(candidates, constraints),
+            constraints.resultCount,
+            intent.comparisonMode === "other" && !comparisonTarget,
+          ),
         };
       const resolvedChoice = resolve(intent.reference) ?? sortResults(candidates, constraints)[0];
       const selectedResult =
@@ -1311,11 +1318,17 @@ export class GenieAgent {
         message: `${choice.name} at ${choice.restaurantName ?? "the restaurant"}, ₹${choice.price}, rating ${choice.rating ?? "unavailable"}.`,
       };
     }
-    const target = resolve(intent.reference) ?? (intent.action !== "add" && conversation.lastCart?.items.length === 1 ? conversation.lastCart.items[0] : undefined);
+    const target =
+      resolve(intent.reference) ??
+      (intent.action !== "add" && conversation.lastCart?.items.length === 1 ? conversation.lastCart.items[0] : undefined);
     if (!target || !("dishId" in target)) return { type: "clarify", message: "Which safe dish or cart item should I use?" };
     const requestedQuantity = intent.quantity ?? 1;
     const targetPrice = "price" in target ? target.price : results.find((item) => item.dishId === target.dishId)?.price;
-    if ((intent.action === "add" || intent.action === "update_quantity") && constraints.maxPrice !== undefined && targetPrice !== undefined) {
+    if (
+      (intent.action === "add" || intent.action === "update_quantity") &&
+      constraints.maxPrice !== undefined &&
+      targetPrice !== undefined
+    ) {
       const projectedTotal = targetPrice * requestedQuantity;
       if (projectedTotal > constraints.maxPrice)
         return {
@@ -1621,7 +1634,8 @@ export class GenieAgent {
         .sort((left: any, right: any) => (right.rating ?? 0) - (left.rating ?? 0) || left.price - right.price)
         .slice(0, 4);
       const recommendationLines = recommendationItems.map(
-        (item: any, index: number) => `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"} (${item.cuisine ?? "menu item"}), ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
+        (item: any, index: number) =>
+          `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"} (${item.cuisine ?? "menu item"}), ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
       );
       const dishCount = results.reduce((total: number, entry: any) => total + (entry.matchingDishes?.length ?? 0), 0);
       return `I found ${results.length} safe restaurant option${results.length === 1 ? "" : "s"} with ${dishCount} matching dish${dishCount === 1 ? "" : "es"}. These varied, higher-rated menu matches are within your budget and profile; the catalogue does not provide nutrition or portion claims.\n${recommendationLines.join("\n")}\nThe first option is ${first?.name ?? "available on the menu"}${allergensText}. Say ‘add the first one’ to add it to your cart.`;

@@ -221,7 +221,14 @@ describe("Phase 12 core orchestration", () => {
         return call === 1
           ? { intent: { action: "search", query: "chicken biryani", constraints: { maxPrice: 300 } } }
           : call === 2
-            ? { intent: { action: "select", reference: { type: "highest_rated" }, constraints: { maxPrice: 300 }, ranking: "highest_rated" } }
+            ? {
+                intent: {
+                  action: "select",
+                  reference: { type: "highest_rated" },
+                  constraints: { maxPrice: 300 },
+                  ranking: "highest_rated",
+                },
+              }
             : { intent: { action: "update_quantity", reference: { type: "selected" }, quantity: 2 } };
       },
     };

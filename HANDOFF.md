@@ -326,3 +326,12 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Public health/frontend remain available, but Render still serves the prior asset hash `index-RSkm4Wta.js`; the Render dashboard requires interactive authentication in this session, so deployment of the new commit is not verified.
 - No public mutations or orders were created against the stale deployment.
 
+# Final production acceptance and interview handoff - 2026-12-26
+
+- Current phase: final production verification and submission readiness.
+- Verified live: public root/health, MongoDB dataset counts, fresh eval token, real Gemini SSE, authenticated MCP initialize, and unauthenticated MCP rejection. GitHub main is `4a0564b36a4f3709bd23892d35e6b18e4279aee6`; public asset is `index-BAy5wNkr.js`.
+- Verified locally: full corrected 14-turn real-Gemini/MongoDB replay, 56/56 tests, typecheck, lint, format and build.
+- Not verified on current public revision: public turn 14, public placement/tracking/cancellation after placement, browser-wide image load sweep and microphone hardware behavior.
+- Created: `COMPETITION_SUBMISSION_READY.md`, `FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md`, `FINAL_PUBLIC_STATE_EVIDENCE.json`, `INTERVIEW_MASTER_GUIDE.md`, `SOURCE_CODE_WALKTHROUGH.md`, `INTERVIEW_QUESTIONS_AND_ANSWERS.md`, `TWO_HOUR_INTERVIEW_STUDY_PLAN.md`.
+- Verdict: READY TO SUBMIT WITH DOCUMENTED LIMITATIONS. No automatic competition submission.
+

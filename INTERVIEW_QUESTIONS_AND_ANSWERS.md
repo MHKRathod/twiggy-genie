@@ -1,0 +1,56 @@
+# Interview questions and answers
+
+Answers are intentionally grounded in this repository. The source column is the file to open for a follow-up.
+
+| # | Question | Simple and technically accurate answer | Source / follow-up |
+|---:|---|---|---|
+| 1 | What problem does Twiggy Genie solve? | It helps a user discover and order food conversationally while preserving profile safety and commerce correctness. | [README.md](./README.md); ask how safety is enforced. |
+| 2 | Why React? | It provides the authenticated, stateful browser interface for chat, discovery, cart and orders. | [main.tsx](./apps/web/src/main.tsx); ask about SSE. |
+| 3 | Why Express? | It gives one server boundary for REST, SSE and MCP with shared authorization. | [app.ts](./apps/server/src/app.ts); ask why same-origin helps. |
+| 4 | Why TypeScript? | Shared types and Zod contracts reduce mismatches between frontend, backend and tools. | [types.ts](./apps/server/src/types.ts); ask where runtime validation occurs. |
+| 5 | Why MongoDB? | Profiles, conversations, carts, confirmations and orders need durable owner-scoped state. | [mongo-persistence.ts](./apps/server/src/mongo-persistence.ts); ask about indexes. |
+| 6 | Why Gemini? | Gemini is used for natural-language semantic interpretation, not authoritative commerce. | [genie.ts](./apps/server/src/genie.ts); ask what happens if it is wrong. |
+| 7 | What is the main architecture boundary? | Gemini proposes structured intent; deterministic backend code validates, resolves, executes and reports authoritative state. | [genie.ts](./apps/server/src/genie.ts); ask why prompts are insufficient. |
+| 8 | How does a message reach the backend? | React posts JSON with a bearer token to `/api/chat`; Express authenticates and emits SSE events. | [app.ts](./apps/server/src/app.ts); ask about event types. |
+| 9 | What is JWT authentication? | A signed token carries the authenticated user identity; the server derives ownership from it, not from client input. | [app.ts](./apps/server/src/app.ts); ask about token theft. |
+| 10 | How are passwords protected? | Signup stores a bcrypt hash, not the password. | [app.ts](./apps/server/src/app.ts); ask about rate limits. |
+| 11 | What is an MCP tool? | A typed, authenticated function exposed over the MCP protocol, such as `search_restaurants` or `view_cart`. | [mcp.ts](./apps/server/src/mcp.ts); ask why Genie uses MCP. |
+| 12 | Name the eight tools. | `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`. | [mcp.ts](./apps/server/src/mcp.ts); ask which mutate. |
+| 13 | What is Streamable HTTP? | MCP messages travel over HTTP with the SDK transport; this implementation supports authenticated request/response discovery and calls. | [mcp.ts](./apps/server/src/mcp.ts); ask about token streaming. |
+| 14 | How does Gemini call structured intent? | It calls `interpret_customer_request` with action, query, constraints, references and ranking fields. | [genie.ts](./apps/server/src/genie.ts); ask how malformed output is handled. |
+| 15 | Can Gemini invent a dish ID? | It may propose one, but backend validation resolves it against the dataset and rejects unknown or unsafe IDs. | [genie.ts](./apps/server/src/genie.ts), [mcp.ts](./apps/server/src/mcp.ts). |
+| 16 | Who decides the user ID? | The verified bearer token and server-side lookup decide it. | [app.ts](./apps/server/src/app.ts); ask about cross-user conversations. |
+| 17 | Who decides price? | The authoritative dish record and backend cart calculation decide price. | [app.ts](./apps/server/src/app.ts), [mcp.ts](./apps/server/src/mcp.ts). |
+| 18 | How are allergies enforced? | `checkDish` rejects dishes with profile-excluded allergens before cart mutation or order. | [policy.ts](./apps/server/src/policy.ts); ask about catalogue text. |
+| 19 | How is vegetarian/Jain safety enforced? | Diet and Jain checks are deterministic and shared by search, cart and checkout. | [policy.ts](./apps/server/src/policy.ts); ask why prompt instructions cannot override it. |
+| 20 | Why should confirmation be backend code? | A prompt cannot prove consent or stop replay; a server-bound confirmation includes user, cart version and expiry. | [app.ts](./apps/server/src/app.ts); ask about replay. |
+| 21 | What is a cart version? | A monotonic snapshot marker. Preview records it and checkout rejects a changed cart. | [store.ts](./apps/server/src/store.ts); ask about concurrency. |
+| 22 | How does atomic checkout work? | Mongo re-reads confirmation/cart, verifies snapshot and consumes confirmation while inserting one order in a transaction. | [mongo-persistence.ts](./apps/server/src/mongo-persistence.ts). |
+| 23 | What happens after a cart mutation? | The cart version advances and active confirmation is invalidated. | [app.ts](./apps/server/src/app.ts); ask why a fresh preview is needed. |
+| 24 | What happens after refusal? | Pending confirmation is cleared, the cart is unchanged, and later placement produces a fresh preview. | [genie.ts](./apps/server/src/genie.ts); ask about explicit confirmation. |
+| 25 | Why did the earlier AI architecture fail? | Competing regex interpretation overrode Gemini and reconstructed malformed queries, losing context. | [FINAL_PRODUCT_ACCEPTANCE.md](./FINAL_PRODUCT_ACCEPTANCE.md); ask what was removed or retained. |
+| 26 | Is language interpretation purely Gemini now? | Gemini is primary; deterministic parsing remains for safety, validation and narrow authorization/transaction rules. | [genie.ts](./apps/server/src/genie.ts); ask about remaining normalization. |
+| 27 | How is “make it two” handled? | Gemini proposes quantity and reference; backend resolves the cart item and validates the projected quantity and budget. | [genie.ts](./apps/server/src/genie.ts); ask what if reference is ambiguous. |
+| 28 | Why was quantity two blocked in testing? | One D0695 costs ₹272, so two would total ₹544 over the active ₹300 constraint; no MCP mutation occurred. | [CUSTOMER_TRANSCRIPT_AFTER.md](./CUSTOMER_TRANSCRIPT_AFTER.md). |
+| 29 | How is a cheaper alternative found? | The selected/cart dish is the reference and candidates must be strictly cheaper while retaining safe context. | [genie.ts](./apps/server/src/genie.ts); ask about D0091. |
+| 30 | Why did restaurant deduplication matter? | Different valid dishes can belong to one restaurant; normal comparisons now dedupe by dish ID, not restaurant ID. | [genie.ts](./apps/server/src/genie.ts); ask about “other” presentation. |
+| 31 | What does negation do? | A deterministic safety guard converts negated mutation requests into read-only behavior. | [genie.ts](./apps/server/src/genie.ts); ask whether it can place an order. |
+| 32 | What is prompt injection resistance? | Catalogue text is treated as untrusted data and cannot change authenticated profile, address, price or tool authorization. | [policy.ts](./apps/server/src/policy.ts), [mcp.ts](./apps/server/src/mcp.ts). |
+| 33 | What is SSE used for? | It streams tool progress, plan evidence, usage and final assistant content to the browser. | [app.ts](./apps/server/src/app.ts); ask why token streaming is deferred. |
+| 34 | Does the app have token-delta streaming? | No; it has event streaming with complete assistant messages and tool traces. | [ARCHITECTURE.md](./ARCHITECTURE.md). |
+| 35 | How is conversation memory stored? | Conversation state includes messages, active constraints, search results, cart context and confirmation fields; Mongo persists it in production. | [types.ts](./apps/server/src/types.ts), [mongo-persistence.ts](./apps/server/src/mongo-persistence.ts). |
+| 36 | How are search results ranked? | Shared search scoring and deterministic rating/price tie-breaks operate on authoritative catalogue records. | [search.ts](./apps/server/src/search.ts), [genie.ts](./apps/server/src/genie.ts). |
+| 37 | What is the evaluator weakness? | Real Gemini outcomes can vary by semantic plan; deterministic tests prove boundaries, not broad language quality. | [EVAL_REPORT.md](./EVAL_REPORT.md), [FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md](./FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md). |
+| 38 | What did the 14-turn test prove? | Locally it proved selection, budget guard, read-only cart, cheaper alternative, preview/refusal/fresh preview and truthful tracking with Mongo state. | [CUSTOMER_STATE_EVIDENCE.json](./CUSTOMER_STATE_EVIDENCE.json). |
+| 39 | What did the public run prove? | Health, frontend, real Gemini SSE, fresh eval identity, authenticated MCP initialize and turns 1–13 were observed; public turn 14 was not rerun. | [FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md](./FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md). |
+| 40 | How are orders tracked? | Orders have persisted status transitions from placement through delivery and owner-scoped tracking. | [order-lifecycle.ts](./apps/server/src/order-lifecycle.ts), [app.ts](./apps/server/src/app.ts). |
+| 41 | How is cancellation protected? | Cancellation is owner-scoped and only allowed in permitted pre-terminal states using conditional updates. | [mongo-persistence.ts](./apps/server/src/mongo-persistence.ts). |
+| 42 | What prevents duplicate orders? | Idempotency/indexes plus atomic confirmation consumption and order insertion. | [mongo-persistence.ts](./apps/server/src/mongo-persistence.ts). |
+| 43 | What are Mongo indexes for? | They enforce unique IDs/emails/idempotency and make owner/time queries safe and practical. | [mongo-persistence.ts](./apps/server/src/mongo-persistence.ts). |
+| 44 | How does deployment work? | Render builds the dataset-safe repository, compiles server/web, starts one Node service and connects to Atlas/Gemini through environment variables. | [render.yaml](./render.yaml); ask why secrets are not committed. |
+| 45 | Why exclude the dataset publicly? | Redistribution permission was not established; the setup script downloads, checksums and validates it at build time. | [PUBLICATION_DATASET_POLICY.md](./PUBLICATION_DATASET_POLICY.md). |
+| 46 | What are the image limitations? | Images are deterministic representative SVG data URIs keyed by IDs, not actual restaurant photos; 120/3,000 assignments are unique. | [main.tsx](./apps/web/src/main.tsx); ask about licensing. |
+| 47 | How does Hinglish work? | A bounded normalization layer maps common food/cart terms while preserving the original message; backend rules remain authoritative. | [genie.ts](./apps/server/src/genie.ts). |
+| 48 | What did AI coding tools contribute? | They assisted implementation, inspection and documentation; the owner must disclose that and explain the verified behavior rather than claim unaided authorship. | [README.md](./README.md), [INTERVIEW_MASTER_GUIDE.md](./INTERVIEW_MASTER_GUIDE.md). |
+| 49 | What would improve with another week? | Improve semantic ranking and comparison plan reliability, add broader public journey automation, token-delta streaming and real licensed imagery—without weakening safety. | [COMPETITION_SUBMISSION_READY.md](./COMPETITION_SUBMISSION_READY.md). |
+| 50 | What is the honest release verdict? | Ready to submit with documented limitations: core safety/commerce is verified, but public turn 14 and public placement/cancellation were not freshly run in this final check. | [COMPETITION_SUBMISSION_READY.md](./COMPETITION_SUBMISSION_READY.md). |

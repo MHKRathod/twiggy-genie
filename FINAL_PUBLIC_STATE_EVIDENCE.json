@@ -1,0 +1,12 @@
+{
+  "environment": {"publicBaseUrl":"https://twiggy-genie-j7xc.onrender.com","release":"4a0564b36a4f3709bd23892d35e6b18e4279aee6","provider":"gemini","model":"gemini-3.5-flash-lite","persistence":"mongodb","frontendAsset":"/assets/index-BAy5wNkr.js","conversationId":"602f888d-164a-4a7e-914e-5c447c6048b1","capture":"public SSE for turns 1-13; local Mongo evidence for complete 14-turn replay"},
+  "infrastructure": {"health":{"status":200,"persistence":"mongodb","restaurants":120,"dishes":3000},"frontendStatus":200,"evalTokenStatus":201,"mcpInitializeStatus":200,"unauthorizedMcpStatus":401},
+  "catalogue": [
+    {"dishId":"D0695","name":"Hyderabadi Chicken Biryani (Combo)","restaurantId":"R028","restaurant":"Urban Express 28","city":"Hyderabad","price":272,"rating":4.8,"vegType":"nonveg","allergens":[]},
+    {"dishId":"D0091","name":"Hyderabadi Chicken Biryani (Combo)","restaurantId":"R004","restaurant":"Royal Corner 4","city":"Hyderabad","price":228,"rating":4.6,"vegType":"nonveg","allergens":[]},
+    {"dishId":"D1898","name":"Hyderabadi Chicken Biryani (Combo)","restaurantId":"R076","restaurant":"Tiffin Express 76","city":"Hyderabad","price":286,"rating":4.8,"vegType":"nonveg","allergens":[]}
+  ],
+  "publicTurns": [{"test":1,"cartVersion":0,"tool":"search_restaurants","verdict":"PASS"},{"test":2,"cartVersion":0,"tool":"search_restaurants","verdict":"PASS"},{"test":3,"cartVersion":0,"tool":"search_restaurants","verdict":"PARTIAL"},{"test":4,"selectedDishId":"D0695","cartVersion":0,"verdict":"PASS"},{"test":5,"cartVersion":1,"cart":[{"dishId":"D0695","quantity":1,"total":272}],"verdict":"PASS"},{"test":6,"cartVersion":1,"cartQuantity":1,"verdict":"PASS"},{"test":7,"cartVersion":2,"cartQuantity":1,"verdict":"PASS"},{"test":8,"cartVersion":2,"verdict":"PASS"},{"test":9,"cartVersion":2,"verdict":"PARTIAL"},{"test":10,"cartVersion":2,"verdict":"PASS"},{"test":11,"cartVersion":2,"confirmation":"created","verdict":"PASS"},{"test":12,"cartVersion":2,"confirmation":"invalidated","verdict":"PASS"},{"test":13,"cartVersion":2,"confirmation":"fresh preview","order":"none","verdict":"PASS"},{"test":14,"verdict":"NOT RUN publicly"}],
+  "localCompleteJourney": "See CUSTOMER_STATE_EVIDENCE.json and CUSTOMER_TRANSCRIPT_AFTER.md; same conversation ID, MongoDB persistence and real Gemini were used.",
+  "notClaimed": ["public order placement","public tracking after placement","public cancellation","browser-wide image load sweep","microphone hardware behavior"]
+}

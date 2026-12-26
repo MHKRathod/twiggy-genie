@@ -203,3 +203,9 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Use deterministic representative SVG data URIs for the timeboxed image enhancement; do not imply photographic authenticity or third-party licensing.
 - Publish to GitHub using the clean release workflow; do not claim Render deployment until its served asset/revision changes.
 
+# 2026-12-26 - production acceptance and handoff decision
+
+- Treat public HTTP, health, real-Gemini SSE and authenticated MCP checks as live evidence; retain local MongoDB replay as the complete 14-turn evidence.
+- Do not claim public order placement, tracking-after-placement or cancellation because those were not rerun in the final timebox.
+- Use the verdict READY TO SUBMIT WITH DOCUMENTED LIMITATIONS and provide exact transcript/evidence and interview documents.
+
