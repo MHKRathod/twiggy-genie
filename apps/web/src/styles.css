@@ -831,6 +831,8 @@ nav {
   overflow: hidden;
 }
 .restaurant-art {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -838,6 +840,21 @@ nav {
   padding: 20px;
   color: #fff;
   background: linear-gradient(135deg, #dd8152, #af6d59);
+}
+.restaurant-art img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.restaurant-art::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #1c130899, #1c130833);
+  content: "";
 }
 .restaurant-card:nth-child(2n) .restaurant-art {
   background: linear-gradient(135deg, #d6a36c, #927052);
@@ -899,6 +916,14 @@ nav {
   align-items: center;
   padding-top: 9px;
   border-top: 1px solid #eee7de;
+}
+.dish-image {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #f1e8dc;
 }
 .dish-row div {
   display: grid;

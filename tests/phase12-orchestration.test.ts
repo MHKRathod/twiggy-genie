@@ -251,9 +251,26 @@ describe("Phase 12 core orchestration", () => {
     expect(refusal.tools).toEqual([]);
     expect(refusal.assistant).toContain("will not place the order");
     const later = await chat(app, token, "Okay, place the order now.", refusal.conversationId);
-    expect(later.tools).toEqual([]);
-    expect(later.assistant).toContain("preview the current cart");
+    expect(later.tools).toEqual([expect.objectContaining({ tool: "preview_order" })]);
+    expect(later.assistant).toContain("Your order preview");
     const orders = await request(app).get("/api/orders").set("authorization", `Bearer ${token}`);
     expect(orders.body.orders).toEqual([]);
+  });
+
+  it("keeps distinct dish IDs when comparing multiple dishes from one restaurant", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        return call === 1
+          ? { intent: { action: "search", query: "chicken biryani", constraints: { maxPrice: 400 } } }
+          : { intent: { action: "compare", resultCount: 4, ranking: "highest_rated" } };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const search = await chat(app, token, "find chicken biryani under 400");
+    const comparison = await chat(app, token, "show four options", search.conversationId);
+    expect(comparison.assistant).toContain("matching options");
+    expect(comparison.assistant.match(/^\d+\./gm)?.length).toBe(4);
   });
 });

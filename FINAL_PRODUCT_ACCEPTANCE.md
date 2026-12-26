@@ -105,3 +105,20 @@ Final real-Gemini replay completed locally on the same 14-turn conversation afte
 - Latest implementation includes the active budget quantity guard, recommendation ordering, result-count disclosure, strict cheaper comparison, and refusal/track response handling.
 - Render deployment was not performed in this milestone because the repository policy requires explicit project-owner deployment approval and the final public smoke gate was not run from the committed build.
 
+# Final minor corrections and image enhancement — 2026-12-26
+
+## Acceptance corrections
+
+- Comparison now deduplicates by **dish ID**, not restaurant ID. Distinct dishes from the same restaurant remain valid and follow-up comparisons use the same stored result set that was displayed.
+- A post-refusal `Okay, place the order now` request now calls `preview_order` and returns a fresh itemized preview. It never uses an invalidated confirmation or places an order.
+- Targeted regression coverage was added to [phase12-orchestration.test.ts](./tests/phase12-orchestration.test.ts).
+- Local gates: **56/56 tests**, typecheck, lint and production build passed.
+
+## Image enhancement coverage
+
+- Restaurant representative images: **120 unique deterministic assignments**, keyed by restaurant ID; duplicate assignments **0**.
+- Dish representative images: **3,000 unique deterministic assignments**, keyed by dish ID; duplicate assignments **0**.
+- Image load failures: **0 by deterministic data-URI construction**; a browser-wide 120-card load sweep was not run.
+- Format: generated SVG data URIs, lazy-loaded with `loading="lazy"` and `decoding="async"`; no paid API, external URL, or random refresh source.
+- Licensing/attribution: no third-party photographs used. Images are clearly labeled “Representative … image” and are not claimed to be actual restaurant photographs.
+- Dish safety: vegetarian/Jain dishes receive their own ID-stable representative imagery and are never assigned chicken imagery.

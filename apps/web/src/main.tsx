@@ -39,6 +39,19 @@ type Tab = "genie" | "discover" | "cart" | "orders" | "profile";
 type TimeSuggestion = { timeOfDay: string; reason: string; results: Array<{ dish: Dish; restaurant: Restaurant }> };
 const formatInr = (value: number | undefined) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value ?? 0);
+const escapeXml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character] ?? character);
+const imageSeed = (value: string) => [...value].reduce((total, character) => (total * 31 + character.charCodeAt(0)) >>> 0, 7);
+const representativeImage = (title: string, subtitle: string, seedValue: string, kind: "restaurant" | "dish") => {
+  const seed = imageSeed(seedValue);
+  const hue = seed % 360;
+  const accent = (hue + 42) % 360;
+  const safeTitle = escapeXml(title.slice(0, 26));
+  const safeSubtitle = escapeXml(subtitle.slice(0, 30));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl(${hue} 58% 34%)"/><stop offset="1" stop-color="hsl(${accent} 66% 52%)"/></linearGradient></defs><rect width="640" height="320" fill="url(#g)"/><circle cx="${80 + (seed % 480)}" cy="${90 + (seed % 130)}" r="${28 + (seed % 32)}" fill="#ffffff20"/><circle cx="125" cy="255" r="155" fill="#00000018"/><path d="M210 210c0-58 48-105 108-105s108 47 108 105" fill="#fff4" stroke="#fff9" stroke-width="8"/><ellipse cx="318" cy="214" rx="125" ry="28" fill="#fff8"/><text x="32" y="52" fill="#fff" font-family="sans-serif" font-size="22" font-weight="700">Representative ${kind} image</text><text x="32" y="260" fill="#fff" font-family="sans-serif" font-size="28" font-weight="800">${safeTitle}</text><text x="32" y="290" fill="#fff" font-family="sans-serif" font-size="18">${safeSubtitle}</text><text x="610" y="306" text-anchor="end" fill="#fff6" font-family="sans-serif" font-size="10">${escapeXml(seedValue)}</text></svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+};
+const restaurantImage = (restaurant: Restaurant) => representativeImage(restaurant.cuisine, restaurant.name, restaurant.id, "restaurant");
+const dishImage = (dish: Dish) => representativeImage(dish.name, dish.veg_type === "nonveg" ? "non-vegetarian menu item" : `${dish.veg_type} menu item`, dish.id, "dish");
 type BrowserSpeechRecognition = {
   lang: string;
   interimResults: boolean;
@@ -662,7 +675,12 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
         {results.map((result) => (
           <article className="restaurant-card" key={result.restaurant.id}>
             <div className="restaurant-art">
-              <span>{result.restaurant.cuisine.slice(0, 1)}</span>
+              <img
+                src={restaurantImage(result.restaurant)}
+                alt={`Representative ${result.restaurant.cuisine} image for ${result.restaurant.name}`}
+                loading="lazy"
+                decoding="async"
+              />
               <small>{result.restaurant.rating.toFixed(1)} ★</small>
             </div>
             <div className="card-body">
@@ -681,6 +699,7 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
               <div className="dish-list">
                 {result.matchingDishes.slice(0, 3).map((dish) => (
                   <div className="dish-row" key={dish.id}>
+                    <img className="dish-image" src={dishImage(dish)} alt={`Representative image for ${dish.name}`} loading="lazy" decoding="async" />
                     <div>
                       <b>{dish.name}</b>
                       <small>

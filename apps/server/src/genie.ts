@@ -1122,9 +1122,12 @@ export class GenieAgent {
   }
 
   private renderComparison(results: ConversationResult[], count?: number, other = false) {
-    const grouped = new Map<string, ConversationResult>();
-    for (const item of results) if (!grouped.has(item.restaurantId)) grouped.set(item.restaurantId, item);
-    const options = [...grouped.values()].slice(other ? 1 : 0, (other ? 1 : 0) + (count ?? grouped.size));
+    const uniqueDishes = new Map<string, ConversationResult>();
+    for (const item of results) if (!uniqueDishes.has(item.dishId)) uniqueDishes.set(item.dishId, item);
+    const comparisonPool = other
+      ? [...new Map([...uniqueDishes.values()].map((item) => [item.restaurantId, item])).values()]
+      : [...uniqueDishes.values()];
+    const options = comparisonPool.slice(other ? 1 : 0, (other ? 1 : 0) + (count ?? comparisonPool.length));
     if (!options.length)
       return other
         ? "I could not find a cheaper matching option in the previous results. Your cart was not changed."
@@ -1260,7 +1263,9 @@ export class GenieAgent {
             type: "place",
             arguments: { stage: conversation.pendingRequiresHighValueApproval && !conversation.approvalNonce ? "approve" : "commit" },
           }
-        : { type: "clarify", message: "Please preview the current cart before confirming an order." };
+        : conversation.lastCart?.items.length
+          ? { type: "preview" }
+          : { type: "clarify", message: "Your cart is empty. Add an item before requesting an order preview." };
     if (intent.action === "track") return { type: "track", arguments: {} };
     if (intent.action === "cancel") return { type: "cancel", arguments: {} };
     if (intent.action === "clear") return { type: "add", arguments: { operation: "clear" } };
@@ -1618,7 +1623,8 @@ export class GenieAgent {
       const recommendationLines = recommendationItems.map(
         (item: any, index: number) => `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"} (${item.cuisine ?? "menu item"}), ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
       );
-      return `I found ${results.length} safe restaurant option${results.length === 1 ? "" : "s"}. These varied, higher-rated menu matches are within your budget and profile; the catalogue does not provide nutrition or portion claims.\n${recommendationLines.join("\n")}\nThe first option is ${first?.name ?? "available on the menu"}${allergensText}. Say ‘add the first one’ to add it to your cart.`;
+      const dishCount = results.reduce((total: number, entry: any) => total + (entry.matchingDishes?.length ?? 0), 0);
+      return `I found ${results.length} safe restaurant option${results.length === 1 ? "" : "s"} with ${dishCount} matching dish${dishCount === 1 ? "" : "es"}. These varied, higher-rated menu matches are within your budget and profile; the catalogue does not provide nutrition or portion claims.\n${recommendationLines.join("\n")}\nThe first option is ${first?.name ?? "available on the menu"}${allergensText}. Say ‘add the first one’ to add it to your cart.`;
     }
     if (tool === "add_to_cart") {
       conversation.lastCart = {
