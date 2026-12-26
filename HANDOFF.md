@@ -294,3 +294,9 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - **Local gates:** 53/53 tests, typecheck, lint, format and build passed.
 - **Deployment:** none. No billing, publication or competition submission.
 - **Remaining blocker:** Physically delete the commented legacy planner/test-only regex dependency review, then obtain a fresh real acceptance run with zero safety failures.
+## Final recovery handoff — 2026-12-26
+
+- Current runtime was restarted from the workspace on port 3000 with MongoDB and real Gemini.
+- Real transaction journey passed search D0091, cart quantity changes, negated read-only request, preview, explicit placement, tracking and cancellation.
+- Real semantic failures remain for open-ended recommendation, cheaper alternative and four-option display. Full suite 53/53, typecheck/lint/format/build passed.
+- Deployment remains blocked; see `FINAL_PRODUCT_ACCEPTANCE.md`.

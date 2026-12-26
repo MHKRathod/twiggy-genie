@@ -179,3 +179,7 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - A single real Gemini probe is sufficient to establish quota availability; do not retry repeatedly.
 - Real acceptance has zero tolerance for unauthorized mutations. The observed negated-add mutation blocks deployment even though deterministic tests pass after the correction.
 - Raw customer text is the correct input for deterministic negation safety; language normalization must not transform safety keywords before enforcement.
+## 2026-12-26 — final recovery release decision
+
+- Do not deploy while real open-ended recommendation and comparison requests still produce incorrect structured intents.
+- Keep the verified transaction/safety correction and report the semantic failures rather than adding phrase-specific routing.

@@ -312,3 +312,8 @@ a
 - Bounded real journey failed at turn 8: “Do not add anything; only show the cart” executed `add_to_cart` for D0091 quantity 1. Run stopped immediately; no deployment or billing change.
 - Corrected raw-text negation enforcement and added a provider-adversarial assertion. Full suite 53/53, typecheck, lint, format and build passed.
 - Release remains blocked by the real safety failure. Legacy planner text still needs physical deletion before final cleanup is complete.
+## Final recovery checkpoint — 2026-12-26
+
+- Replaced stale port-3000 backend with current MongoDB/real-Gemini workspace runtime.
+- Verified a continuous real transactional journey and corrected raw negation safety.
+- Remaining release blocker is semantic relevance/comparison behavior; no deployment.

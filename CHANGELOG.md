@@ -209,3 +209,8 @@ All entries are chronological and describe verified workspace changes. No creden
 - Probed real Gemini once; quota was available.
 - Stopped real acceptance after a negated customer instruction caused an actual D0091 cart mutation.
 - Added raw-text negation enforcement and provider-adversarial regression coverage. No deployment performed.
+## 2026-12-26 — final product recovery
+
+- Restarted and verified the current local MongoDB/real-Gemini runtime.
+- Verified cart, quantity, negation, checkout, tracking and cancellation journey.
+- Added final acceptance report; deployment remains blocked by unresolved semantic relevance failures.

@@ -106,3 +106,8 @@ The deterministic orchestration layer can still override a semantically better G
 - **Remaining cleanup:** the detached legacy planner is commented out of the active TypeScript path but still present as source text alongside the explicit test adapter. A further physical deletion is still required before claiming cleanup complete.
 
 **Verdict: TARGETED FIX REQUIRED.**
+## Phase 12E recovery addendum — runtime verified (2026-12-26)
+
+- Restarted port 3000 from the current workspace; verified MongoDB and real Gemini.
+- Continuous real journey passed exact D0091 search/add/set-quantity/remove, negated view-cart, preview, explicit place, tracking and cancellation with final authoritative cart empty.
+- Unseen semantic failures remain for open-ended filling-meal recommendation, cheaper alternative selection and displaying four options. No deployment.
