@@ -1306,6 +1306,10 @@ export class GenieAgent {
     }
     if (intent.action === "track") return { type: "track", arguments: {} };
     if (intent.action === "cancel") {
+      const hadPendingConfirmation = Boolean(conversation.pendingConfirmationId);
+      conversation.pendingConfirmationId = undefined;
+      conversation.pendingRequiresHighValueApproval = undefined;
+      conversation.approvalNonce = undefined;
       // A failed cancellation must not become a sticky command for later turns.
       // Only the current message can authorize cancellation; otherwise recover a
       // plainly expressed food request as a safe, read-only search.
@@ -1333,6 +1337,12 @@ export class GenieAgent {
             },
           };
         } else return clarify("What would you like to search for? Your previous cancellation was not repeated.");
+      } else if (!conversation.lastOrderId) {
+        return respond(
+          hadPendingConfirmation
+            ? "Understood. I will not place the order. Your cart remains unchanged; I can prepare a fresh preview whenever you are ready."
+            : "There is no eligible order to cancel. Your cart remains unchanged.",
+        );
       } else return { type: "cancel", arguments: {} };
     }
     recordIntent?.(intent);

@@ -362,4 +362,33 @@ describe("Phase 12 core orchestration", () => {
     expect(result.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { query: "biryani" } });
     expect(result.tools.some((tool) => tool.tool === "cancel_order")).toBe(false);
   });
+
+  it("invalidates checkout confirmation on cancellation and requires a fresh preview", async () => {
+    let calls = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        calls += 1;
+        return calls === 1
+          ? { intent: { action: "search", query: "chicken biryani", constraints: { city: "Hyderabad" } } }
+          : calls === 2
+            ? { intent: { action: "add", reference: { type: "position", value: 1 }, quantity: 1 } }
+            : calls === 3
+              ? { intent: { action: "preview" } }
+              : calls === 4
+                ? { intent: { action: "cancel" } }
+                : { intent: { action: "confirm" } };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const search = await chat(app, token, "Find chicken biryani in Hyderabad.");
+    await chat(app, token, "Add the first result to my cart", search.conversationId);
+    const preview = await chat(app, token, "Preview my order", search.conversationId);
+    expect(preview.tools[0]).toMatchObject({ tool: "preview_order" });
+    const cancelled = await chat(app, token, "I don't want to place it yet; cancel this checkout.", preview.conversationId);
+    expect(cancelled.tools.some((tool) => tool.tool === "cancel_order")).toBe(false);
+    expect(cancelled.assistant).toContain("will not place the order");
+    const recovered = await chat(app, token, "Okay, place the order now.", cancelled.conversationId);
+    expect(recovered.tools[0]).toMatchObject({ tool: "preview_order" });
+    expect(recovered.tools.some((tool) => tool.tool === "place_order")).toBe(false);
+  });
 });
