@@ -1058,6 +1058,7 @@ export class GenieAgent {
       recordIntent?.({ ...intent, action: "new_order", informationOnly: true });
       return respond("Sure ? we can start a new order. What would you like to eat?");
     }
+    if (/\b(?:preview|final order summary|order summary)\b/i.test(rawText)) return { type: "preview" };
     if (
       negated &&
       /\b(?:show|view|what|total)\b.*\bcart\b/.test(rawText) &&
@@ -1732,7 +1733,10 @@ export class GenieAgent {
       conversation.pendingConfirmationId = value.confirmationId;
       conversation.pendingRequiresHighValueApproval = Boolean(value.requiresHighValueConfirmation);
       conversation.approvalNonce = undefined;
-      const lines = (value.items ?? []).map((item: any) => `${item.quantity} × ${item.name} (₹${item.price})`);
+      const restaurant = value.restaurant?.name ? ` at ${value.restaurant.name}` : "";
+      const lines = (value.items ?? []).map(
+        (item: any) => `${item.quantity} × ${item.name}${restaurant} (₹${item.unitPrice ?? item.price} each; line total ₹${item.price})`,
+      );
       const summary = lines.length ? `\n${lines.join("\n")}` : "";
       return conversation.pendingRequiresHighValueApproval
         ? `Your preview:${summary}\nTotal: ₹${value.total}. This is above ₹2,000. Please explicitly confirm the additional high-value approval step.`
