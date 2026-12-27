@@ -64,7 +64,7 @@ describe("Genie authenticated chat", () => {
     const preview = await chat(baseUrl, token, "preview my order", conversationId);
     expect(preview.text).toContain('"tool":"preview_order"');
     expect(preview.text).toContain("Please explicitly confirm");
-    const placed = await chat(baseUrl, token, "yes, place it", conversationId);
+    const placed = await chat(baseUrl, token, "Yes, I confirm. Place this order.", conversationId);
     expect(placed.text).toContain('"tool":"place_order"');
     expect(placed.text).toContain("Order placed successfully");
   });

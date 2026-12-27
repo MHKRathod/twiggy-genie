@@ -239,6 +239,71 @@ describe("Phase 12 core orchestration", () => {
     });
   });
 
+  it("resolves a named dish against the latest displayed list before hidden duplicates", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        if (call === 1)
+          return { intent: { action: "search", query: "chicken biryani", constraints: { city: "Hyderabad", maxPrice: 500 } } };
+        if (call === 2)
+          return {
+            intent: {
+              action: "select",
+              reference: { type: "named", name: "Hyderabadi Chicken Biryani (Combo)", restaurant: "Tiffin Express 76" },
+              informationOnly: true,
+            },
+          };
+        return {
+          intent: {
+            action: "add",
+            reference: { type: "selected" },
+          },
+        };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const first = await chat(app, token, "Chicken biryani under 500.");
+    const selected = await chat(app, token, "Hyderabadi Chicken Biryani (Combo) at Tiffin Express 76", first.conversationId);
+    expect(selected.tools).toEqual([]);
+    expect(selected.assistant).toContain("Tiffin Express 76");
+    const added = await chat(app, token, "Add that to my cart", selected.conversationId);
+    expect(added.tools[0]).toMatchObject({ tool: "add_to_cart", arguments: { operation: "add", dishId: "D1898", quantity: 1 } });
+    const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`);
+    expect(cart.body.cart.items).toEqual([expect.objectContaining({ dishId: "D1898", unitPrice: 286, quantity: 1 })]);
+  });
+
+  it("starts a new ordering journey without clearing an existing cart", async () => {
+    const provider: GenieProvider = {
+      async plan() {
+        return { intent: { action: "new_order" } };
+      },
+    };
+    const { app, token, store } = await fixture(provider);
+    const user = [...store.users.values()][0];
+    const conversationId = (await chat(app, token, "New order")).conversationId as string;
+    const conversation = store.conversations.get(conversationId)!;
+    conversation.lastSearch = { city: "Hyderabad", query: "chicken biryani", results: [] };
+    store.getCart(user.id).items = [
+      {
+        dishId: "D0695",
+        name: "Hyderabadi Chicken Biryani (Combo)",
+        quantity: 1,
+        unitPrice: 272,
+        price: 272,
+        restaurantId: "R028",
+        allergens: [],
+        vegType: "nonveg",
+        jainFriendly: false,
+        prepMinutes: 10,
+      },
+    ];
+    const fresh = await chat(app, token, "New order", conversationId);
+    expect(fresh.assistant).toContain("What would you like to eat?");
+    expect(store.conversations.get(conversationId)?.lastSearch).toBeUndefined();
+    expect(store.conversations.get(conversationId)?.lastCart?.items).toHaveLength(1);
+  });
+
   it("does not mutate the cart when the customer explicitly negates an action", async () => {
     const { app, token } = await fixture();
     const search = await chat(app, token, "Show me masala dosa in Bengaluru.");
