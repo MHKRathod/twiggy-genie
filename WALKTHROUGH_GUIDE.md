@@ -187,3 +187,10 @@ The real acceptance run found a safety issue that deterministic provider fixture
 - `executeIntent` protects the cart from over-budget quantity changes and invalidates stale confirmation after refusal.
 - `renderComparison` uses the selected dish as the strict cheaper reference, while response formatting lists authoritative recommendation and cart items.
 
+# Final correction walkthrough — 2026-12-26
+
+- `SemanticIntent.constraints.restaurant` preserves restaurant identity independently of food terms.
+- `searchPlan()` forwards the restaurant name; `search_restaurants` applies the authenticated catalogue filter.
+- The executor validates the latest message before allowing cancellation and keeps information-only searches executable when mutation language is negated.
+- Named cart changes use structured references plus authoritative cart/search metadata; unresolved or ambiguous targets are rejected safely.
+- Customer-visible cart, dish-detail and tracking responses are assembled from MCP results, not model claims.

@@ -8,7 +8,7 @@ import { cartTotal, cartView, lineFromDish, validateCart, verifyBearerToken } fr
 import type { Cart, Order } from "./types.js";
 import { MemoryStore } from "./store.js";
 import { randomUUID } from "node:crypto";
-import { searchScore } from "./search.js";
+import { normalizeSearchText, searchScore } from "./search.js";
 
 const emptyInput = {};
 const outputSchema = { result: z.unknown() };
@@ -37,6 +37,11 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
       inputSchema: {
         city: citySchema,
         query: z.string().trim().min(1).max(120).optional(),
+        restaurantId: z
+          .string()
+          .regex(/^R\d{3}$/)
+          .optional(),
+        restaurantName: z.string().trim().min(1).max(120).optional(),
         cuisine: z.string().trim().min(1).max(80).optional(),
         diet: dietSchema.optional(),
         jain: z.boolean().optional(),
@@ -57,6 +62,10 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
           (restaurant) =>
             restaurant.city === input.city &&
             restaurant.is_open &&
+            (!input.restaurantId || restaurant.id === input.restaurantId) &&
+            (!input.restaurantName ||
+              normalizeSearchText(restaurant.name).includes(normalizeSearchText(input.restaurantName)) ||
+              normalizeSearchText(input.restaurantName).includes(normalizeSearchText(restaurant.name))) &&
             (!input.cuisine || restaurant.cuisine.toLowerCase() === input.cuisine.toLowerCase()) &&
             (!input.minRating || restaurant.rating >= input.minRating),
         )
@@ -85,7 +94,10 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
               (a, b) =>
                 (searchScore(input.query, restaurant, b) ?? 0) - (searchScore(input.query, restaurant, a) ?? 0) || b.rating - a.rating,
             );
-          return { restaurant, matchingDishes: matches.slice(0, 5) };
+          return {
+            restaurant,
+            matchingDishes: matches.map((dish) => ({ ...dish, estimatedEtaMinutes: estimateEta(profile, restaurant, dish.prep_minutes) })),
+          };
         })
         .filter((entry) => entry.matchingDishes.length > 0);
       return result({ results });
@@ -137,6 +149,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
       const profile = authenticated();
       if (!profile) return failure("UNAUTHORIZED", "Authentication is required.");
       const cart = structuredClone(store.getCart(profile.id));
+      if (operation !== "clear" && budget !== undefined) cart.budgetOverride = budget;
       const selected =
         itemIndex === undefined ? (dishId ? cart.items.find((item) => item.dishId === dishId) : undefined) : cart.items[itemIndex];
       if (operation === "clear") {
@@ -174,7 +187,12 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
         if (operation === "replace") {
           if (!selected) return failure("CART_ITEM_NOT_FOUND", "The dish to replace is not in the cart.");
           cart.items = cart.items.filter((item) => item.dishId !== selected.dishId);
-          cart.items.push(lineFromDish(dish, quantity, restaurant.id));
+          const existing = cart.items.find((item) => item.dishId === dish.id);
+          const nextQuantity = (existing?.quantity ?? 0) + quantity;
+          if (nextQuantity > 50) return failure("INVALID_QUANTITY", "Quantity cannot exceed 50.");
+          const line = lineFromDish(dish, nextQuantity, restaurant.id);
+          if (existing) Object.assign(existing, line);
+          else cart.items.push(line);
         } else {
           const existing = cart.items.find((item) => item.dishId === dish.id);
           const nextQuantity = (existing?.quantity ?? 0) + quantity;

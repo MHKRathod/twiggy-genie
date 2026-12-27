@@ -209,3 +209,21 @@ The Phase 3 implementation is locally testable with `MemoryStore` and production
 - Do not claim public order placement, tracking-after-placement or cancellation because those were not rerun in the final timebox.
 - Use the verdict READY TO SUBMIT WITH DOCUMENTED LIMITATIONS and provide exact transcript/evidence and interview documents.
 
+# 2026-12-26 - supplied grounding repair blocked
+
+- Applied the independent repair package exactly after a clean compatibility check; no independent AI redesign was introduced.
+- Do not weaken the failing regression. The phrase "pick the cheaper one" is a tie-break, but `genie.ts:968` classifies it as a cheaper-alternative request and `genie.ts:1290` requires a comparison target.
+- Stop before real-provider acceptance and deployment until the supplied implementation or its regression test is corrected by an authorized follow-up.
+
+# 2026-12-26 - basic search gate blocked by Atlas
+
+- After the tie-break fix and 57/57 automated pass, start the real updated backend only in MongoDB/Gemini mode.
+- Atlas TLS failed during `MongoPersistenceAdapter.connect`; do not switch to memory, weaken TLS, or claim the 12 search cases were tested.
+
+# Final correction decisions — 2026-12-26
+
+- Restaurant identity is now an independent semantic constraint and is sent to MCP as `restaurantName`; MCP resolves it against authoritative restaurant records. Catalogue IDs remain backend-owned.
+- A stale `cancel` plan is never executable unless the latest customer message explicitly authorizes cancellation. A recoverable food request becomes a safe read-only search; otherwise the agent clarifies.
+- Cart target resolution checks structured named references, authoritative displayed metadata, and cart fragments before the single-item fallback. Ambiguous references still clarify.
+- Mutation prohibitions are separate from information requests: a negated cart mutation no longer suppresses a valid search.
+- Response formatters now include restaurant, line price/total, dietary classification, listed allergens, and order total from authoritative results.

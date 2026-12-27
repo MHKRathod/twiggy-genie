@@ -61,7 +61,7 @@ describe("Phase 10 language and cart regressions", () => {
       .set("authorization", `Bearer ${token}`)
       .expect(200);
     const dishes = search.body.results.flatMap((entry: any) => entry.matchingDishes);
-    const cheapest = [...dishes].sort((a, b) => a.price - b.price)[0];
+    const cheapest = [...dishes].sort((a, b) => a.price - b.price || b.rating - a.rating || a.id.localeCompare(b.id))[0];
     const cart = await request(app).get("/api/cart").set("authorization", `Bearer ${token}`).expect(200);
     expect(cart.body.cart.items[0].dishId).toBe(cheapest.id);
   });
