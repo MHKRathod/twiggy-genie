@@ -317,25 +317,6 @@ a
 - Replaced stale port-3000 backend with current MongoDB/real-Gemini workspace runtime.
 - Verified a continuous real transactional journey and corrected raw negation safety.
 - Remaining release blocker is semantic relevance/comparison behavior; no deployment.
-
-## Final production acceptance and interview handoff - 2026-12-26
-
-- Public root/health, real Gemini SSE, fresh eval token, authenticated MCP initialize and unauthenticated MCP rejection were verified against the deployed URL.
-- Public exact replay reached turns 1-13 with one conversation ID. Public turns 3 and 9 were partial semantic results; public turn 14 and public placement/cancellation were not run. Complete corrected 14-turn replay remains local MongoDB evidence.
-- Created final submission matrix, public transcript/state evidence, architecture walkthrough, 50-question interview guide and two-hour study plan.
-
-## Supplied grounding repair - blocked acceptance - 2026-12-26
-
-- Applied `D:/Portfolio/Twiggy-AI-Fix/ai-agent-grounding.patch` after `git apply --check` passed.
-- New Phase 13 HTTP/MCP grounding regression passed; 56 existing tests plus the new test produced **56 passed, 1 failed** across 13 files.
-- Failure: the original journey's tie-break request contains "cheaper"; `executeIntent` treats it as `comparisonMode=cheaper`, reaches `genie.ts:1290`, and asks for a comparison target instead of selecting highest rating with cheapest tie-break.
-- Typecheck, lint, format check and production build passed. Real Gemini/MongoDB acceptance, deployment and publication were not run because the automated acceptance gate failed.
-
-## Basic food-search accuracy gate - 2026-12-26
-
-- Fixed the supplied repair's tie-break classification: `cheaper` is no longer treated as a cheaper-alternative comparison when it follows a tie/same-rating condition.
-- Full suite now passes **57/57 across 13 files**; typecheck, lint, format and build pass.
-- Real Gemini/MongoDB search journey was blocked before HTTP listen because Atlas returned `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` and `ReplicaSetNoPrimary`. No mock fallback, TLS weakening, repeated retry, or search-result claim was made.
 # Exact customer acceptance â€” 2026-12-26
 
 - Replayed the required 14-turn Hyderabad/nonveg conversation with real Gemini and MongoDB on the restarted current workspace backend.
@@ -350,17 +331,3 @@ a
 - New transcript and JSON evidence artifacts are committed in `aaca746`.
 - Deployment remains pending because no Git remote is configured in this checkout.
 
-# Final minor correction and publication status — 2026-12-26
-
-- Distinct-dish comparison and fresh-preview-after-refusal corrections are implemented and covered by tests.
-- Representative images are deterministic ID-stable SVG data URIs: 120 restaurants and 3,000 dishes, with no computed duplicates.
-- Public GitHub `main` is `4a0564b36a4f3709bd23892d35e6b18e4279aee6`; Render auto-deploy/public revision verification remains pending.
-
-# Final root-cause correction — 2026-12-26
-
-- Implemented focused fixes for restaurant-specific search identity, named cart-item resolution, stale cancellation recovery, negated read-only searches, and complete cart/dish/order response facts.
-- Added 4 targeted orchestration regressions; focused suite passed 15/15 and full suite passed 61/61 across 13 files.
-- Typecheck, lint, format check, and production build passed after the correction.
-- Real local runtime restarted from the repaired source with Gemini and MongoDB. Health reported 120 restaurants and 3,000 dishes; real Gemini emitted `provider: gemini`, model `gemini-3.5-flash-lite`.
-- Real restaurant-specific smoke passed: Gemini separated `Masala Point 100` from `Veg Dum Biryani`; MCP returned authoritative restaurant `R100` and six real dish records.
-- No deployment was performed. Owner manual acceptance remains required for the full 29-message journey.

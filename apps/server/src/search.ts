@@ -25,7 +25,6 @@ const searchStopWords = new Set([
   "me",
   "menu",
   "nice",
-  "new",
   "now",
   "of",
   "office",

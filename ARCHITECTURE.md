@@ -202,6 +202,3 @@ Negation enforcement is performed from the raw customer message before execution
 - Recommendation formatting now presents multiple authoritative catalogue matches and keeps displayed first-result identity aligned with entity resolution.
 - Executor validation now enforces budget-safe quantity mutation, refusal invalidation, strict cheaper comparison, and truthful no-order tracking.
 
-# Focused orchestration correction — 2026-12-26
-
-The semantic plan now carries restaurant identity separately from food query. The executor passes the restaurant name to the authenticated MCP search, where matching is constrained to the real catalogue restaurant; no ID is invented by Gemini. Conversation state clears stale restaurant constraints when starting a new food query. Authorization rejects stale cancellation actions and keeps read-only search independent from mutation prohibitions. Cart and factual response rendering remain backend-authoritative.
