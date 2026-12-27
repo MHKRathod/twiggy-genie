@@ -120,7 +120,7 @@ export function cleanLabel(text: string): string {
 
 export function exactPriceIn(text: string): number | undefined {
   const match = text.match(
-    /₹\s*(\d{1,6})\b|\b(?:costing|priced at|price of|exactly)\s*(?:rs\.?|inr)?\s*(\d{1,6})\b|\b(\d{1,6})\s*(?:rupees|rupaye|inr)\b/i,
+    /(?:₹|â‚¹)\s*(\d{1,6})\b|\b(?:costing|priced at|price of|exactly)\s*(?:(?:₹|â‚¹)|rs\.?|inr)?\s*(\d{1,6})\b|\b(\d{1,6})\s*(?:rupees|rupaye|inr)\b/i,
   );
   return match ? Number(match[1] ?? match[2] ?? match[3]) : undefined;
 }
