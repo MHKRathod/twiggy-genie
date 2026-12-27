@@ -122,3 +122,29 @@ Final real-Gemini replay completed locally on the same 14-turn conversation afte
 - Format: generated SVG data URIs, lazy-loaded with `loading="lazy"` and `decoding="async"`; no paid API, external URL, or random refresh source.
 - Licensing/attribution: no third-party photographs used. Images are clearly labeled “Representative … image” and are not claimed to be actual restaurant photographs.
 - Dish safety: vegetarian/Jain dishes receive their own ID-stable representative imagery and are never assigned chicken imagery.
+
+## Publication and deployment
+
+- GitHub publication: **PASS**, public `main` at `4a0564b36a4f3709bd23892d35e6b18e4279aee6`.
+- Render health/frontend: **PASS**, HTTP 200 and MongoDB 120/3,000; the current public root serves `/assets/index-BAy5wNkr.js`.
+- New revision public smoke: **PARTIALLY VERIFIED** through public root, health, eval-token, real Gemini SSE and MCP checks; dashboard inspection and complete public order lifecycle were not performed.
+
+## Final production acceptance and interview handoff update — 2026-12-26
+
+The public service was rechecked after the previous report. It now serves HTTP 200 at the root with `/assets/index-BAy5wNkr.js`; `/health` returned MongoDB persistence and the expected 120/3,000 dataset counts. A fresh public evaluation token was issued. A public SSE request reported real Gemini `gemini-3.5-flash-lite`, and authenticated MCP initialization returned HTTP 200; an unauthenticated MCP request returned HTTP 401.
+
+The exact public customer replay used one conversation ID and reached turns 1–13. Turns 3 and 9 were **PARTIAL** because Gemini selected a search action instead of the corrected comparison path on this public run. The complete 14-turn real-Gemini/MongoDB replay remains verified locally in [CUSTOMER_TRANSCRIPT_AFTER.md](./CUSTOMER_TRANSCRIPT_AFTER.md) and [CUSTOMER_STATE_EVIDENCE.json](./CUSTOMER_STATE_EVIDENCE.json). Public turn 14, public placement, public tracking after placement and public cancellation were not run in this final check; they are not claimed as live evidence.
+
+Required submission and interview documents:
+
+- [COMPETITION_SUBMISSION_READY.md](./COMPETITION_SUBMISSION_READY.md)
+- [FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md](./FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md)
+- [FINAL_PUBLIC_STATE_EVIDENCE.json](./FINAL_PUBLIC_STATE_EVIDENCE.json)
+- [INTERVIEW_MASTER_GUIDE.md](./INTERVIEW_MASTER_GUIDE.md)
+- [SOURCE_CODE_WALKTHROUGH.md](./SOURCE_CODE_WALKTHROUGH.md)
+- [INTERVIEW_QUESTIONS_AND_ANSWERS.md](./INTERVIEW_QUESTIONS_AND_ANSWERS.md)
+- [TWO_HOUR_INTERVIEW_STUDY_PLAN.md](./TWO_HOUR_INTERVIEW_STUDY_PLAN.md)
+
+Final verdict: **READY TO SUBMIT WITH DOCUMENTED LIMITATIONS**. No competition submission was made.
+
+Exact local verification commit for this handoff: `2355d3ddd32f457ee18c4e45c6f1867436b364af`. Public GitHub release remains `4a0564b36a4f3709bd23892d35e6b18e4279aee6`.

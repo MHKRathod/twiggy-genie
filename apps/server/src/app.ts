@@ -418,7 +418,7 @@ export function createApp(store = new MemoryStore(loadDataset()), provider?: Gen
             );
           return {
             restaurant,
-            matchingDishes: matches.slice(0, 5),
+            matchingDishes: matches.map((dish) => ({ ...dish, estimatedEtaMinutes: estimateEta(user, restaurant, dish.prep_minutes) })),
             estimatedEtaMinutes: matches[0] ? estimateEta(user, restaurant, matches[0].prep_minutes) : undefined,
           };
         })

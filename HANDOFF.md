@@ -317,3 +317,58 @@ Obtain the exact Render Oregon shared outbound CIDRs, obtain owner approval, add
 - Deployment: not performed; this checkout has no configured Git remote, so Render cannot receive this commit through the existing GitHub path. No public smoke claim is made.
 - Next task: configure/approve the repository deployment remote, then deploy this exact commit and run public smoke testing.
 
+# Final minor correction and publication status — 2026-12-26
+
+- Corrected comparison consistency by preserving distinct dish IDs across display/storage; corrected post-refusal placement to create a fresh itemized preview.
+- Added deterministic representative image generation in the frontend: 120 unique restaurant assignments and 3,000 unique dish assignments, zero computed duplicate assignments, no third-party photos.
+- Local gates: 56/56 tests, typecheck, lint and build passed.
+- Published clean dataset-safe public `main` commit `4a0564b36a4f3709bd23892d35e6b18e4279aee6`.
+- Public health/frontend remain available, but Render still serves the prior asset hash `index-RSkm4Wta.js`; the Render dashboard requires interactive authentication in this session, so deployment of the new commit is not verified.
+- No public mutations or orders were created against the stale deployment.
+
+# Final production acceptance and interview handoff - 2026-12-26
+
+- Current phase: final production verification and submission readiness.
+- Verified live: public root/health, MongoDB dataset counts, fresh eval token, real Gemini SSE, authenticated MCP initialize, and unauthenticated MCP rejection. GitHub main is `4a0564b36a4f3709bd23892d35e6b18e4279aee6`; public asset is `index-BAy5wNkr.js`.
+- Verified locally: full corrected 14-turn real-Gemini/MongoDB replay, 56/56 tests, typecheck, lint, format and build.
+- Not verified on current public revision: public turn 14, public placement/tracking/cancellation after placement, browser-wide image load sweep and microphone hardware behavior.
+- Created: `COMPETITION_SUBMISSION_READY.md`, `FINAL_PUBLIC_CUSTOMER_TRANSCRIPT.md`, `FINAL_PUBLIC_STATE_EVIDENCE.json`, `INTERVIEW_MASTER_GUIDE.md`, `SOURCE_CODE_WALKTHROUGH.md`, `INTERVIEW_QUESTIONS_AND_ANSWERS.md`, `TWO_HOUR_INTERVIEW_STUDY_PLAN.md`.
+- Verdict: READY TO SUBMIT WITH DOCUMENTED LIMITATIONS. No automatic competition submission.
+
+# Supplied grounding repair verification - 2026-12-26
+
+- **Applied:** `D:\Portfolio\Twiggy-AI-Fix\ai-agent-grounding.patch`; compatibility check passed.
+- **Automated results:** Phase 13 grounding regression passed; full run had **56 passed / 1 failed** across 13 files. Typecheck, lint, format check and production build passed.
+- **Blocking defect:** the tie-break wording "If two have the same rating, pick the cheaper one" is classified as a cheaper comparison by `apps/server/src/genie.ts:968`; `apps/server/src/genie.ts:1290` then asks "Which dish should I compare prices against?" instead of selecting highest-rated with cheapest tie-break.
+- **Not run:** real Gemini/MongoDB acceptance journey, additional Gemini requests, deployment and public smoke, because the automated gate failed.
+- **Working tree:** applied source/test changes remain uncommitted; unrelated existing `.vscode` and evaluation artifacts remain preserved.
+- **Recommended next task:** fix the tie-break classification with a targeted assertion, rerun all gates, then run the exact real acceptance journey from `D:\Portfolio\Twiggy-AI-Fix\READ_ME_FIRST.md`.
+
+# Basic food-search acceptance - 2026-12-26
+
+- Tie-break correction applied in `apps/server/src/genie.ts`; automated gates pass: **57/57**, typecheck, lint, format and build.
+- Real updated MongoDB/Gemini backend startup was attempted once on port 3020. MongoDB Atlas failed before listen with `ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR` / `ReplicaSetNoPrimary`.
+- The 12 real searches were **NOT RUN**. No mock fallback, TLS workaround, repeated retry, deployment or fabricated result evidence was used.
+- Recommended next task: restore Atlas TLS/replica-set availability, then rerun only the 12 basic search conversations.
+
+# Handoff update — 2026-12-26 final root-cause correction
+
+## Verified milestone
+
+Focused orchestration corrections are implemented in the current workspace. Restaurant-specific Gemini intent is separated from food query and reaches MCP as a catalogue-filtered restaurant name. Named cart references, stale cancellation recovery, negated read-only searches, and factual cart/dish/order renderers are covered by targeted tests.
+
+## Evidence
+
+- Full automated suite: 13 files / 61 tests passed.
+- Typecheck, lint, format check and production build passed.
+- Local frontend: `http://127.0.0.1:5173/`.
+- Local backend: `http://127.0.0.1:3000/health` returned MongoDB mode with 120 restaurants and 3,000 dishes.
+- Real Gemini smoke: provider `gemini`, model `gemini-3.5-flash-lite`; restaurant-specific query returned authoritative restaurant `R100` and six dishes.
+
+## Changed files
+
+`apps/server/src/genie.ts`, `apps/server/src/mcp.ts`, `apps/server/src/search.ts`, `apps/server/src/types.ts`, and `tests/phase12-orchestration.test.ts`.
+
+## Limitations and next task
+
+The exact 29-message real-Gemini journey has not been replayed in this milestone; the evidence includes prior real search evidence plus the new focused real smoke. No deployment was performed. Next task: owner manual acceptance of the local runtime, then decide whether to release.

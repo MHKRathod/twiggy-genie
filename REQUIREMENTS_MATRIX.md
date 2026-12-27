@@ -197,3 +197,12 @@ M3a and M3b are implemented locally: the official SDK Streamable HTTP endpoint, 
 - Automated regression/typecheck/lint/build: PASS.
 - Public deployment/smoke: NOT RUN because no Git remote is configured.
 
+# Final correction verification — 2026-12-26
+
+| Requirement | Implementation | Verification |
+|---|---|---|
+| Restaurant-specific search | Structured restaurant constraint and MCP catalogue filter | Controlled regression + real Gemini/Mongo smoke returned R100 and six dishes |
+| Named quantity mutation | Structured named/cart reference resolution | Controlled regression updated D0695 to quantity 2 |
+| Cancellation recovery | Latest-message authorization gate | Controlled stale-cancel regression invoked search, never cancel |
+| Negated read-only search | Search and mutation permissions handled separately | Controlled regression searched masala dosa without cart mutation |
+| Complete factual rendering | Cart, dish details and tracking include authoritative fields | Source regression gates and type/build passed |
