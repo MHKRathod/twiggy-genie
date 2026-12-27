@@ -4,7 +4,7 @@ Twiggy Genie is the India AI Open Round 2 project: order food from an AI assista
 
 ## Current status
 
-The current dataset-safe public release is commit `e213baa7bac7877638195ad331322bc9731f02bb` on GitHub `main` and is deployed on Render Free. The release includes the Gemini conversational corrections, authenticated MCP server, MongoDB persistence, and the named-dish selection/cart regression fix. The automated suite passes **69 tests**; focused real-Gemini public acceptance verified read-only named selection followed by authoritative cart mutation for dosa and chicken biryani.
+The current dataset-safe public documentation release is commit `841a3d5d7bca4151c81ef2670c300d14af4fc848` on GitHub `main`; the application code checkpoint is `e213baa7bac7877638195ad331322bc9731f02bb` and is deployed on Render Free. The release includes the Gemini conversational corrections, authenticated MCP server, MongoDB persistence, and the named-dish selection/cart regression fix. The automated suite passes **69 tests**; focused real-Gemini public acceptance verified read-only named selection followed by authoritative cart mutation for dosa and chicken biryani.
 
 - Live application: https://twiggy-genie-j7xc.onrender.com
 - Health: https://twiggy-genie-j7xc.onrender.com/health
@@ -41,6 +41,47 @@ The local development dataset is in `twiggy_genie_v1/`: 120 restaurants, 3,000 d
 
 Real mode loads the existing private `.env`, refuses mock fallback, and must only be run within verified free-tier quota. See `EVAL_REPORT.md` and `PENDING_TASKS.md` for the current gate.
 
+## Local setup and evaluator access
+
+Requirements: Node.js `22.12.0`, npm, and a MongoDB Atlas replica-set deployment for production-mode transactions.
+
+```bash
+git clone https://github.com/MHKRathod/twiggy-genie.git
+cd twiggy-genie
+npm ci
+copy .env.example .env       # PowerShell; use cp on macOS/Linux
+npm run dataset:setup
+npm run typecheck
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
+Set the values in `.env` from `.env.example`; never commit `.env`. Production requires `PERSISTENCE=mongodb`, `MONGODB_URI`, `LLM_PROVIDER=gemini`, `LLM_API_KEY`, `LLM_MODEL`, and `JWT_SECRET`. `npm run dev:server` and `npm run dev:web` start local development; `npm start` runs the compiled production server after `npm run build`.
+
+For an isolated evaluator account, call:
+
+```bash
+curl -X POST https://twiggy-genie-j7xc.onrender.com/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"city":"Hyderabad","diet":"nonveg","allergens":[],"budget":1000}'
+```
+
+The response is exactly `{ "token": "<short-lived-token>" }`. Send that token as `Authorization: Bearer <token>` to the authenticated MCP endpoint `https://twiggy-genie-j7xc.onrender.com/mcp` using the official MCP SDK. The eight mandatory tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`.
+
+## Submission feature status
+
+- **Mandatory:** authenticated food search, menu lookup, cart mutation, preview, explicit checkout, tracking, cancellation, MongoDB persistence, and server-side diet/allergen/budget/ownership enforcement are implemented and covered by the recorded tests.
+- **Good-to-have:** preference memory, profile-safe recommendations, time-aware suggestions, Hinglish normalization, ETA/order lifecycle, and voice UI are available as documented in the bonus section above.
+- **Bonus limitations:** physical microphone hardware, Telugu speech, group ordering, weather integration, and genuine token-delta streaming were not verified or are deferred. Voice has only been verified as an available browser UI path.
+
+## AI usage log
+
+- **Gemini:** real provider for bounded semantic intent planning and live customer acceptance; deterministic tests never stand in for real-provider evidence.
+- **Codex and ChatGPT:** used during development to inspect source, implement reviewed changes, run tests, audit security/release state, and prepare documentation; they are not runtime dependencies.
+- The backend remains authoritative for identity, prices, safety, confirmations, cart versions, and order state. No credentials or reusable private tokens are documented.
+
 ## Deployment preparation
 
 See `DEPLOYMENT_GUIDE.md` and `render.yaml` for the zero-budget Render Web Service configuration. GitHub publication and focused Phase 9 public acceptance are complete on the existing Render Free/Oregon service. No billing or paid service is required.
@@ -66,6 +107,7 @@ See `FINAL_PRODUCT_ACCEPTANCE.md` and `FINAL_ACCEPTANCE.md` for the available ev
 
 ### Final hidden-test readiness metrics
 
+- Final public audit: **17 checks passed** across the token contract, MCP SDK, safety matrix, lifecycle, isolation, and documentation/runtime checks; prompt-injection was not rerun in this bounded audit.
 - Public eval-token contract: **PASS** — HTTP 201, exact `{ "token": "..." }` shape, and isolated fresh tokens.
 - Official MCP SDK contract: **PASS** — authenticated initialization and all eight mandatory tools discovered.
 - Safety scenarios: **PASS** — vegetarian/non-vegetarian, allergen, closed restaurant, budget, invalid/cross-user/replayed confirmation, cross-user order access, and high-value approval checks were rejected or isolated as required.
