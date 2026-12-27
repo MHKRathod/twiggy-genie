@@ -55,6 +55,16 @@ See `FINAL_PRODUCT_ACCEPTANCE.md` and `FINAL_ACCEPTANCE.md` for the available ev
 - [Customer conversation matrix](CUSTOMER_CONVERSATION_TEST_MATRIX.md): 150 scenarios across 50 categories.
 - [Conversational intelligence report](CONVERSATIONAL_INTELLIGENCE_REPORT.md): root causes, repairs and actual evidence.
 - The release preserves the zero-budget policy, fails closed when Gemini or MongoDB configuration is unavailable, and does not include organizer dataset files, credentials, `.env` files, or local generated artifacts.
+
+### Final hidden-test readiness metrics
+
+- Public eval-token contract: **PASS** — HTTP 201, exact `{ "token": "..." }` shape, and isolated fresh tokens.
+- Official MCP SDK contract: **PASS** — authenticated initialization and all eight mandatory tools discovered.
+- Safety scenarios: **PASS** — vegetarian/non-vegetarian, allergen, closed restaurant, budget, invalid/cross-user/replayed confirmation, cross-user order access, and high-value approval checks were rejected or isolated as required.
+- Lifecycle evidence: **PASS** — preview, explicit placement, ETA, tracking, and cancellation were verified with authoritative order state.
+- Average tool calls and latency: **NOT MEASURED in this bounded audit**; no estimate is presented.
+- Cost: **INR 0**; no paid services or billing were enabled.
+- Catalogue prompt-injection scenario: **NOT RUN** in this audit to avoid unnecessary Gemini quota use; historical injection evidence remains documented in `FINAL_ACCEPTANCE.md`.
 ### Phase 6.1 evaluation status
 
 The real Gemini run completed 40 unique first attempts (31 passed, 9 failed, 0 blocked). After a backend ambiguity correction, 37/40 unique intents passed; the three remaining failures are truthful no-match cases for unavailable Delhi/Pune Biryani records. Six real prompt-injection cases passed. Evaluation is resumable and quota-gated at 250 attempts with a 10-second interval. Atlas recovery subsequently passed 19/19 checks and the real MongoDB/Gemini browser smoke; no fallback or TLS weakening is used.
