@@ -273,6 +273,36 @@ describe("Phase 12 core orchestration", () => {
     expect(cart.body.cart.items).toEqual([expect.objectContaining({ dishId: "D1898", unitPrice: 286, quantity: 1 })]);
   });
 
+  it("keeps a provider-misclassified named dish mention read-only and persists the selected ID", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        if (call === 1) return { intent: { action: "search", query: "chicken biryani", constraints: { city: "Hyderabad" } } };
+        if (call === 2)
+          return {
+            intent: {
+              action: "add",
+              reference: { type: "named", name: "Hyderabadi Chicken Biryani (Combo)", restaurant: "Tiffin Express 76" },
+            },
+          };
+        return { intent: { action: "add", reference: { type: "selected" } } };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const searched = await chat(app, token, "show chicken biryani");
+    const selected = await chat(app, token, "Hyderabadi Chicken Biryani (Combo) at Tiffin Express 76", searched.conversationId);
+    expect(selected.tools).toEqual([]);
+    expect(selected.assistant).toContain("Tiffin Express 76");
+    expect((await request(app).get("/api/cart").set("authorization", `Bearer ${token}`)).body.cart.items).toEqual([]);
+    expect(selected.body).toContain('"action":"select"');
+    const added = await chat(app, token, "Add that to my cart", selected.conversationId);
+    expect(added.tools[0]).toMatchObject({ tool: "add_to_cart", arguments: { dishId: "D1898", quantity: 1 } });
+    expect((await request(app).get("/api/cart").set("authorization", `Bearer ${token}`)).body.cart.items).toEqual([
+      expect.objectContaining({ dishId: "D1898", quantity: 1 }),
+    ]);
+  });
+
   it("starts a new ordering journey without clearing an existing cart", async () => {
     const provider: GenieProvider = {
       async plan() {

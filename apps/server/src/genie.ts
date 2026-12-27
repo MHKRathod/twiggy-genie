@@ -1039,6 +1039,8 @@ export class GenieAgent {
     // Explicit, mechanically checkable language wins over a mistaken provider reference.
     // This is not another free-form regex query planner: it only protects actions, ordinals and requested numeric ordering.
     const mutationWords = /\b(?:add|put|remove|delete|replace|swap|clear|empty|make it|set quantity)\b/.test(rawText);
+    const explicitOrderingCue =
+      /\b(?:add|put|order|buy|get|give me|have|take|i(?:'ll| will|'d| would)\s+(?:like|have)|i\s+want|want)\b/i.test(rawText);
     const rawReplace = !negated && /\b(?:replace|swap)\b[\s\S]*\b(?:with|for)\b/i.test(message);
     if (isConfirmationRefusal(message)) {
       conversation.pendingConfirmationId = undefined;
@@ -1068,7 +1070,21 @@ export class GenieAgent {
     )
       return { type: "view_cart" };
 
-    if (rawReplace) intent = { ...intent, action: "replace", informationOnly: false };
+    if (
+      intent.action === "add" &&
+      !negated &&
+      !rawReplace &&
+      !explicitOrderingCue &&
+      (intent.reference?.type === "named" || literalTarget(message, visible.length ? visible : results).explicit)
+    ) {
+      const literal = literalTarget(message, visible.length ? visible : results);
+      intent = {
+        ...intent,
+        action: "select",
+        ...(literal.matches === 1 && literal.item ? { reference: { type: "dish_id", value: literal.item.dishId } } : {}),
+        informationOnly: true,
+      };
+    } else if (rawReplace) intent = { ...intent, action: "replace", informationOnly: false };
     else if (!negated && position !== undefined && /\b(?:add|put)\b/.test(rawText))
       intent = { ...intent, action: "add", reference: { type: "position", value: position }, informationOnly: false };
     else if (
