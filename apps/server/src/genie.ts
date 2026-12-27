@@ -13,6 +13,8 @@ import {
   mentionedPosition,
   mentionedCount,
   literalBudget,
+  exactPriceIn,
+  cleanLabel,
   literalTarget,
   matchNamed,
 } from "./conversation-results.js";
@@ -946,14 +948,17 @@ export class GenieAgent {
   }
 
   private renderComparison(results: ConversationResult[], conversation: ConversationState, count = 4, other = false) {
-    const options = results.slice(0, count);
+    const requestedCount = count;
+    const options = results.slice(0, Math.min(requestedCount, 20));
     rememberDisplayed(conversation, options);
     const lines = options.map(
       (item, index) =>
         `${index + 1}. ${item.name} at ${item.restaurantName ?? "the restaurant"}, ₹${item.price}, rating ${item.rating ?? "unavailable"}`,
     );
-    const note = options.length < count ? ` I found only ${options.length} matching options, not ${count}.` : "";
-    return `Here are ${other ? "the other " : "the "}${options.length} matching option${options.length === 1 ? "" : "s"}:${note}\n${lines.join("\n")}\nYou can choose a numbered option or ask for more details. Your cart is unchanged.`;
+    const note = options.length < requestedCount ? ` I found only ${options.length} matching options, not ${requestedCount}.` : "";
+    const continuation =
+      results.length > options.length ? ` I found ${results.length} total matches; ask for more options to continue.` : "";
+    return `Here are ${other ? "the other " : "the "}${options.length} matching option${options.length === 1 ? "" : "s"}:${note}${continuation}\n${lines.join("\n")}\nYou can choose a numbered option or ask for more details. Your cart is unchanged.`;
   }
 
   private executeIntent(
@@ -974,6 +979,8 @@ export class GenieAgent {
     const position = mentionedPosition(message) ?? mentionedPosition(normalizeHinglish(message));
     const count = mentionedCount(message);
     const budget = literalBudget(message);
+    const literalExactPrice = exactPriceIn(message);
+    const explicitExactPrice = /\b(?:costing|priced at|price of|exactly)\b/i.test(message) ? literalExactPrice : undefined;
     const tieBreakCheapest = /\b(?:tie|same rating|equal rating|if two)\b[\s\S]{0,80}\bcheaper\b/.test(rawText);
     const cheaper = !tieBreakCheapest && /\b(?:cheaper|less expensive|lower price|lower cost)\b/.test(rawText);
     const ranking = /\b(?:cheapest|lowest (?:to|price|cost)|least expensive|most affordable|ascending price)\b/.test(rawText)
@@ -1164,7 +1171,18 @@ export class GenieAgent {
     const searching = intent.action === "search" || intent.action === "recommend";
     const comparing = intent.action === "select" || intent.action === "compare";
     const fresh = searching && (intent.scope === "new" || (intent.action === "recommend" && !query && intent.scope !== "refine"));
-    const changingFood = searching && query !== undefined && query !== previous.query;
+    const changingFood = searching && query !== undefined && cleanLabel(query) !== cleanLabel(previous.query ?? "");
+    const explicitRestaurant = Boolean(restaurant && cleanLabel(message).includes(cleanLabel(restaurant)));
+    const hasExplicitPriceConstraint =
+      literalExactPrice !== undefined ||
+      budget !== undefined ||
+      /\b(?:between|at least|minimum|min|above|over|under|below|within|less than|no more than|not more than|at most|up to|budget|costing|priced at|price of|exactly|only)\b/i.test(
+        message,
+      );
+    const providerPriceChanged =
+      raw.minPrice !== previous.minPrice || raw.maxPrice !== previous.maxPrice || raw.exactPrice !== previous.exactPrice;
+    const applyProviderPriceConstraints = !changingFood || hasExplicitPriceConstraint || providerPriceChanged || intent.scope === "new";
+    const effectiveExactPrice = raw.exactPrice ?? explicitExactPrice;
     const constraints: AgentConstraints = {
       ...previous,
       ...(fresh
@@ -1174,6 +1192,7 @@ export class GenieAgent {
             restaurantId: undefined,
             minPrice: undefined,
             exactPrice: undefined,
+            explicitBudget: undefined,
             exactRating: undefined,
             minRating: undefined,
             resultCount: undefined,
@@ -1187,6 +1206,7 @@ export class GenieAgent {
             restaurantId: undefined,
             minPrice: undefined,
             exactPrice: undefined,
+            explicitBudget: undefined,
             exactRating: undefined,
             minRating: undefined,
             resultCount: undefined,
@@ -1195,7 +1215,7 @@ export class GenieAgent {
           }
         : {}),
       ...(city ? { city } : {}),
-      ...(restaurant ? { restaurant } : {}),
+      ...(restaurant && (!changingFood || explicitRestaurant) ? { restaurant } : {}),
       ...(diet ? { diet } : {}),
       ...(searching && query !== undefined ? { query } : {}),
       ...(raw.excludeAllergens
@@ -1205,10 +1225,14 @@ export class GenieAgent {
             ] as AgentConstraints["excludeAllergens"],
           }
         : {}),
-      ...(raw.minPrice !== undefined ? { minPrice: raw.minPrice } : {}),
-      ...(raw.maxPrice !== undefined || budget !== undefined ? { maxPrice: budget ?? raw.maxPrice, exactPrice: undefined } : {}),
+      ...(applyProviderPriceConstraints && raw.minPrice !== undefined ? { minPrice: raw.minPrice } : {}),
+      ...(applyProviderPriceConstraints && (raw.maxPrice !== undefined || budget !== undefined)
+        ? { maxPrice: budget ?? raw.maxPrice, exactPrice: undefined }
+        : {}),
       ...(budget !== undefined ? { explicitBudget: budget } : {}),
-      ...(raw.exactPrice !== undefined && (searching || comparing) ? { exactPrice: raw.exactPrice } : {}),
+      ...(effectiveExactPrice !== undefined && (searching || comparing)
+        ? { exactPrice: effectiveExactPrice, maxPrice: effectiveExactPrice }
+        : {}),
       ...(raw.minRating !== undefined ? { minRating: raw.minRating, exactRating: undefined } : {}),
       ...(raw.exactRating !== undefined && (searching || comparing) ? { exactRating: raw.exactRating } : {}),
       ...(raw.maxEta !== undefined ? { maxEta: raw.maxEta } : {}),
@@ -1370,7 +1394,15 @@ export class GenieAgent {
               ? "I found no cheaper matching dish. Your cart is unchanged."
               : "I found no matching options. Your cart is unchanged.",
           );
-        return respond(this.renderComparison(sorted, conversation, intent.resultCount, intent.comparisonMode === "other"));
+        const allRequested = /\b(?:all|every|entire|complete)\b[\s\S]*\b(?:options|dishes|results|items)\b/i.test(rawText);
+        return respond(
+          this.renderComparison(
+            sorted,
+            conversation,
+            intent.resultCount ?? (allRequested ? Math.min(sorted.length, 20) : undefined),
+            intent.comparisonMode === "other",
+          ),
+        );
       }
       const resolved = details ? getPosition(position) : intent.reference ? resolve(intent.reference) : sorted[0];
       if (!resolved || !profileSafe(resolved) || (!details && !pool.some((item) => item.dishId === resolved.dishId)))

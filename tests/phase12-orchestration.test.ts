@@ -136,6 +136,88 @@ describe("Phase 12 core orchestration", () => {
     expect(positional.tools[0].arguments.dishId).not.toBe("D0079");
   });
 
+  it("clears stale restaurant and temporary price filters when food changes", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        if (call <= 3)
+          return {
+            intent: {
+              action: "search",
+              query: "veg dum biryani",
+              constraints: { city: "Hyderabad", restaurant: "Masala Point 100", maxPrice: call === 3 ? 250 : 500 },
+            },
+          };
+        return {
+          intent: {
+            action: "search",
+            query: "chicken biryani",
+            constraints: { city: "Hyderabad", restaurant: "Masala Point 100", maxPrice: 250 },
+            scope: "new",
+          },
+        };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const first = await chat(app, token, "Show me Veg Dum Biryani at Masala Point 100 under 500.");
+    await chat(app, token, "Show me more Veg Dum Biryani at Masala Point 100.", first.conversationId);
+    await chat(app, token, "Show me Veg Dum Biryani at Masala Point 100 under 250.", first.conversationId);
+    const changed = await chat(app, token, "Chicken biryani under 300.", first.conversationId);
+    expect(changed.tools[0]).toMatchObject({
+      tool: "search_restaurants",
+      arguments: { query: "chicken biryani", maxPrice: 300 },
+    });
+    expect(changed.tools[0].arguments.restaurantName).toBeUndefined();
+  });
+
+  it("uses explicit exact prices and clears stale restaurant identity on context switches", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        return {
+          intent: {
+            action: "search",
+            query: call === 1 ? "veg dum biryani" : call === 2 ? "chicken biryani" : "masala dosa",
+            constraints:
+              call === 1
+                ? { city: "Hyderabad", restaurant: "Masala Point 100", maxPrice: 250 }
+                : call === 2
+                  ? { city: "Hyderabad", restaurant: "Masala Point 100", maxPrice: 250 }
+                  : { city: "Hyderabad", restaurant: "Masala Point 100", maxPrice: 250 },
+          },
+        };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const first = await chat(app, token, "Veg Dum Biryani from Masala Point 100 under 250.");
+    const exact = await chat(app, token, "Chicken biryani costing exactly ₹272.", first.conversationId);
+    expect(exact.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { query: "chicken biryani", maxPrice: 272 } });
+    expect(exact.tools[0].arguments.restaurantName).toBeUndefined();
+    const switched = await chat(app, token, "Actually, show me masala dosa under ₹200 instead.", exact.conversationId);
+    expect(switched.tools[0]).toMatchObject({ tool: "search_restaurants", arguments: { query: "masala dosa", maxPrice: 200 } });
+    expect(switched.tools[0].arguments.restaurantName).toBeUndefined();
+  });
+
+  it("shows all requested matching options up to the safe display limit", async () => {
+    let call = 0;
+    const provider: GenieProvider = {
+      async plan() {
+        call += 1;
+        return call === 1
+          ? { intent: { action: "search", query: "veg dum biryani", constraints: { city: "Hyderabad", restaurant: "Masala Point 100" } } }
+          : { intent: { action: "compare", ranking: "highest_rated" } };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const first = await chat(app, token, "Show me Veg Dum Biryani at Masala Point 100.");
+    const all = await chat(app, token, "Show me all Veg Dum Biryani options at Masala Point 100.", first.conversationId);
+    expect(all.tools).toEqual([]);
+    expect(all.assistant.match(/^\d+\./gm)?.length).toBe(6);
+    expect(all.assistant).toContain("6 matching option");
+  });
+
   it("does not mutate the cart when the customer explicitly negates an action", async () => {
     const { app, token } = await fixture();
     const search = await chat(app, token, "Show me masala dosa in Bengaluru.");
