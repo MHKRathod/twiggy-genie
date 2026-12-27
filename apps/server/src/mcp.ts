@@ -46,6 +46,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
         diet: dietSchema.optional(),
         jain: z.boolean().optional(),
         excludeAllergens: z.array(allergenSchema).optional(),
+        minPrice: z.number().positive().optional(),
         maxPrice: z.number().positive().optional(),
         minRating: z.number().min(0).max(5).optional(),
         maxEta: z.number().positive().optional(),
@@ -86,6 +87,7 @@ function registerCommerceTools(server: McpServer, store: MemoryStore, userId: st
                         : true)) &&
                 (!input.jain || dish.jain_friendly) &&
                 !dish.allergens.some((allergen) => excluded.has(allergen)) &&
+                (input.minPrice === undefined || dish.price >= input.minPrice) &&
                 (input.maxPrice === undefined || dish.price <= input.maxPrice) &&
                 (input.spiceLevel === undefined || dish.spice_level === input.spiceLevel) &&
                 (input.maxEta === undefined || estimateEta(profile, restaurant, dish.prep_minutes) <= input.maxEta),

@@ -218,6 +218,27 @@ describe("Phase 12 core orchestration", () => {
     expect(all.assistant).toContain("6 matching option");
   });
 
+  it("passes minimum price constraints through the authorized MCP search", async () => {
+    const provider: GenieProvider = {
+      async plan() {
+        return {
+          intent: {
+            action: "search",
+            query: "chicken biryani",
+            constraints: { city: "Hyderabad", minPrice: 300, maxPrice: 350 },
+            scope: "new",
+          },
+        };
+      },
+    };
+    const { app, token } = await fixture(provider);
+    const result = await chat(app, token, "Chicken biryani between 300 and 350.");
+    expect(result.tools[0]).toMatchObject({
+      tool: "search_restaurants",
+      arguments: { query: "chicken biryani", minPrice: 300, maxPrice: 350 },
+    });
+  });
+
   it("does not mutate the cart when the customer explicitly negates an action", async () => {
     const { app, token } = await fixture();
     const search = await chat(app, token, "Show me masala dosa in Bengaluru.");

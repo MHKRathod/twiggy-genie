@@ -1085,7 +1085,9 @@ export class GenieAgent {
     const hasSearchCue = /\b(?:find|search|option|options|dish|dishes|instead|rather|recommend|suggest|eat)\b/i.test(rawText);
     if (negated && intent.action === "view_cart" && hasSearchCue && readOnlySearchQuery)
       intent = { ...intent, action: "search", query: readOnlySearchQuery, scope: "new", informationOnly: true };
+    const allRequested = /\b(?:all|every|entire|complete)\b[\s\S]*\b(?:options|dishes|results|items)\b/i.test(rawText);
     if (count !== undefined && ["search", "recommend", "compare"].includes(intent.action)) intent = { ...intent, resultCount: count };
+    if (allRequested && ["search", "recommend", "compare"].includes(intent.action)) intent = { ...intent, resultCount: 20 };
     if (ranking && ["search", "recommend", "compare", "select"].includes(intent.action) && !details) intent = { ...intent, ranking };
 
     recordIntent?.(intent);
@@ -1294,6 +1296,7 @@ export class GenieAgent {
         ...(constraints.query ? { query: constraints.query } : {}),
         ...(constraints.restaurant ? { restaurantName: constraints.restaurant } : {}),
         diet: constraints.diet ?? user.diet,
+        ...(constraints.minPrice !== undefined ? { minPrice: constraints.minPrice } : {}),
         ...(constraints.maxPrice !== undefined || constraints.exactPrice !== undefined || user.budget !== undefined
           ? {
               maxPrice: Math.min(
