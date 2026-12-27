@@ -2,6 +2,8 @@
 
 Twiggy Genie is the India AI Open Round 2 project: order food from an AI assistant over an authenticated MCP server.
 
+Technology stack: React/Vite/Tailwind frontend, Node.js 22 + Express backend, Gemini structured planning, official MCP TypeScript SDK, MongoDB Atlas persistence, Zod contracts, and Vitest/ESLint/Prettier tooling.
+
 ## Current status
 
 The current dataset-safe public documentation release is commit `841a3d5d7bca4151c81ef2670c300d14af4fc848` on GitHub `main`; the application code checkpoint is `e213baa7bac7877638195ad331322bc9731f02bb` and is deployed on Render Free. The release includes the Gemini conversational corrections, authenticated MCP server, MongoDB persistence, and the named-dish selection/cart regression fix. The automated suite passes **69 tests**; focused real-Gemini public acceptance verified read-only named selection followed by authoritative cart mutation for dosa and chicken biryani.
@@ -69,6 +71,8 @@ curl -X POST https://twiggy-genie-j7xc.onrender.com/api/eval/token \
 ```
 
 The response is exactly `{ "token": "<short-lived-token>" }`. Send that token as `Authorization: Bearer <token>` to the authenticated MCP endpoint `https://twiggy-genie-j7xc.onrender.com/mcp` using the official MCP SDK. The eight mandatory tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`.
+
+For manual UI testing, open the live application, choose **Create account**, enter a test email/password and the requested city, diet, address, budget and allergen profile, then log in with that test account. Do not use or publish owner credentials; isolated evaluator tokens are preferred for automated checks.
 
 ## Submission feature status
 
