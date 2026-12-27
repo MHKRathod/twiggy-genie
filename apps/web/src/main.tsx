@@ -39,7 +39,11 @@ type Tab = "genie" | "discover" | "cart" | "orders" | "profile";
 type TimeSuggestion = { timeOfDay: string; reason: string; results: Array<{ dish: Dish; restaurant: Restaurant }> };
 const formatInr = (value: number | undefined) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value ?? 0);
-const escapeXml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character] ?? character);
+const escapeXml = (value: string) =>
+  value.replace(
+    /[&<>"']/g,
+    (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character] ?? character,
+  );
 const imageSeed = (value: string) => [...value].reduce((total, character) => (total * 31 + character.charCodeAt(0)) >>> 0, 7);
 const representativeImage = (title: string, subtitle: string, seedValue: string, kind: "restaurant" | "dish") => {
   const seed = imageSeed(seedValue);
@@ -51,7 +55,8 @@ const representativeImage = (title: string, subtitle: string, seedValue: string,
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 };
 const restaurantImage = (restaurant: Restaurant) => representativeImage(restaurant.cuisine, restaurant.name, restaurant.id, "restaurant");
-const dishImage = (dish: Dish) => representativeImage(dish.name, dish.veg_type === "nonveg" ? "non-vegetarian menu item" : `${dish.veg_type} menu item`, dish.id, "dish");
+const dishImage = (dish: Dish) =>
+  representativeImage(dish.name, dish.veg_type === "nonveg" ? "non-vegetarian menu item" : `${dish.veg_type} menu item`, dish.id, "dish");
 type BrowserSpeechRecognition = {
   lang: string;
   interimResults: boolean;
@@ -699,7 +704,13 @@ function DiscoverView({ token, user, onCartChange }: { token: string; user: User
               <div className="dish-list">
                 {result.matchingDishes.slice(0, 3).map((dish) => (
                   <div className="dish-row" key={dish.id}>
-                    <img className="dish-image" src={dishImage(dish)} alt={`Representative image for ${dish.name}`} loading="lazy" decoding="async" />
+                    <img
+                      className="dish-image"
+                      src={dishImage(dish)}
+                      alt={`Representative image for ${dish.name}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <div>
                       <b>{dish.name}</b>
                       <small>

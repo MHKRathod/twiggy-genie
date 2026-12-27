@@ -103,13 +103,18 @@ export type ConversationMessage = {
 export type AgentConstraints = {
   city?: City;
   query?: string;
+  /** Natural-language restaurant identity; resolved against the authoritative catalogue. */
+  restaurant?: string;
+  restaurantId?: string;
   diet?: Diet;
   excludeAllergens?: Allergen[];
   minPrice?: number;
   maxPrice?: number;
+  explicitBudget?: number;
   exactPrice?: number;
   minRating?: number;
   exactRating?: number;
+  maxEta?: number;
   quantity?: number;
   ranking?: "cheapest" | "highest_rated" | "fastest";
   tieBreak?: "cheapest" | "highest_rated" | "fastest";
@@ -127,6 +132,8 @@ export type ConversationResult = {
   rating?: number;
   etaMinutes?: number;
   vegType?: Dish["veg_type"];
+  jainFriendly?: boolean;
+  spiceLevel?: number;
   allergens?: Allergen[];
 };
 
@@ -142,6 +149,8 @@ export type ConversationState = {
     restaurantId?: string;
     maxPrice?: number;
     results?: ConversationResult[];
+    /** Exact ordered dish IDs rendered in the latest numbered list. */
+    displayedDishIds?: string[];
     selectedDishId?: string;
     selectedReason?: "cheapest" | "highest_rated" | "fastest" | "explicit";
   };
@@ -149,7 +158,7 @@ export type ConversationState = {
   pendingRequiresHighValueApproval?: boolean;
   approvalNonce?: string;
   lastOrderId?: string;
-  lastCart?: { items: Array<{ dishId: string; name: string; quantity: number }> };
+  lastCart?: { items: Array<{ dishId: string; name: string; quantity: number; unitPrice?: number; restaurantId?: string }> };
   activeConstraints?: AgentConstraints;
   pendingClarification?: string;
   updatedAt: string;
