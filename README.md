@@ -10,6 +10,14 @@ The current dataset-safe public release is commit `e213baa7bac7877638195ad331322
 - Health: https://twiggy-genie-j7xc.onrender.com/health
 - Authenticated MCP endpoint: https://twiggy-genie-j7xc.onrender.com/mcp
 
+## Bonus features (verified)
+
+- **Voice ordering UI:** The live frontend exposes microphone input, an `en-IN` speech-language selector, editable transcription, and optional spoken replies. Browser Web Speech API support and microphone permission are required; physical microphone hardware execution was **not tested in this audit**. Text chat remains available as the fallback.
+- **Hinglish ordering:** A live real-Gemini request, `Bhai, 300 rupaye ke andar kuch veg khana batao`, produced a structured search for Bengaluru vegetarian dishes with a ₹300 maximum, executed `search_restaurants`, and returned catalogue-backed dishes. To try it, create or log into an account, set a city and vegetarian profile, then send a Hinglish request such as `Bhai, chicken biryani dikhao` (subject to the profile's dietary policy).
+- **Preference memory:** Account preferences (city, diet, allergens and budget) are persisted and supplied to recommendations. A live authenticated Jain profile with a peanut exclusion and ₹500 budget returned six safe recommendation records; judges can save those preferences, reload, and confirm recommendations omit ineligible dishes.
+- **Time-aware recommendations:** The authenticated `/api/suggestions?timezone=Asia%2FKolkata` route returned six profile-safe suggestions and the current meal period (`dinner`) in the live check. Judges can open the signed-in app at different times or use the selected timezone and inspect the suggestions banner.
+- **Known limits:** This audit did not verify physical microphone capture, Telugu speech, group ordering, or weather-based recommendations. No claim is made for those features.
+
 ## Dataset evidence
 
 The local development dataset is in `twiggy_genie_v1/`: 120 restaurants, 3,000 dishes, and 40 intents. Dataset-safe public releases omit those files and run `npm run dataset:setup` to download the organizer archive, verify its SHA-256 and validate its integrity before startup/deployment.
